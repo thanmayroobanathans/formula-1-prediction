@@ -85,7 +85,7 @@ def laptime_distribution(session: Session, top_n: int = 10, ax: Axes | None = No
         _, ax = plt.subplots(figsize=(10, 5))
     data = [laps.loc[laps["Driver"] == d, "LapTimeSeconds"].to_numpy() for d in drivers]
     violins = ax.violinplot(data, showextrema=False, widths=0.8)
-    for body, drv in zip(violins["bodies"], drivers):
+    for body, drv in zip(list(violins["bodies"]), drivers):  # type: ignore[call-overload, unused-ignore]
         body.set_facecolor(driver_style(session, drv)["color"])
         body.set_alpha(0.5)
     _stint_dots(ax, laps, drivers)

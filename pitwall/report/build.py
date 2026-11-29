@@ -134,6 +134,8 @@ def report_context(record: dict[str, Any], live: LiveRows, race: dict[str, Any],
     sc_fig, sc_text = _safe(lambda: safety_car_figure(live, folder), (None, ""))
     context["fig_sc"], context["sc_text"] = add(sc_fig), sc_text
     context["why"] = _safe(lambda: explanation(live), [])
+    context["comeback"] = _safe(lambda: comeback_watch(record, live, records_dir),
+                                {"rows": []})
     context["championship"] = _safe(lambda: championship(pred, live, race, sources, points),
                                     {"rows": [], "text": "Championship data not available."})
     scores = _safe(lambda: _scores(sources, records_dir, clock), pd.DataFrame())
@@ -275,25 +277,103 @@ def safety_car_figure(live: LiveRows, folder: Path) -> tuple[Path | None, str]:
 
 
 def explanation(live: LiveRows) -> list[dict[str, Any]]:
-    """The biggest factors of a logistic model (B1) fitted on the same training rows."""
+    """The biggest factors of a logistic ranking model (B1) fitted on the same training rows.
+
+    Phase 18 fix: contributions use the SAME clipped standardisation as the model and are
+    centred on THIS race's field, so 'helps' / 'hurts' is the sign of the favourite's
+    contribution relative to the average driver here, and the rows (top factors + 'all
+    other factors') add up exactly to the favourite's score minus the field's mean score.
+    """
     from ..predict.models import LogisticModel
 
     train = live.data[live.data["Date"] < live.date]
     model = LogisticModel(n_sims=1000).fit(train)
-    weights = model.coefficients().head(8)
-    from ..predict.models.base import design_matrix
-    race = live.race
-    z = model.scaler_.transform(design_matrix(race, model.features_))
-    favourite = int(np.argmax(z @ model.weights_))
-    idx = {f: i for i, f in enumerate(model.features_)}
-    out = []
-    for feature, weight in weights.items():
-        contribution = float(weight * z[favourite, idx[feature]])
-        out.append({"feature": FEATURE_TEXT.get(feature, feature.replace("_", " ")),
-                    "weight": f"{weight:+.2f}",
-                    "direction": "helps" if weight > 0 else "hurts",
-                    "fav": f"{contribution:+.2f}"})
-    return [{"driver": race["Driver"].iloc[favourite], "rows": out}]
+    return [explain_scores(model, live.race)]
+
+
+def explain_scores(model: Any, race: pd.DataFrame, top: int = 8) -> dict[str, Any]:
+    """Factor table for the favourite of a linear score model (weights_, scaler_, features_)."""
+    from ..predict.models.base import design_matrix, standardise
+
+    z = standardise(model.scaler_, design_matrix(race, model.features_))
+    weights = np.asarray(model.weights_, float)
+    scores = z @ weights
+    favourite = int(np.argmax(scores))
+    parts = weights * (z[favourite] - z.mean(axis=0))   # vs this race's average driver
+    order = np.argsort(-np.abs(weights))[:top]
+    rows = []
+    for i in order:
+        rows.append({"feature": FEATURE_TEXT.get(model.features_[i],
+                                                 model.features_[i].replace("_", " ")),
+                     "weight": f"{weights[i]:+.2f}",
+                     "direction": _effect(parts[i]),
+                     "fav": f"{parts[i]:+.2f}", "value": float(parts[i])})
+    rest = float(parts.sum() - parts[order].sum())
+    rows.append({"feature": "all other factors", "weight": "", "direction": _effect(rest),
+                 "fav": f"{rest:+.2f}", "value": rest})
+    total = float(scores[favourite] - scores.mean())
+    rows.append({"feature": "total (score vs field average)", "weight": "",
+                 "direction": _effect(total), "fav": f"{total:+.2f}", "value": total})
+    return {"driver": race["Driver"].iloc[favourite], "rows": rows}
+
+
+COMEBACK_GRID = 6        # starts this far back or further (pit lane included)
+COMEBACK_P_WIN = 0.10    # ... after being at least this likely to win earlier this weekend
+SECOND_OPINION = "M1 stagewise"   # best on the comeback replays (reports/replay_exceptions.md)
+
+
+def comeback_watch(record: dict[str, Any], live: LiveRows, records_dir: Path | str,
+                   second_opinion: bool = True) -> dict[str, Any]:
+    """After qualifying only: drivers who were likely winners earlier this weekend but
+    start far back. Shows the earlier chance, the grid slot, the official chance now and
+    a pace-aware second opinion (not the official forecast)."""
+    if record.get("moment") != "quali":
+        return {"rows": []}
+    earlier = [r for r in load_records(records_dir)
+               if r["year"] == record["year"] and r["round"] == record["round"]
+               and r["moment"] in ("practice", "pre") and not r.get("tag")]
+    if not earlier:
+        return {"rows": []}
+    before = earlier[-1]                       # after practice if it exists, else pre
+    now = {d["DriverId"]: d for d in record["drivers"]}
+    ranked = sorted(before["drivers"], key=lambda d: -float(d["P_win"]))
+    grid = dict(zip(live.race["DriverId"], live.race["grid"]))
+    pit = dict(zip(live.race["DriverId"], live.race.get("pit_lane_start",
+                                                          pd.Series(0, index=live.race.index))))
+    picked = []
+    for rank, d in enumerate(ranked, start=1):
+        slot = grid.get(d["DriverId"])
+        far = bool(pit.get(d["DriverId"])) or (slot is not None and float(slot) >= COMEBACK_GRID)
+        if (float(d["P_win"]) >= COMEBACK_P_WIN or rank == 1) and far and d["DriverId"] in now:
+            picked.append((rank, d, slot))
+    if not picked:
+        return {"rows": []}
+    other = _second_opinion(live) if second_opinion else {}
+    rows = [{"driver": d.get("Driver") or d["DriverId"], "before_rank": rank,
+             "before": float(d["P_win"]),
+             "grid": ("pit lane" if pit.get(d["DriverId"]) or slot is None
+                      else f"{int(float(slot))}"),
+             "now": float(now[d["DriverId"]]["P_win"]),
+             "other": other.get(d["DriverId"])} for rank, d, slot in picked]
+    return {"rows": rows, "before_moment": MOMENT_TEXT.get(before["moment"], before["moment"]),
+            "model": SECOND_OPINION if other else ""}
+
+
+def _second_opinion(live: LiveRows) -> dict[str, float]:
+    """P(win) per driver from SECOND_OPINION fitted on the same past rows."""
+    from ..predict.backtest import strip_outcomes
+    from ..predict.pipeline import model_factories
+
+    train = live.data[live.data["Date"] < live.date]
+    model = model_factories(2)[SECOND_OPINION]().fit(train)
+    pred = model.predict(strip_outcomes(live.race))
+    return dict(zip(pred["DriverId"], pred["P_win"].astype(float)))
+
+
+def _effect(value: float) -> str:
+    if abs(value) < 5e-3:
+        return "neutral"
+    return "helps" if value > 0 else "hurts"
 
 
 def championship(pred: pd.DataFrame, live: LiveRows, race: dict[str, Any], sources: Any,

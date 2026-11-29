@@ -1,0 +1,118 @@
+# Phase 17: search the settings of U1 (ONE model for every moment) on free CPU runners.
+# 18 configurations x 3 moments = 54 parallel jobs, each: walk-forward 2024-2025 and
+# CPCV 2018-2025 (28 splits, 10-race embargo). The last job writes
+# reports/unified_search.md and reports/unified_best.json and commits them to the branch
+# it ran on. Manual only: superseded by the Phase 18 optimiser (train.yml, optimize=true),
+# which searches a larger space with the full acceptance gate.
+name: unified
+
+on:
+  workflow_dispatch:
+    inputs:
+      cpcv:
+        description: "Also run CPCV (slower, more honest)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pitwall-unified-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  MPLBACKEND: Agg
+
+jobs:
+  dataset:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - uses: actions/cache@v4
+        with:
+          path: ~/.pitwall_cache
+          key: pitwall-${{ github.run_id }}
+          restore-keys: pitwall-
+      - run: pip install -e ".[ml]"
+      - run: pitwall-f1 dataset build --from 2018 --out artifacts/dataset.parquet
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dataset
+          path: artifacts/dataset.parquet
+          retention-days: 3
+
+  search:
+    needs: dataset
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        moment: [pre, practice, quali]
+        config: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e ".[ml]"
+      - uses: actions/download-artifact@v4
+        with:
+          name: dataset
+          path: artifacts
+      - name: Score one U1 configuration at one moment
+        env:
+          CPCV: ${{ github.event_name == 'push' || inputs.cpcv }}
+        run: |
+          python -m pitwall.predict.unified_search run --dataset artifacts/dataset.parquet \
+            --moment ${{ matrix.moment }} --config ${{ matrix.config }} \
+            --out results/u1-${{ matrix.moment }}-${{ matrix.config }}.json \
+            $([ "$CPCV" = "true" ] || echo --no-cpcv)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: u1-${{ matrix.moment }}-${{ matrix.config }}
+          path: results
+          retention-days: 7
+
+  report:
+    needs: search
+    if: ${{ always() && needs.dataset.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write      # commits reports/ only
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e ".[ml]"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: u1-*
+          path: results
+          merge-multiple: true
+      - name: Write the report
+        run: |
+          python -m pitwall.predict.unified_search report results/*.json
+          cat reports/unified_search.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit reports (never data or models)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/unified_search.md reports/unified_best.json
+          if git diff --cached --quiet; then echo "Nothing new to commit."; exit 0; fi
+          git commit -m "U1 settings search ($(date -u +%Y-%m-%d))"
+          for attempt in 1 2 3; do
+            git pull --rebase && git push && exit 0
+            sleep 15
+          done
+          exit 1

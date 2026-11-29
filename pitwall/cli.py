@@ -23,7 +23,7 @@ EXIT_OK, EXIT_ERROR, EXIT_UNAVAILABLE = 0, 1, 3
 MOMENT_CHOICES = ["pre", "practice", "quali"]
 MODEL_CHOICES = ["B0 grid slot", "B1 logistic", "B2 LightGBM", "M1 strength",
                  "M1-pure strength", "M2-full", "M3 simulator",
-                 "B1 stagewise", "M1 stagewise", "M4 Bayesian", "M4 stagewise"]
+                 "B1 stagewise", "M1 stagewise", "M4 Bayesian", "M4 stagewise", "U1 unified"]
 FAST_MODELS = ["B0 grid slot", "B1 logistic", "M1 strength"]
 DEFAULT_EMBARGO = 10  # = predict.validation.DEFAULT_EMBARGO (not imported: keeps --help fast)
 

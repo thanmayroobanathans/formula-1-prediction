@@ -1,0 +1,145 @@
+# Replay EVERY comeback win of 2019-2025 (winner started min_grid-th or further back) as
+# if live: one job per race (B0, M1 stagewise, U1; trained only on earlier races), then a
+# summary job writes reports/replay_exceptions.md and commits it with every race report.
+# Reuses the optimiser's dataset artifact when it still exists, else builds the dataset.
+name: replay-exceptions
+
+on:
+  push:                    # a new workflow cannot be dispatched until it is on main
+    branches: ["claude/**"]
+    paths: [".github/workflows/replay-exceptions.yml"]
+  workflow_dispatch:
+    inputs:
+      min_grid:
+        description: "Winner started this far back or further"
+        default: "6"
+      models:
+        description: "Models (comma-separated)"
+        default: "B0 grid slot,M1 stagewise,U1 unified"
+      dataset_run_id:
+        description: "Run id whose 'dataset' artifact to reuse"
+        default: "46241300235"
+
+permissions:
+  contents: read
+
+env:
+  MPLBACKEND: Agg
+  MIN_GRID: ${{ inputs.min_grid || '6' }}
+  MODELS: ${{ inputs.models || 'B0 grid slot,M1 stagewise,U1 unified' }}
+  DATASET_RUN: ${{ inputs.dataset_run_id || '46241300235' }}
+
+jobs:
+  races:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      actions: read        # downloads another run's artifact
+    outputs:
+      matrix: ${{ steps.list.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - uses: actions/cache@v4
+        with:
+          path: ~/.pitwall_cache
+          key: pitwall-${{ github.run_id }}
+          restore-keys: pitwall-
+      - run: pip install -e ".[ml]"
+      - name: Reuse an earlier run's dataset (falls back to building it)
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: dataset
+          path: artifacts
+          run-id: ${{ env.DATASET_RUN }}
+          github-token: ${{ github.token }}
+      - name: Build the dataset (when none was reused)
+        run: |
+          [ -f artifacts/dataset.parquet ] || \
+            pitwall-f1 dataset build --from 2018 --out artifacts/dataset.parquet
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dataset
+          path: artifacts/dataset.parquet
+          retention-days: 3
+      - name: List the comeback wins
+        id: list
+        run: |
+          python -m pitwall.predict.replay --dataset artifacts/dataset.parquet \
+            --list-exceptions --min-grid "$MIN_GRID" > races.json
+          cat races.json
+          echo "matrix=$(cat races.json)" >> "$GITHUB_OUTPUT"
+
+  replay:
+    needs: races
+    if: ${{ needs.races.outputs.matrix != '[]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 10       # leaves runners for the optimiser
+      matrix:
+        race: ${{ fromJSON(needs.races.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e ".[ml]"
+      - uses: actions/download-artifact@v4
+        with:
+          name: dataset
+          path: artifacts
+      - name: Replay ${{ matrix.race.year }} ${{ matrix.race.event }} (${{ matrix.race.winner }} from P${{ matrix.race.grid }})
+        run: |
+          IFS=',' read -ra M <<< "$MODELS"
+          python -m pitwall.predict.replay --dataset artifacts/dataset.parquet \
+            --year ${{ matrix.race.year }} --event ${{ matrix.race.round }} --models "${M[@]}" \
+            --out out/replay_${{ matrix.race.year }}_${{ matrix.race.round }}.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: replay-${{ matrix.race.year }}-${{ matrix.race.round }}
+          path: out
+          retention-days: 7
+
+  summary:
+    needs: replay
+    if: ${{ always() && needs.replay.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write      # commits reports/ only
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e ".[ml]"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: replay-*
+          path: reports/replays
+          merge-multiple: true
+      - name: Summary over every replayed race
+        run: |
+          python -m pitwall.predict.replay --summary reports/replays/*.csv
+          cat reports/replay_exceptions.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit the reports
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/replay_exceptions.md reports/replays
+          if git diff --cached --quiet; then echo "Nothing new to commit."; exit 0; fi
+          git commit -m "Replays of comeback wins (grid >= $MIN_GRID)"
+          for attempt in 1 2 3; do
+            git pull --rebase && git push && exit 0
+            sleep 15
+          done
+          exit 1

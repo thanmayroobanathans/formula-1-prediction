@@ -85,6 +85,24 @@ Drivers ordered by expected finishing position. B0 is the simple grid-slot basel
 \vspace{6pt}
 {\small Data available at this moment: \BLOCK{for k, v in availability.items()}\texttt{\VAR{k|e}}=\VAR{v|e}\BLOCK{if not loop.last}, \BLOCK{endif}\BLOCK{endfor}. A flag of 0 means that information was missing and the model used a neutral default instead of guessing.}
 
+\BLOCK{if comeback.rows}
+\vspace{8pt}
+\sectionline{Comeback watch}
+{\small Drivers who were likely winners \VAR{comeback.before_moment|lower|e} but start far back. The official forecast above trusts the grid, as it does best on average; comebacks from here are rare but happen (Spa 2022 from 14th, S\~ao Paulo 2024 from 17th).\BLOCK{if comeback.model} The last column is a pace-aware second opinion from \VAR{comeback.model|e}, \textbf{not} the official forecast.\BLOCK{endif}}
+
+\vspace{4pt}
+{\small
+\begin{tabular}{l r r r r\BLOCK{if comeback.model} r\BLOCK{endif}}
+\toprule
+Driver & Earlier rank & Earlier win & Grid & Win now (official)\BLOCK{if comeback.model} & Win (\VAR{comeback.model|e})\BLOCK{endif} \\
+\midrule
+\BLOCK{for r in comeback.rows}
+\textbf{\VAR{r.driver|e}} & \VAR{r.before_rank} & \VAR{r.before|pct} & \VAR{r.grid|e} & \VAR{r.now|pct}\BLOCK{if comeback.model} & \BLOCK{if r.other is not none}\VAR{r.other|pct}\BLOCK{else}--\BLOCK{endif}\BLOCK{endif} \\
+\BLOCK{endfor}
+\bottomrule
+\end{tabular}}
+\BLOCK{endif}
+
 \newpage
 \sectionline{Probabilities}
 \begin{center}
@@ -121,7 +139,7 @@ Drivers ordered by expected finishing position. B0 is the simple grid-slot basel
 \sectionline{Why: what drives the prediction}
 \BLOCK{if why}
 \BLOCK{for block in why}
-The biggest factors in a transparent logistic ranking model (B1) trained on the same races. Weights are per standard deviation; positive = helps a driver finish ahead. The last column shows how each factor moves the model's favourite, \textbf{\VAR{block.driver|e}}, relative to an average driver.
+The biggest factors in a transparent logistic ranking model (B1) trained on the same races. Weights are per standard deviation; a positive weight means a higher value helps a driver finish ahead. The last column is each factor's contribution to the score of the model's favourite, \textbf{\VAR{block.driver|e}}, relative to the average driver in this race; ``Effect'' is the sign of that contribution, and the rows add up to the total.
 
 \vspace{4pt}
 {\small

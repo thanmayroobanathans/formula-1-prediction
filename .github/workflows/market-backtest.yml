@@ -1,0 +1,78 @@
+# Engine vs the betting market on every 2024-2025 race with a Polymarket race-winner market
+# (pitwall/market/backtest.py): finds and verifies the markets (commits the audited index
+# data/markets/polymarket.csv), predicts walk-forward with U1 / M1 stagewise / B0, compares
+# with the de-vigged market price before each moment, and paper-bets quarter Kelly.
+# Commits reports/market_backtest.md. Read-only public APIs; no money anywhere.
+name: market-backtest
+
+on:
+  push:                    # a new workflow cannot be dispatched until it is on main
+    branches: ["claude/**"]
+    paths: [".github/workflows/market-backtest.yml", "pitwall/market/backtest.py"]
+  workflow_dispatch:
+    inputs:
+      dataset_run_id:
+        description: "Run id whose 'dataset' artifact to reuse"
+        default: "46241300235"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: market-backtest-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  MPLBACKEND: Agg
+  DATASET_RUN: ${{ inputs.dataset_run_id || '46241300235' }}
+
+jobs:
+  market:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    permissions:
+      contents: write      # commits reports/ and data/markets/polymarket.csv
+      actions: read        # downloads another run's artifact
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - uses: actions/cache@v4
+        with:
+          path: ~/.pitwall_cache
+          key: pitwall-${{ github.run_id }}
+          restore-keys: pitwall-
+      - run: pip install -e ".[ml]"
+      - name: Reuse an earlier run's dataset (falls back to building it)
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: dataset
+          path: artifacts
+          run-id: ${{ env.DATASET_RUN }}
+          github-token: ${{ github.token }}
+      - name: Build the dataset (when none was reused)
+        run: |
+          [ -f artifacts/dataset.parquet ] || \
+            pitwall-f1 dataset build --from 2018 --out artifacts/dataset.parquet
+      - name: Find and verify the Polymarket race-winner markets
+        run: python -m pitwall.market.backtest index --dataset artifacts/dataset.parquet
+      - name: Engine vs market (walk-forward, every moment)
+        run: |
+          python -m pitwall.market.backtest run --dataset artifacts/dataset.parquet
+          cat reports/market_backtest.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit the report and the audited market index
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/market_backtest.* data/markets/polymarket.csv 2>/dev/null || true
+          if git diff --cached --quiet; then echo "Nothing new to commit."; exit 0; fi
+          git commit -m "Engine vs market backtest (Polymarket, 2024-2025)"
+          for attempt in 1 2 3; do
+            git pull --rebase && git push && exit 0
+            sleep 15
+          done
+          exit 1

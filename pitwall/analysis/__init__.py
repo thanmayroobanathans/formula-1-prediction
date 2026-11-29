@@ -2,6 +2,10 @@
 from .bootstrap import (
     PaceDifference, bootstrap_ci, clean_pace_laps, driver_pace_table, pace_difference,
 )
+from .clean_laps import (
+    FuelTyreFit, block_bootstrap_samples, fit_fuel_tyre, fuel_sensitivity,
+    neutralised_lap_numbers, racing_laps,
+)
 from .degradation import (
     FUEL_EFFECT_S_PER_LAP, add_fuel_corrected, add_tyre_age, clean_stint_laps,
     degradation_table,
@@ -12,5 +16,6 @@ __all__ = [
     "PaceDifference", "bootstrap_ci", "clean_pace_laps", "driver_pace_table",
     "pace_difference", "FUEL_EFFECT_S_PER_LAP", "add_fuel_corrected", "add_tyre_age",
     "clean_stint_laps", "degradation_table", "FieldModel", "build_field_model",
-    "simulate_championship",
+    "simulate_championship", "FuelTyreFit", "block_bootstrap_samples", "fit_fuel_tyre",
+    "fuel_sensitivity", "neutralised_lap_numbers", "racing_laps",
 ]

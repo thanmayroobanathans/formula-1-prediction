@@ -23,7 +23,7 @@ from .calibration import apply_platt, fit_platt, fit_temperature, temper
 from .ensemble import L2_TO_EQUAL, MIN_TRAIN_RACES, build_stacks, fit_weights, pool
 from .models import (
     BayesianModel, GridSlotBaseline, LightGBMRanker, LogisticModel, NeuralRanker,
-    RaceSimulator, StagewiseModel, StrengthModel,
+    RaceSimulator, StagewiseModel, StrengthModel, unified_model,
 )
 from .models.base import check_consistency, position_matrix, prediction_frame
 
@@ -83,8 +83,11 @@ def load_config(path: Path | str = CONFIG_PATH) -> PipelineConfig:
     return PipelineConfig.load(path) if Path(path).exists() else default_config()
 
 
-def model_factories(n_seeds: int) -> dict[str, Callable[[], Any]]:
-    """Model name (as in the backtest) -> a fresh, unfitted model."""
+def model_factories(n_seeds: int, extra: dict[str, Any] | None = None
+                    ) -> dict[str, Callable[[], Any]]:
+    """Model name (as in the backtest) -> a fresh, unfitted model. `extra` is the config's
+    extra block: 'U1 tuned' takes its settings from extra['u1'] (Phase 18 optimiser)."""
+    tuned = dict((extra or {}).get("u1", {}))
     return {"B0 grid slot": GridSlotBaseline, "B1 logistic": LogisticModel,
             "B2 LightGBM": LightGBMRanker, "M1 strength": StrengthModel,
             "M1-pure strength": lambda: StrengthModel(pure=True),
@@ -94,7 +97,10 @@ def model_factories(n_seeds: int) -> dict[str, Callable[[], Any]]:
             "M1 stagewise": lambda: StagewiseModel(StrengthModel, "M1 stagewise"),
             # Phase 16: the hierarchical Bayesian car/driver model (needs the bayes extra)
             "M4 Bayesian": BayesianModel,
-            "M4 stagewise": lambda: StagewiseModel(BayesianModel, "M4 stagewise")}
+            "M4 stagewise": lambda: StagewiseModel(BayesianModel, "M4 stagewise"),
+            # Phase 17: ONE model for every moment (slot effects + strength + stages)
+            "U1 unified": unified_model,
+            "U1 tuned": lambda: unified_model(name="U1 tuned", **tuned)}
 
 
 class FinalPipeline:
@@ -124,7 +130,7 @@ class FinalPipeline:
         train = rows[rows["Date"] < date]
         check_no_future(train, date, moment)
         choice = self.config.moments[moment]
-        factories = model_factories(self.config.n_seeds)
+        factories = model_factories(self.config.n_seeds, self.config.extra)
         unknown = [m for m in choice.models if m not in factories]
         if unknown:
             raise ValueError(f"Unknown models {unknown}. Known: {', '.join(factories)}.")

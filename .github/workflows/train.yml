@@ -7,6 +7,11 @@
 # Phase 16: a second matrix (validate-p16) runs the new candidates (stagewise PL on B1
 # and M1, the M4 Bayesian model) one job per model and moment; the same report job
 # merges every validate-* log and gates them against the champion with gate_v2.
+# Phase 18: with input optimize=true ONLY the optimiser runs: SHARDS parallel slices of
+# pitwall/predict/optimize_until_target.py (<= 270 min each, inside a 300-min job), a merge
+# job that commits reports/opt_checkpoint.json, experiments.csv, best_checkpoint.json,
+# opt_report.md (and final_config.json only if the full gate passes), then re-dispatches
+# this workflow for the next slice while the merge exits 2 and slice < MAX_SLICES.
 # Data and models are never committed (artifacts expire; the cache is not in git).
 name: train
 
@@ -27,6 +32,13 @@ on:
         description: "Validate the Phase 16 candidates (stagewise PL, M4 Bayesian)"
         type: boolean
         default: true
+      optimize:
+        description: "Phase 18: run ONLY the U1 optimiser slice (checkpointed, self re-dispatching)"
+        type: boolean
+        default: false
+      slice:
+        description: "Slice number (set automatically when a slice dispatches the next)"
+        default: "1"
 
 permissions:
   contents: read
@@ -37,6 +49,8 @@ concurrency:
 
 env:
   MPLBACKEND: Agg
+  SHARDS: 8
+  MAX_SLICES: 25
 
 jobs:
   dataset:
@@ -63,7 +77,7 @@ jobs:
 
   m2-seed:
     needs: dataset
-    if: ${{ !inputs.fast }}
+    if: ${{ !inputs.fast && !inputs.optimize }}
     runs-on: ubuntu-latest
     timeout-minutes: 340
     strategy:
@@ -95,7 +109,7 @@ jobs:
 
   assemble:
     needs: [dataset, m2-seed]
-    if: ${{ always() && needs.dataset.result == 'success' }}
+    if: ${{ always() && needs.dataset.result == 'success' && !inputs.optimize }}
     runs-on: ubuntu-latest
     timeout-minutes: 300
     permissions:
@@ -148,7 +162,7 @@ jobs:
     # One job per moment (CPCV multiplies fits by 28 and runs 4 embargoes): about
     # 30-40 min for 'pre' and 'practice', about 60-90 min for 'quali' (with the pools).
     needs: dataset
-    if: ${{ github.event_name == 'schedule' || inputs.validate }}
+    if: ${{ github.event_name == 'schedule' || (inputs.validate && !inputs.optimize) }}
     runs-on: ubuntu-latest
     timeout-minutes: 300
     strategy:
@@ -182,7 +196,7 @@ jobs:
     # embargo only (the Phase 15 job already ran the sensitivity), no pools. M4 is the
     # slow one (an ADVI fit per retrain, ~1-3 min each): budget about 2-3 h per job.
     needs: dataset
-    if: ${{ github.event_name == 'schedule' || inputs.phase16 }}
+    if: ${{ github.event_name == 'schedule' || (inputs.phase16 && !inputs.optimize) }}
     runs-on: ubuntu-latest
     timeout-minutes: 340
     strategy:
@@ -223,7 +237,7 @@ jobs:
     # After the backtest commit (assemble), so the two never push the log at once.
     # Runs if either validation matrix produced logs (a failed M4 job does not block it).
     needs: [validate, validate-p16, assemble]
-    if: ${{ always() && (needs.validate.result == 'success' || needs.validate-p16.result != 'skipped') }}
+    if: ${{ always() && !inputs.optimize && (needs.validate.result == 'success' || needs.validate-p16.result != 'skipped') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -256,3 +270,112 @@ jobs:
             sleep 15
           done
           exit 1
+
+  # ---------------- Phase 18: the U1 optimiser (input optimize=true) ----------------
+  opt-tests:
+    # Gate condition 4: the full test suite must pass in the same run.
+    if: ${{ inputs.optimize }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -e ".[dev,bayes]"
+      - run: ruff check .
+      - run: pytest -q
+
+  opt-shard:
+    needs: dataset
+    if: ${{ inputs.optimize }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 300      # GitHub's limit is 360; the budget below leaves room to save
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]   # = SHARDS
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e ".[ml]"
+      - uses: actions/download-artifact@v4
+        with:
+          name: dataset
+          path: artifacts
+      - name: One slice of candidates (each result saved as soon as it is done)
+        run: |
+          python -m pitwall.predict.optimize_until_target shard \
+            --dataset artifacts/dataset.parquet --shard ${{ matrix.shard }} \
+            --shards "$SHARDS" --budget-minutes 270 --out opt/shard-${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: opt-shard-${{ matrix.shard }}
+          path: opt/shard-${{ matrix.shard }}
+          if-no-files-found: ignore
+          retention-days: 7
+
+  opt-merge:
+    needs: [dataset, opt-shard, opt-tests]
+    if: ${{ always() && inputs.optimize && needs.dataset.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write      # commits reports/ only
+      actions: write       # dispatches the next slice
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e ".[ml]"
+      - name: Start from the latest commit of this branch
+        run: git pull --rebase
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: opt-shard-*
+          path: opt
+      - name: Merge, check the gate, write the reports
+        id: merge
+        env:
+          TESTS: ${{ needs.opt-tests.result }}
+        run: |
+          set +e
+          python -m pitwall.predict.optimize_until_target merge opt/opt-shard-* \
+            $([ "$TESTS" = "success" ] && echo --tests-passed)
+          code=$?
+          set -e
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          cat reports/opt_report.md >> "$GITHUB_STEP_SUMMARY"
+          if [ "$code" != "0" ] && [ "$code" != "2" ] && [ "$code" != "3" ]; then exit "$code"; fi
+      - name: Commit reports (never data or models)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports
+          if git diff --cached --quiet; then echo "Nothing new to commit."; exit 0; fi
+          git commit -m "U1 optimiser slice ${{ inputs.slice }} (exit ${{ steps.merge.outputs.code }})"
+          for attempt in 1 2 3; do
+            git pull --rebase && git push && exit 0
+            sleep 15
+          done
+          exit 1
+      - name: Dispatch the next slice (exit 2 and slice < MAX_SLICES)
+        if: ${{ steps.merge.outputs.code == '2' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SLICE: ${{ inputs.slice }}
+        run: |
+          if [ "$SLICE" -ge "$MAX_SLICES" ]; then
+            echo "Safety cap reached: $SLICE of $MAX_SLICES slices. Not dispatching." ; exit 0
+          fi
+          gh workflow run train.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" \
+            -f optimize=true -f slice=$((SLICE + 1)) -f fast=true -f validate=false -f phase16=false
+          echo "Dispatched slice $((SLICE + 1))."
