@@ -275,25 +275,50 @@ def safety_car_figure(live: LiveRows, folder: Path) -> tuple[Path | None, str]:
 
 
 def explanation(live: LiveRows) -> list[dict[str, Any]]:
-    """The biggest factors of a logistic model (B1) fitted on the same training rows."""
+    """The biggest factors of a logistic ranking model (B1) fitted on the same training rows.
+
+    Phase 18 fix: contributions use the SAME clipped standardisation as the model and are
+    centred on THIS race's field, so 'helps' / 'hurts' is the sign of the favourite's
+    contribution relative to the average driver here, and the rows (top factors + 'all
+    other factors') add up exactly to the favourite's score minus the field's mean score.
+    """
     from ..predict.models import LogisticModel
 
     train = live.data[live.data["Date"] < live.date]
     model = LogisticModel(n_sims=1000).fit(train)
-    weights = model.coefficients().head(8)
-    from ..predict.models.base import design_matrix
-    race = live.race
-    z = model.scaler_.transform(design_matrix(race, model.features_))
-    favourite = int(np.argmax(z @ model.weights_))
-    idx = {f: i for i, f in enumerate(model.features_)}
-    out = []
-    for feature, weight in weights.items():
-        contribution = float(weight * z[favourite, idx[feature]])
-        out.append({"feature": FEATURE_TEXT.get(feature, feature.replace("_", " ")),
-                    "weight": f"{weight:+.2f}",
-                    "direction": "helps" if weight > 0 else "hurts",
-                    "fav": f"{contribution:+.2f}"})
-    return [{"driver": race["Driver"].iloc[favourite], "rows": out}]
+    return [explain_scores(model, live.race)]
+
+
+def explain_scores(model: Any, race: pd.DataFrame, top: int = 8) -> dict[str, Any]:
+    """Factor table for the favourite of a linear score model (weights_, scaler_, features_)."""
+    from ..predict.models.base import design_matrix, standardise
+
+    z = standardise(model.scaler_, design_matrix(race, model.features_))
+    weights = np.asarray(model.weights_, float)
+    scores = z @ weights
+    favourite = int(np.argmax(scores))
+    parts = weights * (z[favourite] - z.mean(axis=0))   # vs this race's average driver
+    order = np.argsort(-np.abs(weights))[:top]
+    rows = []
+    for i in order:
+        rows.append({"feature": FEATURE_TEXT.get(model.features_[i],
+                                                 model.features_[i].replace("_", " ")),
+                     "weight": f"{weights[i]:+.2f}",
+                     "direction": _effect(parts[i]),
+                     "fav": f"{parts[i]:+.2f}", "value": float(parts[i])})
+    rest = float(parts.sum() - parts[order].sum())
+    rows.append({"feature": "all other factors", "weight": "", "direction": _effect(rest),
+                 "fav": f"{rest:+.2f}", "value": rest})
+    total = float(scores[favourite] - scores.mean())
+    rows.append({"feature": "total (score vs field average)", "weight": "",
+                 "direction": _effect(total), "fav": f"{total:+.2f}", "value": total})
+    return {"driver": race["Driver"].iloc[favourite], "rows": rows}
+
+
+def _effect(value: float) -> str:
+    if abs(value) < 5e-3:
+        return "neutral"
+    return "helps" if value > 0 else "hurts"
 
 
 def championship(pred: pd.DataFrame, live: LiveRows, race: dict[str, Any], sources: Any,

@@ -121,7 +121,7 @@ Drivers ordered by expected finishing position. B0 is the simple grid-slot basel
 \sectionline{Why: what drives the prediction}
 \BLOCK{if why}
 \BLOCK{for block in why}
-The biggest factors in a transparent logistic ranking model (B1) trained on the same races. Weights are per standard deviation; positive = helps a driver finish ahead. The last column shows how each factor moves the model's favourite, \textbf{\VAR{block.driver|e}}, relative to an average driver.
+The biggest factors in a transparent logistic ranking model (B1) trained on the same races. Weights are per standard deviation; a positive weight means a higher value helps a driver finish ahead. The last column is each factor's contribution to the score of the model's favourite, \textbf{\VAR{block.driver|e}}, relative to the average driver in this race; ``Effect'' is the sign of that contribution, and the rows add up to the total.
 
 \vspace{4pt}
 {\small

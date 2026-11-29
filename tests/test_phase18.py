@@ -228,3 +228,137 @@ def test_per_race_brier_matches_by_hand():
                           "Podium": [1, 1, 1, 1]})
     b = opt.per_race_brier(preds)
     assert b.loc[1] == pytest.approx(0.04) and b.loc[2] == pytest.approx(0.25)
+
+
+# ---------- Phase 18 data fixes: racing laps, fuel + tyre, bootstrap, explanations ----------
+from pitwall.analysis import (  # noqa: E402
+    block_bootstrap_samples, bootstrap_ci, degradation_table, fit_fuel_tyre, fuel_sensitivity,
+    racing_laps,
+)
+from pitwall.core import Laps  # noqa: E402
+from pitwall.sources.livetiming import track_status_by_lap  # noqa: E402
+
+
+def _field(n_laps=20, deg=0.05, slow_laps=(), slow=1.4, status=None, extra=None):
+    rows = []
+    for d, base in (("ALP", 90.0), ("BRA", 90.5), ("CHA", 91.0)):
+        for lap in range(1, n_laps + 1):
+            t = base + deg * lap
+            if lap in slow_laps:
+                t *= slow
+            row = {"Driver": d, "DriverId": d.lower(), "Team": "T", "TeamId": "t",
+                   "LapNumber": lap, "LapTimeSeconds": t, "Stint": 1,
+                   "PitInLap": False, "PitOutLap": False}
+            if status is not None:
+                row["TrackStatus"] = status.get(lap, "1")
+            if extra:
+                row.update(extra(d, lap, row))
+            rows.append(row)
+    return Laps(rows)
+
+
+def test_safety_car_laps_go_without_live_timing():
+    laps = racing_laps(_field(slow_laps=(8, 9)))
+    assert not set(laps["LapNumber"]) & {8, 9, 10}      # SC laps + 1 restart lap
+
+
+def test_long_high_degradation_stint_is_kept_unlike_the_107_rule():
+    laps = _field(n_laps=25, deg=0.4)
+    assert laps.pick_quicklaps()["LapNumber"].max() < 25  # the 107% rule cuts the stint
+    assert racing_laps(laps)["LapNumber"].max() == 25
+
+
+def test_yellow_flag_lap_within_107_percent_is_removed_with_track_status():
+    laps = _field(slow_laps=(5,), slow=1.04, status={5: "12"})
+    assert 5 in set(laps.pick_quicklaps()["LapNumber"])   # 107% keeps it
+    kept = set(racing_laps(laps)["LapNumber"])
+    assert 5 not in kept and 6 not in kept and 4 in kept
+
+
+def test_traffic_lap_is_an_outlier_only_for_pace():
+    def traffic(d, lap, row):
+        return {"LapTimeSeconds": row["LapTimeSeconds"] + 1.5} if (d, lap) == ("ALP", 7) else {}
+    laps = _field(extra=traffic)
+    alp = racing_laps(laps).pick_drivers("ALP")
+    assert 7 not in set(alp["LapNumber"])
+    assert 7 in set(racing_laps(laps, outliers=False).pick_drivers("ALP")["LapNumber"])
+
+
+def test_wet_laps_and_a_slow_first_lap_are_set_apart():
+    def wet(d, lap, row):
+        out = {"Compound": "INTERMEDIATE" if lap > 15 else "MEDIUM"}
+        if lap == 1:
+            out["LapTimeSeconds"] = row["LapTimeSeconds"] + 4.0
+        return out
+    kept = set(racing_laps(_field(extra=wet), outliers=False)["LapNumber"])
+    assert 1 not in kept and not kept & set(range(16, 21)) and 2 in kept
+
+
+def test_status_change_near_a_lap_boundary_marks_both_laps():
+    starts = {1: 0.0, 2: 100.0, 3: 200.0}
+    changes = [(0.0, "1"), (99.7, "4"), (150.0, "1")]
+    assert track_status_by_lap(starts, changes) == {1: "14", 2: "41", 3: "1"}
+    changes = [(0.0, "1"), (100.3, "4"), (150.0, "1")]
+    assert track_status_by_lap(starts, changes)[1] == "1"
+    assert track_status_by_lap(starts, changes, jitter=0.5)[1] == "14"
+
+
+def _fuel_laps(alpha=0.06, wear=0.08, used_start=0):
+    """One driver, two stints on the SAME compound, the second on used tyres."""
+    rows = []
+    for lap in range(1, 41):
+        stint = 1 if lap <= 20 else 2
+        age = lap if stint == 1 else lap - 20 + used_start
+        t = 90.0 + wear * age - alpha * (lap - 1)
+        rows.append({"Driver": "ALP", "DriverId": "alp", "Team": "T", "TeamId": "t",
+                     "LapNumber": lap, "LapTimeSeconds": t, "Stint": stint,
+                     "PitInLap": lap == 20, "PitOutLap": lap == 21, "Compound": "HARD",
+                     "TyreLife": float(age)})
+    return Laps(rows)
+
+
+def test_joint_fuel_and_tyre_fit_recovers_both_slopes():
+    fit = fit_fuel_tyre(_fuel_laps(used_start=5))
+    assert fit.alpha == pytest.approx(0.06, abs=3 * fit.alpha_sd + 1e-3)
+    assert fit.identified
+    assert fit.wear["Wear"].iloc[0] == pytest.approx(0.08, abs=0.01)
+
+
+def test_fuel_is_not_identified_from_one_stint_and_says_so():
+    laps = _fuel_laps()
+    one = Laps(laps[laps["Stint"] == 1])
+    fit = fit_fuel_tyre(one)
+    assert not fit.identified                          # the prior decides, honestly
+
+
+def test_fuel_sensitivity_reports_stability():
+    table = fuel_sensitivity(_field(n_laps=20, deg=0.05), slopes=(0.02, 0.05, 0.08))
+    assert len(table) == 3
+    assert (table["PaceOrderSpearman"] > 0.99).all()   # the pace order does not depend on it
+    assert degradation_table(_fuel_laps(), "estimate").shape[0] >= 1
+
+
+def test_block_bootstrap_is_wider_for_correlated_laps():
+    rng = np.random.default_rng(0)
+    x = np.zeros(200)
+    for i in range(1, 200):
+        x[i] = 0.9 * x[i - 1] + rng.normal(0, 0.1)
+    iid = block_bootstrap_samples(x, None, np.mean, 4000, 1, np.random.default_rng(1))
+    blocks = block_bootstrap_samples(x, None, np.mean, 4000, 10, np.random.default_rng(1))
+    assert blocks.std() > 1.5 * iid.std()
+    assert bootstrap_ci([90.0] * 10, block=None) == (90.0, 90.0, 90.0)
+
+
+def test_factor_table_signs_and_sum_reconcile(data):
+    from pitwall.predict.models import LogisticModel
+    from pitwall.report.build import explain_scores
+    rows = data[data["Moment"] == "quali"]
+    model = LogisticModel(n_sims=1000).fit(rows[rows["Year"] < 2025])
+    race = rows[rows["RaceId"] == rows["RaceId"].max()]
+    table = explain_scores(model, race)
+    parts, total = table["rows"][:-1], table["rows"][-1]
+    assert sum(r["value"] for r in parts) == pytest.approx(total["value"], abs=1e-9)
+    for r in table["rows"]:
+        if abs(r["value"]) >= 5e-3:
+            assert r["direction"] == ("helps" if r["value"] > 0 else "hurts")
+    assert total["value"] >= 0                         # the favourite is above the field

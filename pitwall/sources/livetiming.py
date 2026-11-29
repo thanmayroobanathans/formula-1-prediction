@@ -185,19 +185,23 @@ def parse_track_status(entries: list[StreamEntry]) -> list[tuple[float, str]]:
 
 
 def track_status_by_lap(lap_starts: dict[int, float],
-                        changes: list[tuple[float, str]]) -> dict[int, str]:
+                        changes: list[tuple[float, str]],
+                        jitter: float = 0.0) -> dict[int, str]:
     """Every status in force during each leader lap, e.g. {3: '14'} (green, then SC).
 
     A lap runs from its start to the next lap's start: the status at the start
     counts, plus every change during the lap (FastF1 uses the same idea).
+    jitter (s): status messages and the timing line disagree by ~0.2-0.5 s, so a change
+    within `jitter` of a lap boundary is counted in BOTH neighbouring laps (a lap is
+    never called clean because a flag fell a fraction of a second "before" it began).
     """
     laps = sorted(lap_starts)
     by_lap: dict[int, str] = {}
     for i, lap in enumerate(laps):
         begin = lap_starts[lap]
         end = lap_starts[laps[i + 1]] if i + 1 < len(laps) else float("inf")
-        before = [code for t, code in changes if t <= begin]
-        during = [code for t, code in changes if begin < t < end]
+        before = [code for t, code in changes if t <= begin - jitter]
+        during = [code for t, code in changes if begin - jitter < t < end + jitter]
         codes = ([before[-1]] if before else ["1"]) + during
         by_lap[lap] = "".join(dict.fromkeys(codes))  # keep order, drop repeats
     return by_lap

@@ -18,6 +18,7 @@ from .sources.livetiming import (
 
 log = logging.getLogger(__name__)
 PER_LAP_COLUMNS = ["Number", "LapNumber", "Stint", "Compound", "TyreLife", "FreshTyre"]
+STATUS_JITTER_S = 0.5  # status vs timing-line offset (Phase 18: boundary laps get both codes)
 
 
 def load_live_timing(session: Session, client: LiveTimingClient | None = None) -> Session:
@@ -33,7 +34,7 @@ def load_live_timing(session: Session, client: LiveTimingClient | None = None) -
     lap_starts = parse_lap_starts(client.stream(path, "LapCount"))
 
     laps = _attach_tyres(session.laps, session.results, stints)
-    by_lap = track_status_by_lap(lap_starts, changes)
+    by_lap = track_status_by_lap(lap_starts, changes, STATUS_JITTER_S)
     laps["TrackStatus"] = laps["LapNumber"].map(by_lap).fillna("")  # '' = unknown
     session.laps = Laps(laps)
     session.track_status = pd.DataFrame(
