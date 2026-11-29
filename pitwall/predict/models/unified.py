@@ -49,18 +49,26 @@ OVERTAKE = "circuit_places_moved"
 
 
 def pl_race_loglik_and_grad(u: np.ndarray, mask: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """Per-race Plackett-Luce log-likelihoods (shape: races) and d(loglik_r)/du (log-sum-exp
-    stable; padded places contribute 0)."""
+    """Per-race Plackett-Luce log-likelihoods (shape: races) and d(loglik_r)/du.
+
+    log of "everyone still left" is a reverse cumulative log-sum-exp, so it stays finite
+    however far apart the scores are (exp(u - max) would underflow to 0 for the back
+    markers and give log 0 = -inf). Padded places contribute 0.
+    """
     if mask.size == 0:
         return np.zeros(0), np.zeros_like(u)
     u = np.where(mask, u, -np.inf)
-    top = np.max(u, axis=1, keepdims=True)
-    e = np.exp(u - top)
-    denom = np.flip(np.cumsum(np.flip(e, axis=1), axis=1), axis=1)
-    safe = np.where(mask, denom, 1.0)
-    per_race = np.sum(np.where(mask, u - top - np.log(safe), 0.0), axis=1)
-    inverse = np.where(mask, 1.0 / safe, 0.0)
-    grad = np.where(mask, 1.0 - e * np.cumsum(inverse, axis=1), 0.0)
+    with np.errstate(invalid="ignore"):
+        log_left = np.flip(np.logaddexp.accumulate(np.flip(u, axis=1), axis=1), axis=1)
+    safe_left = np.where(mask, log_left, 0.0)
+    per_race = np.sum(np.where(mask, u - safe_left, 0.0), axis=1)
+    # d/du_k = 1 - sum_{j <= k} P(k picked at place j) = 1 - sum_{j<=k} exp(u_k - L_j)
+    n = u.shape[1]
+    earlier = np.tril(np.ones((n, n), dtype=bool))            # [k, j]: j <= k
+    with np.errstate(invalid="ignore", over="ignore"):
+        expo = np.exp(np.where(mask[:, :, None] & mask[:, None, :] & earlier[None],
+                               u[:, :, None] - safe_left[:, None, :], -np.inf))
+    grad = np.where(mask, 1.0 - expo.sum(axis=2), 0.0)
     return per_race, grad
 
 
