@@ -16,9 +16,11 @@ from .scores import ScoreSource, as_score_source
 from .simulator import RaceSimulator, SimParams
 from .stagewise import StagewiseModel
 from .strength_model import StrengthModel
+from .unified import UnifiedModel, unified_model
 
 __all__ = ["OUTPUT_COLUMNS", "POSITION_PREFIX", "PROB_COLUMNS", "RaceModel",
            "check_consistency", "fit_scale", "position_matrix", "predict_from_scores",
            "sinkhorn", "GridSlotBaseline", "LightGBMRanker", "LogisticModel", "NeuralRanker",
            "ScoreSource", "as_score_source", "RaceSimulator", "SimParams", "StrengthModel",
-           "StagewiseModel", "BayesianModel", "BayesFitError"]
+           "StagewiseModel", "BayesianModel", "BayesFitError", "UnifiedModel",
+           "unified_model"]

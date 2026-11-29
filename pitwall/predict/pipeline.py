@@ -23,7 +23,7 @@ from .calibration import apply_platt, fit_platt, fit_temperature, temper
 from .ensemble import L2_TO_EQUAL, MIN_TRAIN_RACES, build_stacks, fit_weights, pool
 from .models import (
     BayesianModel, GridSlotBaseline, LightGBMRanker, LogisticModel, NeuralRanker,
-    RaceSimulator, StagewiseModel, StrengthModel,
+    RaceSimulator, StagewiseModel, StrengthModel, unified_model,
 )
 from .models.base import check_consistency, position_matrix, prediction_frame
 
@@ -94,7 +94,9 @@ def model_factories(n_seeds: int) -> dict[str, Callable[[], Any]]:
             "M1 stagewise": lambda: StagewiseModel(StrengthModel, "M1 stagewise"),
             # Phase 16: the hierarchical Bayesian car/driver model (needs the bayes extra)
             "M4 Bayesian": BayesianModel,
-            "M4 stagewise": lambda: StagewiseModel(BayesianModel, "M4 stagewise")}
+            "M4 stagewise": lambda: StagewiseModel(BayesianModel, "M4 stagewise"),
+            # Phase 17: ONE model for every moment (slot effects + strength + stages)
+            "U1 unified": unified_model}
 
 
 class FinalPipeline:

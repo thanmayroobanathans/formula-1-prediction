@@ -37,7 +37,7 @@ LOSS_DECIMALS = 6
 # Phase 16: stagewise Plackett-Luce is its own family (its own trials in the deflated
 # score, PBO and BH), whichever base model it wraps. Checked before the plain prefixes.
 FAMILY_PREFIXES = [("B1 stagewise", "stagewise PL"), ("M1 stagewise", "stagewise PL"),
-                   ("M4 stagewise", "stagewise PL"), ("M4", "M4"),
+                   ("M4 stagewise", "stagewise PL"), ("M4", "M4"), ("U1", "U1"),
                    ("POOL", "pool"), ("ENS", "ensemble"), ("B0", "B0"), ("B1", "B1"),
                    ("B2", "B2"), ("M1", "M1"), ("M2", "M2"), ("M3", "M3")]
 
