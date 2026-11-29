@@ -1,0 +1,84 @@
+# Replay one past race as if it were live (pitwall/predict/replay.py): every model is
+# trained only on earlier races and predicts each moment; then the real result is shown.
+# Reuses the dataset artifact of an earlier run when dataset_run_id is given (saves ~35
+# min), else builds it. Commits reports/replay_<year>_<round>.md to the branch.
+name: replay
+
+on:
+  push:                    # a new workflow cannot be dispatched until it is on main
+    branches: ["claude/**"]
+    paths: [".github/workflows/replay.yml", "pitwall/predict/replay.py"]
+  workflow_dispatch:
+    inputs:
+      year:
+        description: "Season"
+        default: "2024"
+      event:
+        description: "Round number or name"
+        default: "Sao Paulo"
+      models:
+        description: "Models (comma-separated)"
+        default: "B0 grid slot,M1 stagewise,U1 unified"
+      dataset_run_id:
+        description: "Optional: run id whose 'dataset' artifact to reuse"
+        default: ""
+
+permissions:
+  contents: read
+
+env:
+  MPLBACKEND: Agg
+  YEAR: ${{ inputs.year || '2024' }}
+  EVENT: ${{ inputs.event || 'Sao Paulo' }}
+  MODELS: ${{ inputs.models || 'B0 grid slot,M1 stagewise,U1 unified' }}
+  DATASET_RUN: ${{ inputs.dataset_run_id || '46241300235' }}   # optimiser slice 1
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write      # commits reports/ only
+      actions: read        # downloads another run's artifact
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - uses: actions/cache@v4
+        with:
+          path: ~/.pitwall_cache
+          key: pitwall-${{ github.run_id }}
+          restore-keys: pitwall-
+      - run: pip install -e ".[ml]"
+      - name: Reuse an earlier run's dataset (falls back to building it)
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: dataset
+          path: artifacts
+          run-id: ${{ env.DATASET_RUN }}
+          github-token: ${{ github.token }}
+      - name: Build the dataset (when none was reused)
+        run: |
+          [ -f artifacts/dataset.parquet ] || \
+            pitwall-f1 dataset build --from 2018 --out artifacts/dataset.parquet
+      - name: Replay
+        run: |
+          IFS=',' read -ra M <<< "$MODELS"
+          python -m pitwall.predict.replay --dataset artifacts/dataset.parquet \
+            --year "$YEAR" --event "$EVENT" --models "${M[@]}" | tee replay.md
+          cat replay.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit the replay report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/replay_*
+          if git diff --cached --quiet; then echo "Nothing new to commit."; exit 0; fi
+          git commit -m "Replay $YEAR $EVENT"
+          for attempt in 1 2 3; do
+            git pull --rebase && git push && exit 0
+            sleep 15
+          done
+          exit 1
