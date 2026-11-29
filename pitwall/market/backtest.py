@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import datetime as dt
 import re
 import unicodedata
 from collections.abc import Sequence
@@ -47,6 +48,9 @@ SEASONS = (2024, 2025)
 CUTOFF = {"pre": pd.Timedelta(days=3), "practice": pd.Timedelta(hours=36),
           "quali": pd.Timedelta(hours=1)}
 CLOSE = pd.Timedelta(minutes=1)
+WINDOW_BEFORE = dt.timedelta(days=5)   # price history fetched for this window (the CLOB
+WINDOW_AFTER = dt.timedelta(hours=1)   # API needs startTs/endTs; prices after the cutoff
+                                       # are fetched but never used: latest_prices guards it)
 MIN_MATCHED = 10
 DEFAULT_START = "13:00"
 REPORT = Path("reports/market_backtest.md")
@@ -193,8 +197,10 @@ def run(data: pd.DataFrame, models: Sequence[str] = MODELS,
     prices = {}
     for race in races.itertuples(index=False):
         if source.slug_for(int(race.Year), int(race.Round)):
-            prices[race.RaceId] = source.get_prices(int(race.Year), int(race.Round),
-                                                    roster_for(data, race.RaceId))
+            start = race.Start.to_pydatetime()
+            prices[race.RaceId] = source.get_prices(
+                int(race.Year), int(race.Round), roster_for(data, race.RaceId),
+                start=start - WINDOW_BEFORE, end=start + WINDOW_AFTER)
     starts = dict(zip(races["RaceId"], races["Start"]))
     scores, bets = [], []
     for moment in MOMENTS:

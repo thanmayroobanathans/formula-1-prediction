@@ -68,7 +68,10 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add reports/market_backtest.* data/markets/polymarket.csv 2>/dev/null || true
+          git add data/markets/polymarket.csv || true
+          for f in reports/market_backtest.md reports/market_backtest.csv; do
+            [ -f "$f" ] && git add "$f"
+          done
           if git diff --cached --quiet; then echo "Nothing new to commit."; exit 0; fi
           git commit -m "Engine vs market backtest (Polymarket, 2024-2025)"
           for attempt in 1 2 3; do
