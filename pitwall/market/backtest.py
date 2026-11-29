@@ -52,7 +52,7 @@ WINDOW_BEFORE = dt.timedelta(days=5)   # price history fetched for this window (
 WINDOW_AFTER = dt.timedelta(hours=1)   # API needs startTs/endTs; prices after the cutoff
                                        # are fetched but never used: latest_prices guards it)
 MIN_MATCHED = 10
-DEFAULT_START = "13:00"
+SETTLED = 0.985              # a price this high before the cutoff: the market had settled
 REPORT = Path("reports/market_backtest.md")
 EPS = 1e-9
 BEST_U1 = {"l2": 0.3, "smooth": 3.0, "monotone": True, "decay": None, "archetype": False,
@@ -61,16 +61,38 @@ MODELS = ("U1 tuned", "M1 stagewise", "B0 grid slot")
 
 
 # ---------- races and their markets ----------
-def race_table(data: pd.DataFrame, seasons: Sequence[int] = SEASONS) -> pd.DataFrame:
-    """One row per race: RaceId, Year, Round, EventName, Start (UTC)."""
+def race_table(data: pd.DataFrame, seasons: Sequence[int] = SEASONS,
+               starts: dict[tuple[int, int], pd.Timestamp] | None = None) -> pd.DataFrame:
+    """One row per race: RaceId, Year, Round, EventName, Start (UTC).
+
+    The real start time comes from `starts` ((year, round) -> UTC start, e.g.
+    schedule_starts()); a race without one gets Start = NaT and is SKIPPED: guessing a time
+    (the old 13:00 UTC default) put the cutoff after the finish of the Asian and Australian
+    races and leaked the settled market price into the comparison.
+    """
     races = (data[data["Year"].isin(list(seasons))]
              .drop_duplicates("RaceId").sort_values("Date").copy())
-    time = races["Time"].astype(str) if "Time" in races else pd.Series(DEFAULT_START,
-                                                                         index=races.index)
-    time = time.where(time.str.match(r"^\d{1,2}:\d{2}"), DEFAULT_START).str[:5]
-    races["Start"] = pd.to_datetime(races["Date"].dt.strftime("%Y-%m-%d") + " " + time,
-                                    utc=True)
+    known = starts or {}
+    races["Start"] = [known.get((int(y), int(r)), pd.NaT)
+                      for y, r in zip(races["Year"], races["Round"])]
+    races["Start"] = pd.to_datetime(races["Start"], utc=True)
     return races[["RaceId", "Year", "Round", "EventName", "Start"]].reset_index(drop=True)
+
+
+def schedule_starts(seasons: Sequence[int] = SEASONS,
+                    client: Any = None) -> dict[tuple[int, int], pd.Timestamp]:
+    """(year, round) -> race start in UTC, from Jolpica's schedule (date + time)."""
+    if client is None:
+        from ..sources.jolpica import JolpicaClient
+        client = JolpicaClient()
+    out = {}
+    for year in seasons:
+        for race in client.get_schedule(year):
+            time = str(race.get("Time") or "")
+            if race.get("Date") and re.match(r"^\d{1,2}:\d{2}", time):
+                out[(int(year), int(race["Round"]))] = pd.Timestamp(
+                    f"{race['Date']} {time.rstrip('Z')}", tz="UTC")
+    return out
 
 
 def roster_for(data: pd.DataFrame, race_id: int) -> Roster:
@@ -115,11 +137,14 @@ def _question_name(text: str) -> str:
 
 
 def build_index(data: pd.DataFrame, path: Path = POLYMARKET_INDEX,
-                source: PolymarketSource | None = None) -> pd.DataFrame:
+                source: PolymarketSource | None = None,
+                starts: dict[tuple[int, int], pd.Timestamp] | None = None) -> pd.DataFrame:
     """Find and verify the event of every race; write the auditable index CSV."""
     source = source or PolymarketSource()
     rows = []
-    for race in race_table(data).itertuples(index=False):
+    for race in race_table(data, starts=starts).itertuples(index=False):
+        if pd.isna(race.Start):
+            continue
         series = pd.Series(race._asdict())
         slug = find_slug(source, series, roster_for(data, race.RaceId))
         rows.append({"year": race.Year, "round": race.Round, "event": race.EventName,
@@ -142,7 +167,9 @@ def market_probs(prices: pd.DataFrame, cutoff: pd.Timestamp) -> pd.DataFrame:
     """DriverId, p_market (Shin de-vigged), odds (1 / price) from the last prices before
     the cutoff."""
     last = latest_prices(prices, "win", cutoff)
-    if len(last) < 3:
+    if len(last) < 3 or (1.0 / last["Odds"]).max() >= SETTLED:
+        # too few prices, or the market had already settled (the race was over): a price
+        # that knows the result must never be compared with a forecast
         return pd.DataFrame(columns=["DriverId", "p_market", "odds"])
     fair = devig(last["Odds"].to_numpy(float), "shin", 1)
     return pd.DataFrame({"DriverId": last["DriverId"].to_numpy(), "p_market": fair,
@@ -187,16 +214,17 @@ def _losses(rows: pd.DataFrame, column: str) -> dict[str, float]:
 
 
 def run(data: pd.DataFrame, models: Sequence[str] = MODELS,
-        source: PolymarketSource | None = None,
-        policy: StakePolicy | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
+        source: PolymarketSource | None = None, policy: StakePolicy | None = None,
+        starts: dict[tuple[int, int], pd.Timestamp] | None = None
+        ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Per (race, moment, model) scores, and the paper-betting rows."""
     source = source or PolymarketSource()
     policy = policy or StakePolicy()
     factories = model_factories(2, {"u1": BEST_U1})
-    races = race_table(data)
+    races = race_table(data, starts=starts)
     prices = {}
     for race in races.itertuples(index=False):
-        if source.slug_for(int(race.Year), int(race.Round)):
+        if pd.notna(race.Start) and source.slug_for(int(race.Year), int(race.Round)):
             start = race.Start.to_pydatetime()
             prices[race.RaceId] = source.get_prices(
                 int(race.Year), int(race.Round), roster_for(data, race.RaceId),
@@ -222,7 +250,8 @@ def run(data: pd.DataFrame, models: Sequence[str] = MODELS,
     return pd.DataFrame(scores), pd.DataFrame(bets)
 
 
-def render(scores: pd.DataFrame, bets: pd.DataFrame, n_races: int, n_markets: int) -> str:
+def render(scores: pd.DataFrame, bets: pd.DataFrame, n_races: int, n_markets: int,
+           no_start: int = 0) -> str:
     lines = ["# Engine vs betting market (Polymarket), out of sample", "",
              f"2024-2025: {n_races} races, {n_markets} with a verified Polymarket race-winner "
              "market (data/markets/polymarket.csv). Engine = walk-forward (trained only on "
@@ -230,7 +259,9 @@ def render(scores: pd.DataFrame, bets: pd.DataFrame, n_races: int, n_markets: in
              "weekend: start - 3 days; after practice: start - 36 h; after qualifying: "
              "start - 1 h, almost the closing line), Shin de-vigged. Both renormalised over "
              "the same drivers. Polymarket is a prediction market, not a bookmaker. Lower "
-             "log loss / Brier is better.", ""]
+             "log loss / Brier is better. Start times from Jolpica's schedule (UTC); "
+             f"{no_start} race(s) without one were skipped; a market whose top price was "
+             f"already >= {SETTLED:.1%} at the cutoff (settled) is never used.", ""]
     if scores.empty:
         return "\n".join(lines + ["No race had usable market prices."]) + "\n"
     lines += ["## Accuracy", "",
@@ -282,16 +313,17 @@ def main(argv: list[str] | None = None) -> int:
     rn.add_argument("--models", nargs="+", default=list(MODELS))
     args = parser.parse_args(argv)
     data = pd.read_parquet(args.dataset)
+    starts = schedule_starts()
     if args.command == "index":
-        table = build_index(data)
+        table = build_index(data, starts=starts)
         print(table.to_string(index=False))
         print(f"\n{(table['event_slug'] != '').sum()} of {len(table)} races matched.")
         return 0
-    scores, bets = run(data, args.models)
-    races = race_table(data)
+    scores, bets = run(data, args.models, starts=starts)
+    races = race_table(data, starts=starts)
     n_markets = sum(bool(PolymarketSource().slug_for(int(r.Year), int(r.Round)))
                     for r in races.itertuples())
-    text = render(scores, bets, len(races), n_markets)
+    text = render(scores, bets, len(races), n_markets, int(races["Start"].isna().sum()))
     REPORT.parent.mkdir(parents=True, exist_ok=True)
     REPORT.write_text(text, encoding="utf-8")
     scores.to_csv(REPORT.with_suffix(".csv"), index=False)

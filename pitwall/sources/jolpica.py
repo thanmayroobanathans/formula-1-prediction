@@ -223,6 +223,7 @@ def _schedule_record(race: dict[str, Any]) -> Record:
         "Round": int(race["round"]),
         "EventName": race.get("raceName", ""),
         "Date": race.get("date"),
+        "Time": race.get("time"),            # race start, UTC ('05:00:00Z'); None if unknown
         "CircuitId": circuit.get("circuitId", ""),
         "Circuit": circuit.get("circuitName", ""),
         "Locality": loc.get("locality", ""),

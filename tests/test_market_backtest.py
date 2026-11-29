@@ -57,3 +57,29 @@ def test_paper_bets_and_report():
     bets = pd.DataFrame([{"RaceId": 1, "Moment": "quali", "Model": "U1 tuned", **bet}])
     text = render(scores, bets, 24, 1)
     assert "Engine vs betting market" in text and "Paper betting" in text
+
+
+def test_a_settled_market_is_never_used():
+    rows = _prices()
+    late = rows["Timestamp"] == T0 - pd.Timedelta(hours=2)
+    rows.loc[late & (rows["DriverId"] == "ver"), "Odds"] = 1 / 0.99     # result known
+    assert market_probs(rows, T0 - pd.Timedelta(hours=1)).empty
+    assert not market_probs(rows, T0 - pd.Timedelta(days=3)).empty     # earlier: fine
+
+
+def test_start_times_come_from_the_schedule_and_unknown_ones_are_skipped():
+    from pitwall.market.backtest import race_table, schedule_starts
+
+    class FakeJolpica:
+        def get_schedule(self, year):
+            return [{"Round": 1, "Date": f"{year}-03-16", "Time": "04:00:00Z"},
+                    {"Round": 2, "Date": f"{year}-03-23", "Time": None}]
+
+    starts = schedule_starts((2025,), FakeJolpica())
+    assert starts == {(2025, 1): pd.Timestamp("2025-03-16 04:00", tz="UTC")}
+    data = pd.DataFrame({"RaceId": [1, 2], "Year": 2025, "Round": [1, 2],
+                         "EventName": ["Australian Grand Prix", "Chinese Grand Prix"],
+                         "Date": pd.to_datetime(["2025-03-16", "2025-03-23"])})
+    table = race_table(data, starts=starts)
+    assert table.loc[0, "Start"] == pd.Timestamp("2025-03-16 04:00", tz="UTC")
+    assert pd.isna(table.loc[1, "Start"])
