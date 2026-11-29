@@ -134,6 +134,8 @@ def report_context(record: dict[str, Any], live: LiveRows, race: dict[str, Any],
     sc_fig, sc_text = _safe(lambda: safety_car_figure(live, folder), (None, ""))
     context["fig_sc"], context["sc_text"] = add(sc_fig), sc_text
     context["why"] = _safe(lambda: explanation(live), [])
+    context["comeback"] = _safe(lambda: comeback_watch(record, live, records_dir),
+                                {"rows": []})
     context["championship"] = _safe(lambda: championship(pred, live, race, sources, points),
                                     {"rows": [], "text": "Championship data not available."})
     scores = _safe(lambda: _scores(sources, records_dir, clock), pd.DataFrame())
@@ -313,6 +315,59 @@ def explain_scores(model: Any, race: pd.DataFrame, top: int = 8) -> dict[str, An
     rows.append({"feature": "total (score vs field average)", "weight": "",
                  "direction": _effect(total), "fav": f"{total:+.2f}", "value": total})
     return {"driver": race["Driver"].iloc[favourite], "rows": rows}
+
+
+COMEBACK_GRID = 6        # starts this far back or further (pit lane included)
+COMEBACK_P_WIN = 0.10    # ... after being at least this likely to win earlier this weekend
+SECOND_OPINION = "M1 stagewise"   # best on the comeback replays (reports/replay_exceptions.md)
+
+
+def comeback_watch(record: dict[str, Any], live: LiveRows, records_dir: Path | str,
+                   second_opinion: bool = True) -> dict[str, Any]:
+    """After qualifying only: drivers who were likely winners earlier this weekend but
+    start far back. Shows the earlier chance, the grid slot, the official chance now and
+    a pace-aware second opinion (not the official forecast)."""
+    if record.get("moment") != "quali":
+        return {"rows": []}
+    earlier = [r for r in load_records(records_dir)
+               if r["year"] == record["year"] and r["round"] == record["round"]
+               and r["moment"] in ("practice", "pre") and not r.get("tag")]
+    if not earlier:
+        return {"rows": []}
+    before = earlier[-1]                       # after practice if it exists, else pre
+    now = {d["DriverId"]: d for d in record["drivers"]}
+    ranked = sorted(before["drivers"], key=lambda d: -float(d["P_win"]))
+    grid = dict(zip(live.race["DriverId"], live.race["grid"]))
+    pit = dict(zip(live.race["DriverId"], live.race.get("pit_lane_start",
+                                                          pd.Series(0, index=live.race.index))))
+    picked = []
+    for rank, d in enumerate(ranked, start=1):
+        slot = grid.get(d["DriverId"])
+        far = bool(pit.get(d["DriverId"])) or (slot is not None and float(slot) >= COMEBACK_GRID)
+        if (float(d["P_win"]) >= COMEBACK_P_WIN or rank == 1) and far and d["DriverId"] in now:
+            picked.append((rank, d, slot))
+    if not picked:
+        return {"rows": []}
+    other = _second_opinion(live) if second_opinion else {}
+    rows = [{"driver": d.get("Driver") or d["DriverId"], "before_rank": rank,
+             "before": float(d["P_win"]),
+             "grid": ("pit lane" if pit.get(d["DriverId"]) or slot is None
+                      else f"{int(float(slot))}"),
+             "now": float(now[d["DriverId"]]["P_win"]),
+             "other": other.get(d["DriverId"])} for rank, d, slot in picked]
+    return {"rows": rows, "before_moment": MOMENT_TEXT.get(before["moment"], before["moment"]),
+            "model": SECOND_OPINION if other else ""}
+
+
+def _second_opinion(live: LiveRows) -> dict[str, float]:
+    """P(win) per driver from SECOND_OPINION fitted on the same past rows."""
+    from ..predict.backtest import strip_outcomes
+    from ..predict.pipeline import model_factories
+
+    train = live.data[live.data["Date"] < live.date]
+    model = model_factories(2)[SECOND_OPINION]().fit(train)
+    pred = model.predict(strip_outcomes(live.race))
+    return dict(zip(pred["DriverId"], pred["P_win"].astype(float)))
 
 
 def _effect(value: float) -> str:
