@@ -2,16 +2,11 @@
 # 18 configurations x 3 moments = 54 parallel jobs, each: walk-forward 2024-2025 and
 # CPCV 2018-2025 (28 splits, 10-race embargo). The last job writes
 # reports/unified_search.md and reports/unified_best.json and commits them to the branch
-# it ran on. Runs on every push that changes the model or this file, or by hand.
+# it ran on. Manual only: superseded by the Phase 18 optimiser (train.yml, optimize=true),
+# which searches a larger space with the full acceptance gate.
 name: unified
 
 on:
-  push:
-    branches: ["claude/**"]
-    paths:
-      - "pitwall/predict/models/unified.py"
-      - "pitwall/predict/unified_search.py"
-      - ".github/workflows/unified.yml"
   workflow_dispatch:
     inputs:
       cpcv:
