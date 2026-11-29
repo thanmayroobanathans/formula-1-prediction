@@ -53,11 +53,11 @@ def gear_map(session: Session, driver: str, lap: int | str = "fastest",
     """Track map coloured by gear (FastF1 gallery: gear shifts on track)."""
     tel = _track_telemetry(session, driver, lap)
     cmap = matplotlib.colormaps["Paired"].resampled(8)
-    lines = LineCollection(_segments(tel), cmap=cmap, norm=plt.Normalize(1, 9), linewidth=4)
+    lines = LineCollection(list(_segments(tel)), cmap=cmap, norm=plt.Normalize(1, 9), linewidth=4)
     lines.set_array(tel["Gear"].to_numpy(float)[:-1])
     ax = _draw_track(lines, ax)
     bar = ax.figure.colorbar(lines, ax=ax, label="Gear", boundaries=np.arange(1, 10))
-    bar.set_ticks(np.arange(1.5, 9.5))
+    bar.set_ticks([float(t) for t in np.arange(1.5, 9.5)])
     bar.set_ticklabels([str(g) for g in range(1, 9)])
     ax.set_title(f"{session.get_driver(driver)['Driver']} gears · {session.name}")
     return ax
@@ -68,7 +68,7 @@ def speed_map(session: Session, driver: str, lap: int | str = "fastest",
     """Track map coloured by speed."""
     tel = _track_telemetry(session, driver, lap)
     speed = tel["Speed"].to_numpy(float)
-    lines = LineCollection(_segments(tel), cmap="plasma",
+    lines = LineCollection(list(_segments(tel)), cmap="plasma",
                            norm=plt.Normalize(speed.min(), speed.max()), linewidth=4)
     lines.set_array(speed[:-1])
     ax = _draw_track(lines, ax)

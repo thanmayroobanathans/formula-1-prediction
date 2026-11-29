@@ -27,7 +27,7 @@ from .metrics import summarise
 from .models.unified import unified_model
 from .validation import cpcv_race_losses, distribution, path_losses, plan_cpcv, run_cpcv
 
-GRID = {"l2": [0.3, 1.0, 3.0], "smooth": [1.0, 10.0, 100.0], "monotone": [False, True]}
+GRID: dict[str, list[Any]] = {"l2": [0.3, 1.0, 3.0], "smooth": [1.0, 10.0, 100.0], "monotone": [False, True]}
 CONFIGS: list[dict[str, Any]] = [dict(zip(GRID, values))
                                  for values in itertools.product(*GRID.values())]
 # The grid model's published win log loss (reports/validation.md, 2026-11-25), so the

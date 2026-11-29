@@ -95,7 +95,7 @@ def _rank_net_class(torch: Any) -> Any:
     """The network class (built only once torch has been imported)."""
     nn = torch.nn
 
-    class RankNet(nn.Module):
+    class RankNet(nn.Module):  # type: ignore[name-defined, unused-ignore]
         def __init__(self, n_free: int, n_mono: int, n_drivers: int, n_teams: int,
                      emb_dim: int, hidden: int, dropout: float, use_emb: bool,
                      use_mlp: bool) -> None:

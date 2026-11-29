@@ -28,7 +28,7 @@ COMPOUND_COLOURS: dict[str, str] = {
     "INTERMEDIATE": "#43B02A", "WET": "#0067AD", "UNKNOWN": "#00FFFF",
 }
 
-_FALLBACK = plt.get_cmap("tab20").colors
+_FALLBACK = plt.get_cmap("tab20").colors  # type: ignore[attr-defined, unused-ignore]
 
 
 def team_colour(team_id: str | None) -> str:
