@@ -1,6 +1,6 @@
 # U1 optimisation (Phase 18)
 
-Slice 1, 144 candidates finished, 24 left. Updated 2026-11-29T11:48:38+00:00. Out-of-sample only: walk-forward 2024-2025; CPCV 2018-2025 for walk-forward passers. Lower loss is better.
+Slice 2, 168 candidates finished, 0 left. Updated 2026-11-29T12:27:46+00:00. Out-of-sample only: walk-forward 2024-2025; CPCV 2018-2025 for walk-forward passers. Lower loss is better.
 
 ## Gate
 
