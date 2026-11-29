@@ -219,7 +219,13 @@ class PolymarketSource:
                 params["startTs"] = int(start.timestamp())
             if end is not None:
                 params["endTs"] = int(end.timestamp())
-            history = self.http.get(f"{CLOB_URL}/prices-history", params, 3600.0) or {}
+            if start is None and end is None:
+                params["interval"] = "max"   # the CLOB API refuses a request with no time range
+            try:
+                history = self.http.get(f"{CLOB_URL}/prices-history", params, 3600.0) or {}
+            except PitwallError as exc:        # one outcome's history failing skips that driver
+                log.warning("Polymarket history for %r unavailable (%s); skipped.", name, exc)
+                continue
             for point in history.get("history", []) if isinstance(history, dict) else []:
                 price = float(point.get("p", 0))
                 if 0.0 < price < 1.0:

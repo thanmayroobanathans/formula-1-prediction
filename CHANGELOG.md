@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased — Phases 17-18 and the limitations fixes
+- U1: one model for every moment (slot effects + strength + stage sharpness; options for
+  decay, circuit archetypes, overtaking, pace x grid, wet sharpness) and the resumable
+  optimiser (`train.yml`, input `optimize`): 168 settings, gate not passed
+  (`reports/opt_report.md`); `final_config.json` unchanged.
+- Racing laps instead of the 107% rule, joint fuel + tyre fit, fuel sensitivity, stint-aware
+  block bootstrap, track-status jitter, explanation signs (`analysis/clean_laps.py`).
+- Grid penalties for live after-qualifying predictions (`predict/grid_penalties.py`,
+  `data/grid_penalties.csv`); comeback watch in the after-qualifying report.
+- Replays of past races (`predict/replay.py`, `replay*.yml`) and engine vs Polymarket
+  backtest (`market/backtest.py`, `market-backtest.yml`); Polymarket price history now
+  requests a time window (the CLOB API requires one).
+- From PR #8: `pitwall.load_openf1_timing(session)`, free tyre stints and SC / VSC / red
+  flag laps from OpenF1 (2023+, no F1 TV token), and season-long correlated car and driver
+  shocks in `simulate_championship` (`car_sd`, `driver_sd`; 0 = the old independent races).
+
 ## 2.3.0.dev16 — Phase 16: stagewise Plackett-Luce and the M4 Bayesian model
 Goal: the first algorithm upgrade judged by the Phase 15 gate.
 - Step 0a, embargo: the default CPCV embargo is now **10** race weekends (was 1); 0, 1 and

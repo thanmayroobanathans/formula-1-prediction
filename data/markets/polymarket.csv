@@ -1,2 +1,19 @@
-# year,round,event_slug  (find slugs with: pitwall-f1 market find "<race name>")
+# year,round,event_slug  (verified by date and >= 10 matched drivers: pitwall.market.backtest index)
 year,round,event_slug
+2025,1,australia-grand-prix-winner
+2025,2,f1-china-grand-prix-winner-2025
+2025,3,japan-grand-prix-winner
+2025,4,bahrain-grand-prix-winner
+2025,5,saudi-arabian-grand-prix-winner
+2025,6,miami-grand-prix-winner
+2025,7,italy-grand-prix-winner
+2025,8,monaco-grand-prix-winner
+2025,10,f1-canadian-grand-prix-winner
+2025,11,f1-austrian-grand-prix-winner
+2025,12,f1-british-grand-prix-winner
+2025,13,f1-belgian-grand-prix-winner
+2025,14,f1-hungarian-grand-prix-winner
+2025,15,f1-dutch-grand-prix-winner
+2025,17,f1-azerbaijan-grand-prix-winner
+2025,18,f1-singapore-grand-prix-winner
+2025,19,united-states-grand-prix-winner

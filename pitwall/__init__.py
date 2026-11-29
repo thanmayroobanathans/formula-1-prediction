@@ -14,7 +14,7 @@ from .errors import (
 from .points import PointsSystem, points_system
 from .season import Season
 from .telemetry import Telemetry, delta_time, lap_telemetry, load_telemetry, timing_lap
-from .timing import load_live_timing
+from .timing import load_live_timing, load_openf1_timing
 from .title_fight import points_still_available, title_fight_summary, who_can_still_win
 
 try:
@@ -23,7 +23,7 @@ except PackageNotFoundError:  # running from a source folder without `pip instal
     __version__ = "0+unknown"
 
 __all__ = [
-    "Laps", "Session", "Season", "get_session", "load_live_timing",
+    "Laps", "Session", "Season", "get_session", "load_live_timing", "load_openf1_timing",
     "Telemetry", "load_telemetry", "lap_telemetry", "timing_lap", "delta_time",
     "TOKEN_ENV_VAR", "token_status",
     "PointsSystem", "points_system",
