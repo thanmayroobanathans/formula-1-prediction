@@ -13,6 +13,10 @@ from ..season import Season
 from ..title_fight import remaining_sessions, who_can_still_win
 
 
+CAR_SD = 0.30     # season-long uncertainty of a car's strength (log-strength units)
+DRIVER_SD = 0.15  # ... and of a driver's own form
+
+
 @dataclass(frozen=True)
 class FieldModel:
     """What the simulation believes about each active driver (same order in every array)."""
@@ -20,6 +24,7 @@ class FieldModel:
     drivers: list[str]
     strength: np.ndarray  # relative chance of finishing ahead (higher = faster)
     dnf_prob: np.ndarray  # chance of not finishing a session
+    teams: list[str] | None = None  # each driver's team (teammates share a car shock)
 
 
 def build_field_model(season: Season, form_window: int = 5, sharpness: float = 1.0,
@@ -33,15 +38,27 @@ def build_field_model(season: Season, form_window: int = 5, sharpness: float = 1
     recent = res[res["Round"].isin(rounds[-form_window:])]
     form = recent.groupby("Driver")["Points"].mean().reindex(drivers).fillna(0.0)
     strength = (form.to_numpy(float) + 0.5) ** sharpness
-    return FieldModel(drivers, strength, _dnf_probabilities(res, drivers, prior_races))
+    teams = None
+    if "Team" in res.columns:
+        latest = res[res["Round"] == rounds[-1]].drop_duplicates("Driver").set_index("Driver")
+        teams = latest["Team"].reindex(drivers).astype(str).tolist()
+    return FieldModel(drivers, strength, _dnf_probabilities(res, drivers, prior_races), teams)
 
 
 def simulate_championship(season: Season, n_sims: int = 20_000, form_window: int = 5,
-                          sharpness: float = 1.0, seed: int = 0) -> pd.DataFrame:
+                          sharpness: float = 1.0, seed: int = 0, car_sd: float = CAR_SD,
+                          driver_sd: float = DRIVER_SD) -> pd.DataFrame:
     """Simulate the rest of the season n_sims times.
 
     Returns Driver, Points (now), ExpectedPoints, TitleChance (0-1) and Status
     (from the best-case calculator), most likely champion first.
+
+    The races of one simulated season are NOT independent: each simulation draws, once,
+    a season-long shock for every car (shared by its two drivers, sd `car_sd`, in
+    log-strength units) and for every driver (`driver_sd`), because "recent form" is
+    only an estimate. A simulation in which a team's upgrade works then makes the whole
+    rest of its season better, which fattens the tails (a team with a lower form can
+    still run away with it). car_sd = driver_sd = 0 gives the old independent races.
     """
     model = build_field_model(season, form_window, sharpness)
     system = points_system(season.year)
@@ -50,13 +67,15 @@ def simulate_championship(season: Season, n_sims: int = 20_000, form_window: int
     wins = np.tile(start["Wins"].to_numpy(), (n_sims, 1))
     cols = start.index.get_indexer(model.drivers)  # active drivers' columns
     rng = np.random.default_rng(seed)
+    shock = _season_shock(model, n_sims, rng, car_sd, driver_sd)
     last_round = int(season.schedule["Round"].max())
 
     for rnd, kind in remaining_sessions(season):
         if kind == "sprint":
-            scored, _ = _simulate_session(model, system.sprint, 0, n_sims, rng)
+            scored, _ = _simulate_session(model, system.sprint, 0, n_sims, rng, shock)
         else:
-            scored, won = _simulate_session(model, system.race, system.fastest_lap, n_sims, rng)
+            scored, won = _simulate_session(model, system.race, system.fastest_lap, n_sims, rng,
+                                             shock)
             if system.double_points_last_round and rnd == last_round:
                 scored *= 2
             wins[:, cols] += won  # only Grand Prix wins count for countback
@@ -64,11 +83,29 @@ def simulate_championship(season: Season, n_sims: int = 20_000, form_window: int
     return _summarise(season, start, points, wins)
 
 
+def _season_shock(model: FieldModel, n_sims: int, rng: np.random.Generator,
+                  car_sd: float, driver_sd: float) -> np.ndarray:
+    """(n_sims, n_drivers) log-strength shocks, fixed for a whole simulated season."""
+    n = len(model.drivers)
+    shock = np.zeros((n_sims, n))
+    if driver_sd > 0:
+        shock += driver_sd * rng.standard_normal((n_sims, n))
+    if car_sd > 0:
+        teams = model.teams or [str(d) for d in model.drivers]  # no teams: every car alone
+        names = list(dict.fromkeys(teams))
+        member = np.array([names.index(t) for t in teams])
+        shock += (car_sd * rng.standard_normal((n_sims, len(names))))[:, member]
+    return shock
+
+
 def _simulate_session(model: FieldModel, paid: Sequence[int], fastest_lap: int,
-                      n_sims: int, rng: np.random.Generator) -> tuple[np.ndarray, np.ndarray]:
+                      n_sims: int, rng: np.random.Generator,
+                      shock: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray]:
     """Points and wins per (simulation, driver) for one race or sprint."""
     n = len(model.drivers)
     keys = np.log(model.strength) + rng.gumbel(size=(n_sims, n))
+    if shock is not None:
+        keys = keys + shock
     dnf = rng.random((n_sims, n)) < model.dnf_prob
     keys[dnf] = -np.inf                        # retirements sort to the back
     order = np.argsort(-keys, axis=1)          # order[s, p] = driver in position p + 1

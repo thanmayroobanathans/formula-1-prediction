@@ -96,7 +96,8 @@ class Laps(pd.DataFrame):
 
     def _require(self, column: str) -> None:
         if column not in self.columns:
-            raise ValueError(f"No '{column}' column: call pitwall.load_live_timing(session) first.")
+            raise ValueError(f"No '{column}' column: call pitwall.load_openf1_timing(session) "
+                             "(2023+, free) or pitwall.load_live_timing(session) first.")
 
     def stints(self) -> pd.DataFrame:
         """One row per driver stint: first lap, last lap, number of laps."""
