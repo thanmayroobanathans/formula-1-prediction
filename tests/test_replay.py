@@ -3,7 +3,7 @@ import warnings
 
 import pytest
 
-from pitwall.predict.replay import find_race, render, replay
+from pitwall.predict.replay import exceptions, find_race, render, replay, summarise
 from synthetic_f1 import make_dataset
 
 warnings.filterwarnings("ignore")
@@ -37,3 +37,19 @@ def test_replay_refuses_the_locked_season():
     rid = find_race(data, 2026, "3")
     with pytest.raises(Exception):
         replay(data, rid, ["B0 grid slot"])
+
+
+def test_exceptions_lists_only_wins_from_far_back(data):
+    races = exceptions(data, min_grid=3, years=(2024, 2025))
+    quali = data[(data["Moment"] == "quali") & (data["Win"] == 1)]
+    for r in races:
+        row = quali[(quali["Year"] == r["year"]) & (quali["Round"] == r["round"])].iloc[0]
+        assert row["grid"] >= 3 and r["winner"] == row["Driver"]
+    assert all(r["year"] in (2024, 2025) for r in races)
+
+
+def test_summary_over_several_replays(data):
+    tables = [replay(data, find_race(data, 2025, str(k)), ["B0 grid slot"]) for k in (5, 6)]
+    text = summarise(tables)
+    assert "Averages over these races" in text and "2 races" in text
+    assert text.count("| 2025 ") == 2
