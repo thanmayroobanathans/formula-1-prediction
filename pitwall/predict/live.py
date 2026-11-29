@@ -38,6 +38,10 @@ LIVE_ID_BASE = 900_000           # RaceIds for races f1db does not list yet
 CIRCUIT_MATCH_KM = 10.0          # a Jolpica circuit within this distance is the same circuit
 PENALTY_NOTE = ("Grid = qualifying order. FIA grid penalties announced after qualifying "
                 "are NOT parsed; check the official starting grid.")
+PENALTY_PARTIAL = ("Grid = qualifying order with the grid penalties listed here (stewards' "
+                   "messages in OpenF1 race control and data/grid_penalties.csv). Penalties "
+                   "announced later or only in FIA documents (e.g. power-unit changes) can be "
+                   "missing: add them to data/grid_penalties.csv and predict again.")
 POSITION_TEXT = {"R": "DNF", "D": "DSQ", "W": "DNS", "N": "NC", "E": "EX", "F": "DNQ"}
 FINISHED = re.compile(r"^(finished|\+\d+ laps?|lapped)$", re.IGNORECASE)
 Clock = Callable[[], dt.datetime]
@@ -538,7 +542,8 @@ def build_live_rows(year: int, event: str | int, moment: str, history: HistorySo
     notes: list[str] = []
     entries = _entry_list(topped, quali, weekend, states, year, date, warnings)
     if moment == "quali":
-        notes.append(PENALTY_NOTE)
+        entries = _penalised_grid(entries, quali, weekend, states, schedule, year, rnd, date,
+                                  notes, warnings)
     topped.placeholder = Placeholder(year, rnd, entries, _placeholder_quali(topped, quali,
                                                                             race_id))
     safe_weekend = SettledWeekend(weekend, clock) if weekend is not None else None
@@ -621,6 +626,61 @@ def _entry_list(topped: ToppedUpHistory, quali: list[Record], weekend: WeekendSo
         warnings.append("Entry list = the last race's starters (no session of this "
                         "meeting has finished yet).")
     return entries
+
+
+def _penalised_grid(entries: list[Record], quali: list[Record], weekend: WeekendSource | None,
+                    states: dict[str, str], schedule: list[Record], year: int, rnd: int,
+                    date: pd.Timestamp, notes: list[str], warnings: list[str],
+                    manual_path: Path | str | None = None) -> list[Record]:
+    """The qualifying order with known grid penalties applied (Phase 18)."""
+    from .grid_penalties import MANUAL_PATH, apply_penalties, load_manual, merge
+
+    codes = {n: str(r.get("Driver") or "") for r in quali
+             if (n := _int(r.get("Number"))) is not None}
+    automatic = _race_control_penalties(weekend, states, schedule, year, rnd, date, warnings)
+    penalties = merge(load_manual(year, rnd, manual_path or MANUAL_PATH), automatic, codes)
+    order = [e["Number"] for e in entries if e.get("Number") is not None]
+    if not penalties or len(order) != len(entries):
+        notes.append(PENALTY_NOTE if not penalties else PENALTY_PARTIAL)
+        if penalties:
+            warnings.append("Grid penalties found but some cars have no number: not applied.")
+        return entries
+    result = apply_penalties(order, penalties, codes)
+    for p in result.unmatched:
+        warnings.append(f"Grid penalty for {p.number or p.code} matches no car in "
+                        f"qualifying: ignored ({p.text or p.source}).")
+    notes.append(PENALTY_PARTIAL)
+    notes.extend(f"Applied: {line}." for line in result.applied)
+    return [dict(e, GridPosition=result.slots.get(e["Number"], e.get("GridPosition")))
+            for e in entries]
+
+
+def _race_control_penalties(weekend: WeekendSource | None, states: dict[str, str],
+                            schedule: list[Record], year: int, rnd: int, date: pd.Timestamp,
+                            warnings: list[str]) -> list[Any]:
+    """Stewards' grid penalties from this meeting's finished sessions and, for penalties
+    carried to this event, the previous race of the season."""
+    from .grid_penalties import parse_race_control
+
+    if weekend is None or not hasattr(weekend, "get_race_control"):
+        return []
+    out: list[Any] = []
+    try:
+        sessions = meeting_sessions(weekend.get_sessions(year), date)
+        for name, session in sessions.items():
+            if name != "Race" and states.get(name) == "settled":
+                out += parse_race_control(weekend.get_race_control(session))
+        previous = [r for r in schedule if int(r["Round"]) == rnd - 1]
+        if previous:
+            before = meeting_sessions(weekend.get_sessions(year),
+                                      pd.Timestamp(str(previous[0]["Date"])[:10]))
+            if "Race" in before:
+                out += parse_race_control(weekend.get_race_control(before["Race"]),
+                                          next_event=True,
+                                          source="OpenF1 race control (previous race)")
+    except DataNotAvailableError as exc:
+        warnings.append(f"Race control not available, grid penalties not parsed: {exc}")
+    return out
 
 
 def _placeholder_quali(topped: ToppedUpHistory, quali: list[Record],
