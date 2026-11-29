@@ -136,9 +136,12 @@ def opt_choice():
 # ---------- the optimiser ----------
 def test_candidate_space_is_complete_stable_and_unique():
     cands = opt.candidates()
-    assert len(cands) == 144
+    assert len(cands) == 144 + 24
     assert cands == opt.candidates()                   # fixed order: shards agree
-    assert len({opt.candidate_id(c) for c in cands}) == 144
+    assert len({opt.candidate_id(c) for c in cands}) == len(cands)
+    first = [c for c in cands[:144]]
+    assert all("pace_grid" not in c and "wet" not in c for c in first)   # old ids kept
+    assert all(c.get("pace_grid") or c.get("wet") for c in cands[144:])
 
 
 def _cmp(model, grid, high=-0.01, p=0.01):
@@ -362,3 +365,28 @@ def test_factor_table_signs_and_sum_reconcile(data):
         if abs(r["value"]) >= 5e-3:
             assert r["direction"] == ("helps" if r["value"] > 0 else "hurts")
     assert total["value"] >= 0                         # the favourite is above the field
+
+
+# ---------- Phase 18b: pace x grid, wet sharpness ----------
+@pytest.mark.parametrize("moment", ["pre", "practice", "quali"])
+def test_pace_grid_and_wet_options_fit_and_predict(data, moment):
+    from pitwall.predict.models.unified import PACE_GRID_FEATURES
+    rows = data[data["Moment"] == moment].copy()
+    wet_ids = rows["RaceId"].drop_duplicates().iloc[::3]
+    rows.loc[rows["RaceId"].isin(wet_ids), "rain_forecast_mm"] = 5.0
+    train, race = rows[rows["Year"] < 2025], rows[rows["RaceId"] == rows["RaceId"].max()]
+    model = unified_model(n_sims=2000, **FULL, pace_grid=True, wet=True).fit(train)
+    base = model.model_
+    assert all(f in base.features_ for f in PACE_GRID_FEATURES)
+    assert 0.25 <= base.wet_scale_ <= 1.5
+    pred = model.predict(strip_outcomes(race))
+    check_consistency(pred)
+
+
+def test_wet_race_detection_uses_only_moment_information():
+    from pitwall.predict.models.unified import wet_races
+    rows = pd.DataFrame({"RaceId": [1, 1, 2, 2, 3, 3],
+                         "rain_forecast_mm": [0.0, 0.0, 2.0, 2.0, 0.5, 0.5],
+                         "wet_quali": [0, 0, 0, 0, 1, 1]})
+    assert wet_races(rows, "pre") == {2}                # wet_quali is ignored before quali
+    assert wet_races(rows, "quali") == {2, 3}

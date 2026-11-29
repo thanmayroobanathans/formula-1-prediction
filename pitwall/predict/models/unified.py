@@ -21,6 +21,13 @@ Phase 18 options (all off = Phase 17 U1):
 - overtake: a second slot curve scaled by how many places cars usually gain or lose at
   this circuit (standardised `circuit_places_moved`): the grid matters more where
   overtaking is hard.
+Phase 18b (from the comeback replays, e.g. Sao Paulo 2024: VER 35% before qualifying,
+2% from P17, in the rain):
+- pace_grid: car and driver strength x grid position (0 = pole, 1 = last) and x places
+  moved at the circuit: a much faster car loses less from a bad slot, more so where
+  cars pass easily. The slot curve alone treats a Red Bull and a Haas from P17 alike.
+- wet: a separate sharpness for races with rain forecast (>= WET_MM) or a wet
+  qualifying, fitted on the training races: wet races are more random.
 
 Everything is fitted on rows dated before the race (the backtest's leakage checks apply).
 """
@@ -35,8 +42,8 @@ from scipy import optimize
 from .._optional import require
 from ..strength_features import STRENGTH_FEATURES, StrengthFeatures
 from .base import (
-    N_SIMS, RaceScores, design_matrix, features_of, finish_tensor, fit_binary, moment_of,
-    standardise,
+    N_SIMS, RaceScores, design_matrix, features_of, finish_tensor, fit_binary, fit_scale,
+    moment_of, standardise,
 )
 from .grid import slots
 from .strength_model import StrengthModel
@@ -46,6 +53,21 @@ SLOT_RIDGE = 1e-3
 ARCHETYPES = ["circuit_street", "circuit_high_downforce", "circuit_high_speed"]
 ARCHETYPE_FEATURES = [f"{s}_x_{c}" for s in ("car_mean", "skill_mean") for c in ARCHETYPES]
 OVERTAKE = "circuit_places_moved"
+PACE_GRID_FEATURES = ["car_mean_x_slot", "skill_mean_x_slot", "car_mean_x_slot_x_moved"]
+WET_MM = 1.0                  # forecast rain (mm) from which a race counts as wet
+WET_MIN_RACES = 3             # fewer wet training races: no separate wet sharpness
+WET_BOUNDS = (0.25, 1.5)
+
+
+def wet_races(rows: pd.DataFrame, moment: str) -> set[Any]:
+    """RaceIds forecast wet (rain_forecast_mm >= WET_MM) or with a wet qualifying (rows of
+    the quali moment only: the flag exists then). Information available at the moment."""
+    flag = pd.Series(False, index=rows.index)
+    if "rain_forecast_mm" in rows:
+        flag |= rows["rain_forecast_mm"].fillna(0.0).astype(float) >= WET_MM
+    if "wet_quali" in rows and moment == "quali":
+        flag |= rows["wet_quali"].fillna(0.0).astype(float) > 0
+    return set(rows.loc[flag, "RaceId"].unique())
 
 
 def pl_race_loglik_and_grad(u: np.ndarray, mask: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -125,7 +147,7 @@ class UnifiedModel(StrengthModel):
     def __init__(self, l2: float = 1.0, smooth: float = 10.0, max_slot: int = MAX_SLOT,
                  dnf_c: float = 0.5, n_sims: int = N_SIMS, seed: int = 0,
                  maxiter: int = 60, decay: float | None = None, archetype: bool = False,
-                 overtake: bool = False) -> None:
+                 overtake: bool = False, pace_grid: bool = False, wet: bool = False) -> None:
         super().__init__(pure=False, l2=l2, dnf_c=dnf_c, n_sims=n_sims, seed=seed,
                          maxiter=maxiter)
         self.name = "U1 unified base"
@@ -134,11 +156,14 @@ class UnifiedModel(StrengthModel):
         self.decay = decay
         self.archetype = archetype
         self.overtake = overtake
+        self.pace_grid = pace_grid
+        self.wet = wet
 
     def params(self) -> dict[str, Any]:
         out = super().params()
         out.update({"smooth": self.smooth, "max_slot": self.max_slot, "decay": self.decay,
-                    "archetype": self.archetype, "overtake": self.overtake})
+                    "archetype": self.archetype, "overtake": self.overtake,
+                    "pace_grid": self.pace_grid, "wet": self.wet})
         return out
 
     def fit(self, train: pd.DataFrame) -> UnifiedModel:
@@ -146,16 +171,18 @@ class UnifiedModel(StrengthModel):
         linear = require("sklearn.linear_model", "U1 UnifiedModel")
         self.moment_ = moment_of(train)
         self.strength_ = StrengthFeatures(self.fixed_params, self.maxiter)
-        rows = self._with_interactions(self.strength_.fit(train))
-        self.params_, self.filter_ = self.strength_.params_, self.strength_.filter_
-        self.features_ = (features_of(train) + STRENGTH_FEATURES
-                          + (ARCHETYPE_FEATURES if self.archetype else []))
-        raw = design_matrix(rows, self.features_)
-        self.scaler_ = preprocessing.StandardScaler().fit(raw)
-        z = standardise(self.scaler_, raw)
+        rows = self.strength_.fit(train)
         moved = rows[OVERTAKE].to_numpy(float) if OVERTAKE in rows else np.zeros(len(rows))
         self.moved_mean_ = float(np.nanmean(moved)) if len(moved) else 0.0
         self.moved_sd_ = float(np.nanstd(moved)) or 1.0
+        rows = self._with_interactions(rows)
+        self.params_, self.filter_ = self.strength_.params_, self.strength_.filter_
+        self.features_ = (features_of(train) + STRENGTH_FEATURES
+                          + (ARCHETYPE_FEATURES if self.archetype else [])
+                          + (PACE_GRID_FEATURES if self.pace_grid else []))
+        raw = design_matrix(rows, self.features_)
+        self.scaler_ = preprocessing.StandardScaler().fit(raw)
+        z = standardise(self.scaler_, raw)
         slots_x = self._slot_columns(rows)
         x = np.hstack([z, slots_x])
         d, k = z.shape[1], self.max_slot
@@ -170,6 +197,7 @@ class UnifiedModel(StrengthModel):
         self.weights_, self.slot_effects_ = coef[:d], coef[d:d + k]
         self.overtake_effects_ = coef[d + k:] if self.overtake else np.zeros(k)
         self.scale_ = 1.0
+        self.wet_scale_ = self._fit_wet_scale(x @ coef, rows, races, finish) if self.wet else 1.0
         dnf_model = linear.LogisticRegression(C=self.dnf_c, max_iter=2000)
         self.dnf_ = fit_binary(dnf_model, z, rows["DNF"].to_numpy())
         return self
@@ -186,21 +214,43 @@ class UnifiedModel(StrengthModel):
             raise FloatingPointError(f"{self.name}: non-finite score for race "
                                      f"{race['RaceId'].iloc[0]}.")
         p_dnf = self.dnf_.predict_proba(z)[:, 1]
-        return RaceScores(scores, self._score_sd(rows), p_dnf, 1.0)
+        scale = self.wet_scale_ if self.wet and wet_races(rows, self.moment_) else 1.0
+        return RaceScores(scores, self._score_sd(rows), p_dnf, scale)
 
     def slot_curve(self) -> pd.Series:
         """The fitted effect of each slot (higher = better), for reading the model."""
         return pd.Series(self.slot_effects_, index=range(1, self.max_slot + 1), name="effect")
 
+    def _fit_wet_scale(self, scores: np.ndarray, rows: pd.DataFrame, races: np.ndarray,
+                       finish: np.ndarray) -> float:
+        """Sharpness of wet races relative to dry ones (both in-sample, so the ratio is
+        fair); 1.0 with too few wet training races."""
+        wet = np.isin(races, list(wet_races(rows, self.moment_)))
+        if len(np.unique(races[wet])) < WET_MIN_RACES or wet.all():
+            return 1.0
+        beta_wet = fit_scale(scores[wet], races[wet], finish[wet])
+        beta_dry = fit_scale(scores[~wet], races[~wet], finish[~wet])
+        return float(np.clip(beta_wet / beta_dry, *WET_BOUNDS)) if beta_dry > 0 else 1.0
+
     def _with_interactions(self, rows: pd.DataFrame) -> pd.DataFrame:
-        """Add strength x circuit-type columns (0 when a circuit flag is missing)."""
-        if not self.archetype:
+        """Add strength x circuit-type and strength x grid-position columns."""
+        if not (self.archetype or self.pace_grid):
             return rows
         rows = rows.copy()
-        for strength in ("car_mean", "skill_mean"):
-            for flag in ARCHETYPES:
-                circuit = rows[flag] if flag in rows else 0.0
-                rows[f"{strength}_x_{flag}"] = rows[strength] * circuit
+        if self.archetype:
+            for strength in ("car_mean", "skill_mean"):
+                for flag in ARCHETYPES:
+                    circuit = rows[flag] if flag in rows else 0.0
+                    rows[f"{strength}_x_{flag}"] = rows[strength] * circuit
+        if self.pace_grid:
+            slot = slots(rows, self.moment_).astype(float)
+            size = rows.groupby("RaceId")["DriverId"].transform("size").to_numpy(float)
+            position = (slot - 1) / np.maximum(size - 1, 1)       # 0 = pole, 1 = last
+            moved = rows[OVERTAKE].to_numpy(float) if OVERTAKE in rows else np.zeros(len(rows))
+            moved_z = np.nan_to_num((moved - self.moved_mean_) / self.moved_sd_)
+            rows["car_mean_x_slot"] = rows["car_mean"].to_numpy(float) * position
+            rows["skill_mean_x_slot"] = rows["skill_mean"].to_numpy(float) * position
+            rows["car_mean_x_slot_x_moved"] = rows["car_mean_x_slot"] * moved_z
         return rows
 
     def _slot_columns(self, rows: pd.DataFrame) -> np.ndarray:
@@ -221,13 +271,14 @@ class UnifiedModel(StrengthModel):
 
 def unified_model(l2: float = 1.0, smooth: float = 10.0, monotone: bool = False,
                   max_slot: int = MAX_SLOT, n_sims: int = N_SIMS, decay: float | None = None,
-                  archetype: bool = False, overtake: bool = False,
-                  name: str = "U1 unified") -> Any:
+                  archetype: bool = False, overtake: bool = False, pace_grid: bool = False,
+                  wet: bool = False, name: str = "U1 unified") -> Any:
     """U1 as used everywhere: UnifiedModel + stagewise sharpness (one model, all moments)."""
     from .stagewise import StagewiseModel
 
     def base() -> UnifiedModel:
         return UnifiedModel(l2=l2, smooth=smooth, max_slot=max_slot, n_sims=n_sims,
-                            decay=decay, archetype=archetype, overtake=overtake)
+                            decay=decay, archetype=archetype, overtake=overtake,
+                            pace_grid=pace_grid, wet=wet)
 
     return StagewiseModel(base, name, monotone=monotone, n_sims=n_sims)

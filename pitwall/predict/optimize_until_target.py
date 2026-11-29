@@ -86,11 +86,27 @@ def candidate_id(config: dict[str, Any]) -> str:
     return hashlib.sha256(text.encode()).hexdigest()[:10]
 
 
+# Phase 18b: pace x grid and wet sharpness (from the comeback replays). Appended AFTER the
+# first 144 so their ids and shard positions never change (finished trials stay done);
+# a key is only present when True, so the old configurations keep their ids.
+EXTRA_BASE: dict[str, list[Any]] = {
+    "l2": [1.0], "smooth": [3.0, 30.0], "monotone": [False, True], "decay": [None, 3.0],
+    "archetype": [True], "overtake": [True],
+}
+EXTRA_OPTIONS: list[dict[str, bool]] = [{"pace_grid": True}, {"wet": True},
+                                        {"pace_grid": True, "wet": True}]
+
+
 def candidates(seed: int = 18) -> list[dict[str, Any]]:
-    """Every configuration of SPACE, in a fixed shuffled order (spread over the space)."""
+    """Every configuration, in a fixed shuffled order: SPACE first, then the Phase 18b
+    extras (EXTRA_BASE x EXTRA_OPTIONS), shuffled separately."""
     out = [dict(zip(SPACE, values)) for values in itertools.product(*SPACE.values())]
     random.Random(seed).shuffle(out)
-    return out
+    extra = [dict(zip(EXTRA_BASE, values)) | option
+             for values in itertools.product(*EXTRA_BASE.values())
+             for option in EXTRA_OPTIONS]
+    random.Random(seed + 1).shuffle(extra)
+    return out + extra
 
 
 def model_for(config: dict[str, Any], n_sims: int = 20_000) -> Any:
