@@ -26,6 +26,8 @@ htmlcov/
 /data/*
 # ...except the small, hand-typed market price files (Phase 14, paper trading)
 !/data/markets/
+# ...and the hand-typed FIA grid penalties (Phase 16 fixes)
+!/data/penalties/
 /models/
 *.parquet
 /artifacts/

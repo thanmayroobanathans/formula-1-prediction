@@ -1,0 +1,5 @@
+# FIA grid penalties that OpenF1 race control does not carry (for example engine or gearbox
+# parts announced in FIA documents). One row per penalty, typed by hand from the official
+# classification or stewards' documents. Kind: places (needs Places >= 1), pit_lane, back.
+# DriverId is the f1db id (e.g. max-verstappen). Rows here win over OpenF1's messages.
+Year,Round,DriverId,Places,Kind,Note

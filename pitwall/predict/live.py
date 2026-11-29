@@ -29,6 +29,7 @@ import pandas as pd
 from ..errors import DataNotAvailableError, PitwallError
 from ..sources.base import ForecastSource, HistorySource, Record, ResultsSource, WeekendSource
 from ..sources.openf1 import LIVE_MARGIN, parse_utc
+from . import penalties
 from .dataset import LABELS, LEAD_DAYS, MOMENTS, OBSERVATIONS, build_dataset
 from .weekend import PRACTICE_SESSIONS, meeting_sessions
 
@@ -36,8 +37,10 @@ log = logging.getLogger(__name__)
 
 LIVE_ID_BASE = 900_000           # RaceIds for races f1db does not list yet
 CIRCUIT_MATCH_KM = 10.0          # a Jolpica circuit within this distance is the same circuit
-PENALTY_NOTE = ("Grid = qualifying order. FIA grid penalties announced after qualifying "
-                "are NOT parsed; check the official starting grid.")
+PENALTY_NOTE = ("Grid = qualifying order plus the grid penalties found in OpenF1 race "
+                "control and data/penalties/grid_penalties.csv. Penalties published only in "
+                "FIA documents are missed unless typed into that file: check the official "
+                "starting grid.")
 POSITION_TEXT = {"R": "DNF", "D": "DSQ", "W": "DNS", "N": "NC", "E": "EX", "F": "DNQ"}
 FINISHED = re.compile(r"^(finished|\+\d+ laps?|lapped)$", re.IGNORECASE)
 Clock = Callable[[], dt.datetime]
@@ -538,7 +541,12 @@ def build_live_rows(year: int, event: str | int, moment: str, history: HistorySo
     notes: list[str] = []
     entries = _entry_list(topped, quali, weekend, states, year, date, warnings)
     if moment == "quali":
+        sessions = meeting_sessions(weekend.get_sessions(year), date) if weekend else {}
+        applied = penalties.collect(weekend, sessions, year, rnd)
+        entries, lines = penalties.apply_penalties(entries, applied)
         notes.append(PENALTY_NOTE)
+        if lines:
+            notes.append("Grid penalties applied: " + "; ".join(lines) + ".")
     topped.placeholder = Placeholder(year, rnd, entries, _placeholder_quali(topped, quali,
                                                                             race_id))
     safe_weekend = SettledWeekend(weekend, clock) if weekend is not None else None

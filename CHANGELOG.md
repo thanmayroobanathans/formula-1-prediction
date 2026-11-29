@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.3.1.dev16 — fixes for the known limitations
+- Fuel effect: `fuel_sensitivity()` (degradation under 0.02-0.08 s/lap, with the fuel effect
+  at which each slope crosses zero) and `pace_rank_sensitivity()`. The slope shifts by exactly
+  the change in assumption, so comparisons between stints do not depend on it.
+- Bootstrap: circular moving-block bootstrap (`resample`, `block=`, default 5 laps) in
+  `pace_difference` and `driver_pace_table`; `block=1` keeps the old independent-laps interval.
+- `pitwall.load_openf1_timing(session)`: real tyre stints, compounds, tyre life and safety car /
+  VSC / red-flag laps (`TrackStatus`) for races from 2023 from OpenF1 (free, historical only).
+- Grid penalties (`predict/penalties.py`): "N PLACE GRID PENALTY", pit-lane and back-of-grid
+  messages from OpenF1 race control, plus a hand-typed `data/penalties/grid_penalties.csv`;
+  applied to the live `quali` grid. The record notes list what was applied.
+- Title Monte Carlo: season-long car and driver shocks (`car_sd`, `driver_sd`) so simulated races
+  are no longer independent.
+- Error text for missing tyre data mentions both `load_openf1_timing` and `load_live_timing`.
+- Not fixed (needs paid or live data, or does not exist for free): real-time streaming, tyre data
+  before 2023, telemetry lap-boundary precision.
+
 ## 2.3.0.dev16 — Phase 16: stagewise Plackett-Luce and the M4 Bayesian model
 Goal: the first algorithm upgrade judged by the Phase 15 gate.
 - Step 0a, embargo: the default CPCV embargo is now **10** race weekends (was 1); 0, 1 and

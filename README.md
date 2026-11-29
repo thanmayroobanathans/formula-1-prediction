@@ -285,13 +285,13 @@ mypy pitwall
 
 ## Known limitations
 
-- Jolpica has no tyre or track-status data; without Live Timing, stints are inferred from pit stops and SC/VSC laps are filtered by the 107% rule.
-- Degradation uses an assumed fuel effect (0.05 s/lap); vary it to test how sensitive your conclusions are.
-- Bootstrap intervals treat laps as independent, which makes them a little too narrow.
-- The Monte Carlo model is deliberately simple (recent form, independent races, shrunk DNF rates).
-- Track status is per leader lap; telemetry lap boundaries can be off by a few tenths of a second.
-- No real-time streaming during sessions (that needs a SignalR Core client).
-- Predictions: FIA grid penalties announced after qualifying are not parsed (the grid is the qualifying order); driver changes before qualifying are only flagged, not modelled; one race is a tiny sample, so the track record is noisy for a long time.
+- **Tyres and track status.** Jolpica has none. For races from 2023, `pitwall.load_openf1_timing(session)` adds real compounds, tyre life and safety car / VSC / red-flag laps from OpenF1's free historical data (local yellow flags are not tracked). Before 2023 no free source has tyre data, so stints are inferred from pit stops and slow laps are filtered by the 107% rule. Without Live Timing or OpenF1 that stays the fallback.
+- **Fuel effect.** Degradation assumes 0.05 s/lap. `fuel_sensitivity(laps)` re-runs it over 0.02-0.08: every stint's slope moves by exactly the same amount, so comparisons between stints or compounds do not depend on the assumption; an absolute "this tyre degrades" claim does, and `BreakEvenFuel` says where it flips. `pace_rank_sensitivity(session)` shows whether a pace ranking changes.
+- **Bootstrap.** Pace intervals now resample blocks of 5 neighbouring laps (`block=`; `block=1` is the old independent-laps interval). Blocks fix most of the narrowness, not all of it: stint structure and traffic are still not modelled.
+- **Title Monte Carlo.** Still simple (recent form, shrunk DNF rates), but the races of a simulated season are no longer independent: each simulation draws a season-long shock per car (shared by teammates) and per driver (`car_sd`, `driver_sd`; set both to 0 for the old behaviour). The race-weekend predictions use the much stronger M1 model, not this one.
+- **Timing precision.** Track status is per leader lap; telemetry lap boundaries can be off by a few tenths of a second. Not fixable with the free sources.
+- **No real-time streaming during sessions.** It needs live timing (a SignalR client) or OpenF1's paid live tier; pitwall never uses either.
+- **Predictions.** FIA grid penalties are read from OpenF1 race control (qualifying and race sessions) and from `data/penalties/grid_penalties.csv`, and applied to the live `quali` grid. Penalties published only in FIA documents after the session are missed unless you type them into that file, and the re-ordering is a simplification of the sporting regulations. Driver changes before qualifying are only flagged, not modelled. One race is a tiny sample, so the track record is noisy for a long time.
 - Jolpica ids are mapped to f1db ids automatically (id, car number, team name, circuit coordinates); a rename that defeats this stops with a clear error and a line to add to `pitwall/predict/id_overrides.csv`.
 
 ## How to reproduce

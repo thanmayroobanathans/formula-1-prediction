@@ -9,6 +9,9 @@ from scipy import stats
 from ..core import Laps
 
 FUEL_EFFECT_S_PER_LAP = 0.05  # rough ballpark; an assumption you should vary
+FUEL_EFFECTS = (0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08)  # the range fuel_sensitivity tries
+SENSITIVITY_COLUMNS = ["FuelEffect", "Driver", "Stint", "Compound", "DegSecondsPerLap",
+                       "BreakEvenFuel"]
 DEG_COLUMNS = ["Driver", "Team", "Stint", "Compound", "StartLap", "EndLap", "Laps",
                "DegSecondsPerLap", "DegLow", "DegHigh", "Intercept"]
 
@@ -76,3 +79,28 @@ def _fit_stint(stint: pd.DataFrame) -> dict[str, Any]:
         "DegHigh": float(high),
         "Intercept": float(intercept),
     }
+
+
+def fuel_sensitivity(laps: Laps, effects: tuple[float, ...] = FUEL_EFFECTS,
+                     min_laps: int = 6) -> pd.DataFrame:
+    """How much do the degradation numbers depend on the assumed fuel effect?
+
+    One row per (assumed fuel effect, driver stint). A useful fact: the fuel correction
+    adds `fuel_effect x (lap - 1)` to every lap time, and inside a stint the tyre age
+    goes up by exactly one per lap, so every stint's slope moves by EXACTLY the same
+    amount as the assumption (+0.01 s/lap of fuel effect = +0.01 s/lap of degradation).
+    Two consequences:
+    - comparisons between stints and compounds ("the softs degrade 0.04 s/lap more than
+      the mediums") do not depend on the fuel assumption at all;
+    - an absolute claim ("this tyre degrades") flips sign at BreakEvenFuel, the fuel
+      effect at which that stint's slope is zero. Compare it with the plausible range:
+      if BreakEvenFuel is inside 0.02-0.08, the claim rests on the assumption.
+    """
+    parts = []
+    for effect in effects:
+        table = degradation_table(laps, effect, min_laps)
+        part = table[["Driver", "Stint", "Compound", "DegSecondsPerLap"]].copy()
+        part.insert(0, "FuelEffect", float(effect))
+        part["BreakEvenFuel"] = effect - part["DegSecondsPerLap"]
+        parts.append(part)
+    return pd.concat(parts, ignore_index=True)[SENSITIVITY_COLUMNS]
