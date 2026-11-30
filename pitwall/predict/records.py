@@ -365,20 +365,42 @@ def _nan(value: float) -> str:
 
 
 # ---------- the GitHub Pages site ----------
+MOMENT_ORDER = {"pre": 0, "practice": 1, "quali": 2}
+MOMENT_LABEL = {"pre": "Before the weekend", "practice": "After practice",
+                "quali": "After qualifying"}
+REPORTS_DIR_FOR_SITE = Path("reports")
+
+
 def write_docs(records: list[dict[str, Any]], docs: Path | str = DOCS_DIR,
-               track_record: Path | str = TRACK_RECORD_PATH) -> Path:
-    """docs/index.md listing every prediction (newest first) + one page per prediction."""
+               track_record: Path | str = TRACK_RECORD_PATH,
+               reports: Path | str = REPORTS_DIR_FOR_SITE) -> Path:
+    """The GitHub Pages site: docs/index.md (latest forecast + every forecast, newest
+    first), one page per forecast, the track record and the replay reports."""
     folder = Path(docs)
     (folder / "predictions").mkdir(parents=True, exist_ok=True)
     if Path(track_record).exists():
         (folder / "track-record.md").write_text(Path(track_record).read_text("utf-8"), "utf-8")
-    lines = ["# pitwall-f1 race predictions", "",
-             "Probabilities for every Formula 1 race, made before the race by an open-source "
-             "model and graded afterwards. [Track record](track-record.md) · "
-             "[Source code](https://github.com/thanmayroobanathans/formula-1-prediction)", "",
-             "_Educational project, not betting advice. Not affiliated with Formula 1._", "",
-             "| Race | Moment | Made (UTC) | Favourite | P(win) | Report |",
-             "|---|---|---|---|---|---|"]
+    _copy_replays(Path(reports), folder)
+    lines = ["# pitwall-f1 race predictions", ""]
+    lines += _hero(records, folder)
+    lines += ["<div class=\"cards\">",
+              _card("Three forecasts a weekend",
+                    "Before the weekend, after practice and after qualifying, each saved here "
+                    "before the race starts."),
+              _card("Odds, not certainties",
+                    "A 30% favourite loses seven times in ten. We are judged on whether the "
+                    "odds were honest. <a href=\"fan-guide.html\">Fan guide</a>"),
+              _card("Graded in public",
+                    "After every race the forecasts are scored, good or bad. "
+                    "<a href=\"track-record.html\">Track record</a>"),
+              "</div>", "",
+              "## Every forecast", "",
+              "Probabilities for every Formula 1 race, made before the race by an open-source "
+              "model and graded afterwards. [Track record](track-record.md) · "
+              "[Source code](https://github.com/thanmayroobanathans/formula-1-prediction)", "",
+              "_Educational project, not betting advice. Not affiliated with Formula 1._", "",
+              "| Race | Moment | Made (UTC) | Favourite | P(win) | Report |",
+              "|---|---|---|---|---|---|"]
     for record in reversed(records):
         stem = record.get("_stem", record_stem(record["year"], record["round"],
                                                record["moment"]))
@@ -400,8 +422,77 @@ def write_docs(records: list[dict[str, Any]], docs: Path | str = DOCS_DIR,
     config = folder / "_config.yml"
     if not config.exists():
         config.write_text("title: pitwall-f1\ndescription: Open-source F1 race predictions\n"
-                          "theme: jekyll-theme-minimal\n", encoding="utf-8")
+                          "defaults:\n  - scope:\n      path: \"\"\n    values:\n"
+                          "      layout: default\n", encoding="utf-8")
     return index
+
+
+def latest_official(records: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """The newest race's most recent official (untagged) forecast."""
+    official = [r for r in records if not r.get("tag") and r.get("drivers")]
+    if not official:
+        return None
+    return max(official, key=lambda r: (int(r["year"]), int(r["round"]),
+                                        MOMENT_ORDER.get(r["moment"], -1)))
+
+
+def _hero(records: list[dict[str, Any]], folder: Path, top: int = 8) -> list[str]:
+    """The latest forecast as a panel with win-chance bars (plain HTML: no JavaScript)."""
+    record = latest_official(records)
+    if record is None:
+        return ["<div class=\"hero\"><div class=\"kicker\">No forecast yet</div>"
+                "<p>The first forecast appears here before the next race weekend.</p></div>", ""]
+    stem = record.get("_stem", record_stem(record["year"], record["round"], record["moment"]))
+    drivers = sorted(record["drivers"], key=lambda d: -float(d["P_win"]))[:top]
+    biggest = max(float(drivers[0]["P_win"]), 1e-9)
+    bars = "".join(
+        f"<div class=\"bar\"><span class=\"who\">{_html(d['Driver'])}</span>"
+        f"<span class=\"track\"><span class=\"fill\" style=\"width:"
+        f"{100 * float(d['P_win']) / biggest:.1f}%\"></span></span>"
+        f"<span class=\"pct\">{float(d['P_win']):.1%}</span></div>" for d in drivers)
+    pdf = (f" · <a href=\"reports/{stem}.pdf\">Race preview (PDF)</a>"
+           if (folder / "reports" / f"{stem}.pdf").exists() else "")
+    label = MOMENT_LABEL.get(record["moment"], record["moment"])
+    return [f"<div class=\"hero\"><div class=\"kicker\">Latest forecast · {label}</div>"
+            f"<h2 style=\"border:0;margin:.2em 0 .1em\">{_html(record['year'])} "
+            f"{_html(record['event'])}</h2>"
+            f"<p class=\"meta\">Chance of winning · made {_html(record['created_utc'][:16])} "
+            f"UTC, race on {_html(record['race_date'])}{pdf}</p>"
+            f"<div class=\"bars\">{bars}</div>"
+            f"<a class=\"button\" href=\"predictions/{stem}.html\">Every driver: win, "
+            f"podium, points, retirement</a></div>", ""]
+
+
+def _card(title: str, body: str) -> str:
+    return f"<div class=\"card\"><h3>{title}</h3><p>{body}</p></div>"
+
+
+def _html(value: Any) -> str:
+    import html
+    return html.escape(str(value))
+
+
+def _copy_replays(reports: Path, folder: Path) -> None:
+    """reports/replay_<name>.md -> docs/replays/<name>.md, plus docs/replays.md listing."""
+    found = sorted(reports.glob("replay_*.md")) if reports.exists() else []
+    if not found:
+        return
+    target = folder / "replays"
+    target.mkdir(parents=True, exist_ok=True)
+    items = []
+    for path in found:
+        name = path.stem.removeprefix("replay_")
+        text = path.read_text(encoding="utf-8")
+        (target / f"{name}.md").write_text(text, encoding="utf-8")
+        title = text.splitlines()[0].lstrip("# ").strip() if text else name
+        items.append(f"- [{title}](replays/{name}.md)")
+    lines = ["# Replays: past races, predicted as if live", "",
+             "Each race below was predicted again by every model, trained only on the races "
+             "before it, at all three moments of the weekend, then compared with what "
+             "happened. Groups chosen by their result (comebacks, wins from 2nd, wet races) "
+             "show where a model breaks; they are not the overall verdict (see "
+             "[How good?](results.md)).", "", *items, ""]
+    (folder / "replays.md").write_text("\n".join(lines), encoding="utf-8")
 
 
 def _prediction_page(record: dict[str, Any], stem: str, folder: Path) -> None:
