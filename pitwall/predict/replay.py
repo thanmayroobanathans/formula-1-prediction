@@ -14,6 +14,7 @@ reports/replay_<year>_<round>.md. 2026 races are refused (the locked final seaso
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import unicodedata
 from collections.abc import Sequence
@@ -36,6 +37,17 @@ EXCEPTION_GRID = 6            # "an exception": the winner started 6th or furthe
 EXCEPTION_YEARS = range(2019, 2026)   # 2018 has too little history to train on; 2026 locked
 SUMMARY = Path("reports/replay_exceptions.md")
 WET_MM = 1.0       # rain measured during the race (Open-Meteo) that makes it a "wet race"
+KNOWN_WET = Path(__file__).with_name("known_wet_races.csv")
+
+
+def known_wet_races(path: Path | None = None) -> list[tuple[int, str]]:
+    """(year, name word stem) of races checked by hand as wet ('#' lines are comments)."""
+    path = KNOWN_WET if path is None else path
+    if not path.exists():
+        return []
+    lines = [ln for ln in path.read_text(encoding="utf-8").splitlines()
+             if ln.strip() and not ln.lstrip().startswith("#")]
+    return [(int(r["year"]), _plain(r["name"])) for r in csv.DictReader(lines)]
 
 
 def _plain(text: str) -> str:
@@ -73,7 +85,12 @@ def exceptions(data: pd.DataFrame, min_grid: int = EXCEPTION_GRID,
     if wet:
         tyres = rows["RaceWet"].fillna(0) > 0 if "RaceWet" in rows else False
         rain = rows["RaceRainMm"].fillna(0) >= WET_MM if "RaceRainMm" in rows else False
-        keep &= tyres | rain
+        listed = known_wet_races()
+        by_hand = pd.Series([any(y == int(year) and word in _plain(str(name))
+                                 for y, word in listed)
+                             for year, name in zip(rows["Year"], rows["EventName"])],
+                            index=rows.index)
+        keep &= tyres | rain | by_hand
     hit = rows[keep].sort_values("Date")
     return [{"year": int(r.Year), "round": int(r.Round), "event": str(r.EventName),
              "winner": str(r.Driver), "grid": int(r.grid)} for r in hit.itertuples()]

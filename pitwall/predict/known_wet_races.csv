@@ -1,0 +1,16 @@
+# Races run in wet or rain-affected conditions, checked by hand (pitwall/predict/replay.py).
+# Adds to the automatic detection (intermediate/wet tyres from OpenF1, 2023+; >= 1 mm of rain
+# measured during the race), which misses some earlier races. Matched by year + a word stem of
+# the race name ('Hungar' matches 'Hungary' and 'Hungarian Grand Prix'; accent and case
+# insensitive), never by round number. Used ONLY to choose which
+# races to replay: no model ever sees it.
+year,name,note
+2019,German,rain throughout; Verstappen won
+2020,Turk,wet track all race; Hamilton's seventh title
+2021,Emilia Romagna,wet start
+2021,Hungar,wet start and first-lap pile-up; Ocon won
+2021,Belgi,heavy rain; only laps behind the safety car
+2021,Russia,late rain decided the race; Hamilton won
+2021,Turk,intermediates the whole race
+2022,Monaco,rain before the start; delayed start
+2022,Singapore,wet start; delayed start

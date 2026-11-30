@@ -73,3 +73,22 @@ def test_exceptions_by_grid_range_and_wet_races(data):
 def test_summary_title(data):
     table = replay(data, find_race(data, 2025, "5"), ["B0 grid slot"])
     assert summarise([table], "wins from P2").startswith("# Replays of wins from P2")
+
+
+def test_hand_checked_wet_races_are_added(data, tmp_path, monkeypatch):
+    from pitwall.predict import replay as rp
+    quali = data[(data["Moment"] == "quali") & (data["Win"] == 1) & (data["Year"] == 2024)]
+    first = quali.sort_values("Date").iloc[0]
+    listed = tmp_path / "wet.csv"
+    listed.write_text("# comment\nyear,name,note\n"
+                      f"2024,{str(first['EventName'])[:5].upper()},test\n", encoding="utf-8")
+    monkeypatch.setattr(rp, "KNOWN_WET", listed)
+    dry = data.assign(RaceRainMm=0.0)
+    found = rp.exceptions(dry, min_grid=1, years=(2024,), wet=True)
+    assert (int(first["Year"]), int(first["Round"])) in {(r["year"], r["round"]) for r in found}
+
+
+def test_known_wet_list_is_readable():
+    from pitwall.predict.replay import known_wet_races
+    listed = known_wet_races()
+    assert (2019, "german") in listed and len(listed) >= 9
