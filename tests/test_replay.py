@@ -53,3 +53,23 @@ def test_summary_over_several_replays(data):
     text = summarise(tables)
     assert "Averages over these races" in text and "2 races" in text
     assert text.count("| 2025 ") == 2
+
+
+def test_exceptions_by_grid_range_and_wet_races(data):
+    quali = data[(data["Moment"] == "quali") & (data["Win"] == 1)
+                 & data["Year"].isin([2024, 2025])]
+    exact = exceptions(data, min_grid=2, max_grid=2, years=(2024, 2025))
+    assert {(r["year"], r["round"]) for r in exact} == {
+        (int(r.Year), int(r.Round)) for r in quali[quali["grid"] == 2].itertuples()}
+    wet_data = data.copy()
+    rid = int(quali["RaceId"].iloc[0])
+    wet_data["RaceRainMm"] = 0.0
+    wet_data.loc[wet_data["RaceId"] == rid, "RaceRainMm"] = 3.0
+    wet = exceptions(wet_data, min_grid=1, years=(2024, 2025), wet=True)
+    assert [(r["year"], r["round"]) for r in wet] == [
+        (int(quali["Year"].iloc[0]), int(quali["Round"].iloc[0]))]
+
+
+def test_summary_title(data):
+    table = replay(data, find_race(data, 2025, "5"), ["B0 grid slot"])
+    assert summarise([table], "wins from P2").startswith("# Replays of wins from P2")

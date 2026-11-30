@@ -13,6 +13,19 @@ on:
       min_grid:
         description: "Winner started this far back or further"
         default: "6"
+      max_grid:
+        description: "...and no further back than this (empty = no limit; 2 with min 2 = won from P2)"
+        default: ""
+      wet:
+        description: "Only wet races (intermediates/wets used, or >= 1 mm rain in the race)"
+        type: boolean
+        default: false
+      name:
+        description: "Report name: reports/replay_<name>.md"
+        default: "exceptions"
+      title:
+        description: "Report title (empty = the comeback-wins title)"
+        default: ""
       models:
         description: "Models (comma-separated)"
         default: "B0 grid slot,M1 stagewise,U1 unified"
@@ -26,6 +39,10 @@ permissions:
 env:
   MPLBACKEND: Agg
   MIN_GRID: ${{ inputs.min_grid || '6' }}
+  MAX_GRID: ${{ inputs.max_grid || '' }}
+  WET: ${{ inputs.wet && 'true' || 'false' }}
+  NAME: ${{ inputs.name || 'exceptions' }}
+  TITLE: ${{ inputs.title || '' }}
   MODELS: ${{ inputs.models || 'B0 grid slot,M1 stagewise,U1 unified' }}
   DATASET_RUN: ${{ inputs.dataset_run_id || '46241300235' }}
 
@@ -70,8 +87,11 @@ jobs:
       - name: List the comeback wins
         id: list
         run: |
-          python -m pitwall.predict.replay --dataset artifacts/dataset.parquet \
-            --list-exceptions --min-grid "$MIN_GRID" > races.json
+          ARGS=(--list-exceptions --min-grid "$MIN_GRID")
+          [ -n "$MAX_GRID" ] && ARGS+=(--max-grid "$MAX_GRID")
+          [ "$WET" = "true" ] && ARGS+=(--wet)
+          python -m pitwall.predict.replay --dataset artifacts/dataset.parquet "${ARGS[@]}" \
+            > races.json
           cat races.json
           echo "matrix=$(cat races.json)" >> "$GITHUB_OUTPUT"
 
@@ -125,19 +145,22 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           pattern: replay-*
-          path: reports/replays
+          path: this-run
           merge-multiple: true
-      - name: Summary over every replayed race
+      - name: Summary over the races replayed in THIS run
         run: |
-          python -m pitwall.predict.replay --summary reports/replays/*.csv
-          cat reports/replay_exceptions.md >> "$GITHUB_STEP_SUMMARY"
+          ARGS=(--summary this-run/*.csv --name "$NAME")
+          [ -n "$TITLE" ] && ARGS+=(--title "$TITLE")
+          python -m pitwall.predict.replay "${ARGS[@]}"
+          mkdir -p reports/replays && cp this-run/* reports/replays/
+          cat "reports/replay_$NAME.md" >> "$GITHUB_STEP_SUMMARY"
       - name: Commit the reports
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add reports/replay_exceptions.md reports/replays
+          git add "reports/replay_$NAME.md" reports/replays
           if git diff --cached --quiet; then echo "Nothing new to commit."; exit 0; fi
-          git commit -m "Replays of comeback wins (grid >= $MIN_GRID)"
+          git commit -m "Replays: $NAME"
           for attempt in 1 2 3; do
             git pull --rebase && git push && exit 0
             sleep 15
