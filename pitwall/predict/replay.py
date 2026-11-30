@@ -35,6 +35,7 @@ TOP = 10
 EXCEPTION_GRID = 6            # "an exception": the winner started 6th or further back
 EXCEPTION_YEARS = range(2019, 2026)   # 2018 has too little history to train on; 2026 locked
 SUMMARY = Path("reports/replay_exceptions.md")
+WET_MM = 1.0       # rain measured during the race (Open-Meteo) that makes it a "wet race"
 
 
 def _plain(text: str) -> str:
@@ -55,18 +56,32 @@ def find_race(data: pd.DataFrame, year: int, event: str) -> int:
 
 
 def exceptions(data: pd.DataFrame, min_grid: int = EXCEPTION_GRID,
-               years: Sequence[int] = tuple(EXCEPTION_YEARS)) -> list[dict[str, object]]:
-    """Races whose winner started min_grid-th or further back (pit lane counts), in
-    date order: Year, Round, EventName, Winner, Grid."""
+               years: Sequence[int] = tuple(EXCEPTION_YEARS), max_grid: int | None = None,
+               wet: bool = False) -> list[dict[str, object]]:
+    """Races whose winner started between min_grid and max_grid (pit lane = 99), and with
+    wet=True only wet races (intermediates / wets used, or >= WET_MM of rain measured
+    during the race), in date order: Year, Round, EventName, Winner, Grid.
+
+    The race's own rain is a DIAGNOSTIC: it picks which races to replay, it is never a
+    feature a model sees."""
     rows = data[(data["Moment"] == "quali") & (data["Year"].isin(list(years)))
                 & (data["Win"] == 1)]
     grid = rows["grid"].where(rows.get("pit_lane_start", 0) != 1, 99)
-    hit = rows[grid >= min_grid].sort_values("Date")
+    keep = grid >= min_grid
+    if max_grid is not None:
+        keep &= grid <= max_grid
+    if wet:
+        tyres = rows["RaceWet"].fillna(0) > 0 if "RaceWet" in rows else False
+        rain = rows["RaceRainMm"].fillna(0) >= WET_MM if "RaceRainMm" in rows else False
+        keep &= tyres | rain
+    hit = rows[keep].sort_values("Date")
     return [{"year": int(r.Year), "round": int(r.Round), "event": str(r.EventName),
              "winner": str(r.Driver), "grid": int(r.grid)} for r in hit.itertuples()]
 
 
-def summarise(tables: Sequence[pd.DataFrame]) -> str:
+def summarise(tables: Sequence[pd.DataFrame],
+              title: str = f"comeback wins (winner started {EXCEPTION_GRID}th or further back)"
+              ) -> str:
     """One report over many replays: the winner's chance and rank under every model."""
     rows = []
     for table in tables:
@@ -81,15 +96,13 @@ def summarise(tables: Sequence[pd.DataFrame]) -> str:
                                                                part["Win"])))})
     df = pd.DataFrame(rows)
     if df.empty:
-        return "# Replays of comeback wins\n\nNo replays.\n"
+        return f"# Replays of {title}\n\nNo replays.\n"
     models = list(dict.fromkeys(df["Model"]))
     n = df[["Year", "Round"]].drop_duplicates().shape[0]
-    lines = ["# Replays of comeback wins (winner started "
-             f"{EXCEPTION_GRID}th or further back)", "",
+    lines = [f"# Replays of {title}", "",
              f"{n} races, 2019-2025. Every model was trained only on races before each one "
-             "and saw none of its results. These races are hand-picked to be the HARDEST "
-             "for a grid-based forecast: a model that wins here can still lose on the "
-             "normal races (pole wins most of the time), so read this next to the full "
+             "and saw none of its results. These races are a hand-picked group, so a model "
+             "that does well here can still lose on the others: read this next to the full "
              "48-race backtest (reports/opt_report.md, reports/validation.md), never "
              "instead of it.", "", "## Averages over these races", "",
              "| Moment | Model | Mean P(win) of the winner | Median rank of the winner "
@@ -196,20 +209,28 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--list-exceptions", action="store_true",
                         help=f"print the races won from grid >= {EXCEPTION_GRID} as JSON")
     parser.add_argument("--min-grid", type=int, default=EXCEPTION_GRID)
+    parser.add_argument("--max-grid", type=int, default=None)
+    parser.add_argument("--wet", action="store_true", help="only wet races")
+    parser.add_argument("--name", default="exceptions",
+                        help="summary file: reports/replay_<name>.md")
+    parser.add_argument("--title", default=None, help="summary title")
     parser.add_argument("--summary", nargs="+", type=Path, metavar="CSV",
                         help="combine replay CSVs into reports/replay_exceptions.md")
     args = parser.parse_args(argv)
     if args.summary:
-        text = summarise([pd.read_csv(p) for p in sorted(args.summary)])
-        SUMMARY.parent.mkdir(parents=True, exist_ok=True)
-        SUMMARY.write_text(text, encoding="utf-8")
+        tables = [pd.read_csv(p) for p in sorted(args.summary)]
+        text = summarise(tables, args.title) if args.title else summarise(tables)
+        target = SUMMARY.with_name(f"replay_{args.name}.md")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(text, encoding="utf-8")
         print(text)
         return 0
     if args.dataset is None:
         parser.error("--dataset is required")
     data = pd.read_parquet(args.dataset)
     if args.list_exceptions:
-        print(json.dumps(exceptions(data, args.min_grid)))
+        print(json.dumps(exceptions(data, args.min_grid, max_grid=args.max_grid,
+                                    wet=args.wet)))
         return 0
     if args.year is None or args.event is None:
         parser.error("--year and --event are required for one replay")
