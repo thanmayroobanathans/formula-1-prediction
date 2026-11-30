@@ -6,6 +6,174 @@
    "round": 22,
    "event": "Qatar",
    "date": "2026-11-29"
+  },
+  {
+   "file": "race-2025-24.json",
+   "year": 2025,
+   "round": 24,
+   "event": "United Arab Emirates",
+   "date": "2025-12-07"
+  },
+  {
+   "file": "race-2025-23.json",
+   "year": 2025,
+   "round": 23,
+   "event": "Qatar",
+   "date": "2025-11-30"
+  },
+  {
+   "file": "race-2025-22.json",
+   "year": 2025,
+   "round": 22,
+   "event": "United States",
+   "date": "2025-11-23"
+  },
+  {
+   "file": "race-2025-21.json",
+   "year": 2025,
+   "round": 21,
+   "event": "Brazil",
+   "date": "2025-11-09"
+  },
+  {
+   "file": "race-2025-20.json",
+   "year": 2025,
+   "round": 20,
+   "event": "Mexico",
+   "date": "2025-10-26"
+  },
+  {
+   "file": "race-2025-19.json",
+   "year": 2025,
+   "round": 19,
+   "event": "United States",
+   "date": "2025-10-19"
+  },
+  {
+   "file": "race-2025-18.json",
+   "year": 2025,
+   "round": 18,
+   "event": "Singapore",
+   "date": "2025-10-05"
+  },
+  {
+   "file": "race-2025-17.json",
+   "year": 2025,
+   "round": 17,
+   "event": "Azerbaijan",
+   "date": "2025-09-21"
+  },
+  {
+   "file": "race-2025-16.json",
+   "year": 2025,
+   "round": 16,
+   "event": "Italy",
+   "date": "2025-09-07"
+  },
+  {
+   "file": "race-2025-15.json",
+   "year": 2025,
+   "round": 15,
+   "event": "Netherlands",
+   "date": "2025-08-31"
+  },
+  {
+   "file": "race-2025-14.json",
+   "year": 2025,
+   "round": 14,
+   "event": "Hungary",
+   "date": "2025-08-03"
+  },
+  {
+   "file": "race-2025-13.json",
+   "year": 2025,
+   "round": 13,
+   "event": "Belgium",
+   "date": "2025-07-27"
+  },
+  {
+   "file": "race-2025-12.json",
+   "year": 2025,
+   "round": 12,
+   "event": "United Kingdom",
+   "date": "2025-07-06"
+  },
+  {
+   "file": "race-2025-11.json",
+   "year": 2025,
+   "round": 11,
+   "event": "Austria",
+   "date": "2025-06-29"
+  },
+  {
+   "file": "race-2025-10.json",
+   "year": 2025,
+   "round": 10,
+   "event": "Canada",
+   "date": "2025-06-15"
+  },
+  {
+   "file": "race-2025-09.json",
+   "year": 2025,
+   "round": 9,
+   "event": "Spain",
+   "date": "2025-06-01"
+  },
+  {
+   "file": "race-2025-08.json",
+   "year": 2025,
+   "round": 8,
+   "event": "Monaco",
+   "date": "2025-05-25"
+  },
+  {
+   "file": "race-2025-07.json",
+   "year": 2025,
+   "round": 7,
+   "event": "Italy",
+   "date": "2025-05-18"
+  },
+  {
+   "file": "race-2025-06.json",
+   "year": 2025,
+   "round": 6,
+   "event": "United States",
+   "date": "2025-05-04"
+  },
+  {
+   "file": "race-2025-05.json",
+   "year": 2025,
+   "round": 5,
+   "event": "Saudi Arabia",
+   "date": "2025-04-20"
+  },
+  {
+   "file": "race-2025-04.json",
+   "year": 2025,
+   "round": 4,
+   "event": "Bahrain",
+   "date": "2025-04-13"
+  },
+  {
+   "file": "race-2025-03.json",
+   "year": 2025,
+   "round": 3,
+   "event": "Japan",
+   "date": "2025-04-06"
+  },
+  {
+   "file": "race-2025-02.json",
+   "year": 2025,
+   "round": 2,
+   "event": "China",
+   "date": "2025-03-23"
+  },
+  {
+   "file": "race-2025-01.json",
+   "year": 2025,
+   "round": 1,
+   "event": "Australia",
+   "date": "2025-03-16"
   }
  ]
 }
