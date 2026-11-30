@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Race dashboard · pitwall-f1</title>
+  <meta name="description" content="Replay every Formula 1 race lap by lap: timing tower, track map, gaps, race control, telemetry and what the pitwall-f1 model called before the race.">
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+  <header class="bar">
+    <a class="brand" href="../dashboard/">pitwall<span>-f1</span></a>
+    <div class="title"><span id="event">—</span><span class="dim" id="sub"></span></div>
+    <div class="lapbox">LAP <b id="lapNow">–</b><span class="dim">/<span id="lapTotal">–</span></span></div>
+    <select id="race" aria-label="Choose a race"></select>
+    <nav><a href="../forecasts.html">Forecasts</a><a href="../track-record.html">Track record</a><a href="../how-it-works.html">How it works</a></nav>
+  </header>
+
+  <main class="grid">
+    <section class="panel tower">
+      <h2>Timing</h2>
+      <div class="cols"><span>POS</span><span>DRIVER</span><span id="gapHead" title="Click to switch gap / interval">GAP ▾</span><span>TYRE</span><span>PIT</span><span>SECTORS</span></div>
+      <ol id="tower"></ol>
+    </section>
+
+    <section class="panel call">
+      <h2>Model call vs result</h2>
+      <div id="calls" class="calls"></div>
+      <p class="note">The pitwall-f1 forecast saved <b>before</b> the race at each moment of the weekend: win chance of its top three, against the real podium.</p>
+    </section>
+
+    <section class="panel map">
+      <h2>Track map</h2>
+      <svg id="map" viewBox="-40 -40 1080 1080" role="img" aria-label="Car positions on the circuit"></svg>
+    </section>
+
+    <section class="panel gaps">
+      <h2>Gap to leader <span class="dim">· seconds, top 8 finishers</span></h2>
+      <svg id="gaps" viewBox="0 0 1000 300" preserveAspectRatio="none" role="img" aria-label="Gap to the leader, lap by lap"></svg>
+      <div id="gapLegend" class="legend"></div>
+    </section>
+
+    <section class="panel rc">
+      <h2>Race control</h2>
+      <ol id="rc"></ol>
+    </section>
+
+    <section class="panel tele">
+      <h2>Telemetry <span class="dim" id="teleSub">· fastest laps of the top two</span></h2>
+      <svg id="tele" viewBox="0 0 1000 420" preserveAspectRatio="none" role="img" aria-label="Speed, throttle, brake and gear over one lap"></svg>
+      <div id="teleLegend" class="legend"></div>
+    </section>
+  </main>
+
+  <footer class="scrub">
+    <button id="play" aria-label="Play">▶</button>
+    <button id="prev" aria-label="Previous lap">◀</button>
+    <button id="next" aria-label="Next lap">▶|</button>
+    <input id="lap" type="range" min="1" max="1" value="1" aria-label="Lap">
+    <div class="speeds"><button data-speed="1600">0.5×</button><button data-speed="800" class="on">1×</button><button data-speed="300">2×</button></div>
+  </footer>
+  <p class="fine">Replay built from OpenF1's free historical data (CC BY-NC-SA 4.0), available about an hour after each race — not live. Educational project, not betting advice. Not affiliated with Formula 1.</p>
+  <script src="dashboard.js"></script>
+</body>
+</html>

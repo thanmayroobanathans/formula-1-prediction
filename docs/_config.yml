@@ -1,3 +1,21 @@
 title: pitwall-f1
-description: Open-source F1 race predictions
-theme: jekyll-theme-minimal
+description: Open, honest Formula 1 forecasts — odds for every race, published before the lights go out and graded after.
+markdown: kramdown
+plugins:
+  - jekyll-relative-links
+  - jekyll-optional-front-matter
+  - jekyll-titles-from-headings
+relative_links:
+  enabled: true
+  collections: false
+titles_from_headings:
+  enabled: true
+  strip_title: false
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default
+exclude:
+  - handoff
+  - RELEASING.md

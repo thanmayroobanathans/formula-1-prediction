@@ -1,0 +1,93 @@
+/* pitwall-f1 race dashboard: dark, monospace, dense; one column on phones */
+:root {
+  --bg: #08080a; --panel: #111115; --panel2: #17171c; --line: #24242b; --ink: #e9e9ee;
+  --muted: #8b8b96; --accent: #ff2d20; --purple: #b14dff; --green: #2fd46a; --yellow: #f5c518;
+  --mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 13px/1.45 var(--mono); }
+a { color: var(--ink); text-decoration: none; }
+.dim { color: var(--muted); }
+
+.bar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 14px;
+  flex-wrap: wrap; padding: 10px 16px; background: #0c0c0f; border-bottom: 1px solid var(--line); }
+.brand { font-weight: 800; letter-spacing: .04em; font-size: 15px; }
+.brand span { color: var(--accent); }
+.title { display: flex; gap: 10px; align-items: baseline; font-size: 15px; text-transform: uppercase; letter-spacing: .08em; }
+.lapbox { margin-left: auto; letter-spacing: .1em; }
+.lapbox b { font-size: 20px; color: var(--accent); }
+select { background: var(--panel2); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; font: inherit; }
+.bar nav { display: flex; gap: 12px; }
+.bar nav a { color: var(--muted); }
+.bar nav a:hover { color: var(--ink); }
+
+.grid { display: grid; gap: 12px; padding: 12px 16px 90px;
+  grid-template-columns: minmax(360px, 1.05fr) 1fr 1fr;
+  grid-template-areas: "tower call map" "tower gaps gaps" "tower rc rc" "tele tele tele"; }
+.tower { grid-area: tower; } .call { grid-area: call; } .map { grid-area: map; }
+.gaps { grid-area: gaps; } .rc { grid-area: rc; } .tele { grid-area: tele; }
+@media (max-width: 1100px) {
+  .grid { grid-template-columns: 1fr 1fr; grid-template-areas: "call map" "tower tower" "gaps gaps" "rc rc" "tele tele"; }
+}
+@media (max-width: 700px) {
+  .grid { grid-template-columns: 1fr; grid-template-areas: "call" "map" "tower" "gaps" "rc" "tele"; padding: 10px 10px 90px; }
+  .bar nav { display: none; } .lapbox { margin-left: 0; }
+}
+
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; min-width: 0; }
+.panel h2 { margin: 0 0 10px; font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.panel h2::before { content: "● "; color: var(--accent); }
+svg { width: 100%; display: block; }
+
+/* timing tower */
+.cols, #tower li { display: grid; grid-template-columns: 34px 1fr 74px 50px 30px 96px; align-items: center; gap: 6px; }
+.cols { color: var(--muted); font-size: 10px; letter-spacing: .08em; padding: 0 4px 6px; border-bottom: 1px solid var(--line); }
+#gapHead { cursor: pointer; text-align: right; }
+#tower { list-style: none; margin: 0; padding: 0; }
+#tower li { padding: 5px 4px; border-bottom: 1px solid #1b1b21; }
+#tower li.out { opacity: .4; }
+.pos { color: var(--muted); text-align: right; padding-right: 4px; }
+.drv { display: flex; align-items: center; gap: 8px; font-weight: 700; letter-spacing: .04em; }
+.drv i { width: 4px; height: 16px; border-radius: 2px; display: inline-block; }
+.gap { text-align: right; font-variant-numeric: tabular-nums; }
+.tyre { width: 22px; height: 22px; border-radius: 50%; border: 3px solid; display: inline-grid; place-items: center; font-size: 10px; font-weight: 800; }
+.t-S { border-color: #ff3b30; color: #ff3b30; } .t-M { border-color: var(--yellow); color: var(--yellow); }
+.t-H { border-color: #f2f2f2; color: #f2f2f2; } .t-I { border-color: var(--green); color: var(--green); }
+.t-W { border-color: #2f8cff; color: #2f8cff; } .t-\? { border-color: var(--muted); color: var(--muted); }
+.age { color: var(--muted); font-size: 10px; margin-left: 3px; }
+.pit { text-align: center; color: var(--muted); }
+.sec { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+.sec span { height: 14px; border-radius: 2px; background: #2a2a31; }
+.sec .p { background: var(--purple); } .sec .g { background: var(--green); } .sec .y { background: var(--yellow); }
+
+/* model call */
+.calls { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.calls .col { background: var(--panel2); border-radius: 8px; padding: 8px; }
+.calls .head { font-size: 10px; letter-spacing: .12em; color: var(--muted); margin-bottom: 6px; }
+.calls .row { display: flex; justify-content: space-between; align-items: center; padding: 3px 0; border-left: 3px solid transparent; padding-left: 6px; }
+.calls .row b { letter-spacing: .04em; }
+.calls .row.hit b { color: var(--green); }
+.calls .res .head { color: var(--accent); }
+.note { color: var(--muted); font-size: 11px; margin: 10px 0 0; }
+@media (max-width: 420px) { .calls { grid-template-columns: repeat(2, 1fr); } }
+
+/* race control */
+#rc { list-style: none; margin: 0; padding: 0; max-height: 260px; overflow-y: auto; }
+#rc li { display: grid; grid-template-columns: 44px 40px 1fr; gap: 8px; padding: 5px 0; border-bottom: 1px solid #1b1b21; }
+#rc .lap { color: var(--muted); } #rc .t { color: var(--muted); }
+#rc .YELLOW, #rc .DOUBLE { color: var(--yellow); } #rc .RED { color: #ff3b30; }
+#rc .GREEN, #rc .CLEAR { color: var(--green); } #rc .CHEQUERED { color: #fff; } #rc .BLUE { color: #2f8cff; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-size: 11px; color: var(--muted); }
+.legend i { display: inline-block; width: 14px; height: 3px; margin-right: 5px; vertical-align: middle; }
+
+/* scrubber */
+.scrub { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: flex; align-items: center; gap: 10px;
+  padding: 10px 16px; background: #0c0c0f; border-top: 1px solid var(--line); }
+.scrub button { background: var(--panel2); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; font: inherit; cursor: pointer; }
+.scrub button.on { border-color: var(--accent); color: var(--accent); }
+.scrub input[type=range] { flex: 1; accent-color: var(--accent); min-width: 80px; }
+.speeds { display: flex; gap: 4px; }
+.fine { color: var(--muted); font-size: 11px; padding: 0 16px 80px; margin: 0; }
+@media (max-width: 520px) { .speeds { display: none; } }

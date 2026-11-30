@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if page.title and page.title != site.title %}{{ page.title }} · {% endif %}{{ site.title }}</title>
+  <meta name="description" content="{{ page.description | default: site.description }}">
+  <link rel="stylesheet" href="{{ '/assets/site.css' | relative_url }}">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-row">
+      <a class="brand" href="{{ '/dashboard/' | relative_url }}"><span class="flag"></span><span>pitwall<span class="dim">-f1</span></span></a>
+      <nav>
+        <a href="{{ '/dashboard/' | relative_url }}">Dashboard</a>
+        <a href="{{ '/forecasts.html' | relative_url }}">Forecasts</a>
+        <a href="{{ '/track-record.html' | relative_url }}">Track record</a>
+        <a href="{{ '/results.html' | relative_url }}">How good?</a>
+        <a href="{{ '/replays.html' | relative_url }}">Replays</a>
+        <a href="{{ '/how-it-works.html' | relative_url }}">How it works</a>
+        <a href="{{ '/fan-guide.html' | relative_url }}">Fan guide</a>
+        <a href="https://github.com/thanmayroobanathans/formula-1-prediction">Code</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap content">
+    {{ content }}
+  </main>
+  <footer class="wrap foot">
+    <p>An educational, open-source project. <strong>Not betting advice.</strong> Not affiliated with
+    Formula 1; F1 and FORMULA ONE are trademarks of Formula One Licensing B.V.</p>
+    <p>Data: f1db (CC BY 4.0), Jolpica, OpenF1 (CC BY-NC-SA 4.0), Open-Meteo (CC BY 4.0) —
+    forecasts are for non-commercial use.</p>
+  </footer>
+</body>
+</html>
