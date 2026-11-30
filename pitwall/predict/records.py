@@ -374,14 +374,17 @@ REPORTS_DIR_FOR_SITE = Path("reports")
 def write_docs(records: list[dict[str, Any]], docs: Path | str = DOCS_DIR,
                track_record: Path | str = TRACK_RECORD_PATH,
                reports: Path | str = REPORTS_DIR_FOR_SITE) -> Path:
-    """The GitHub Pages site: docs/index.md (latest forecast + every forecast, newest
-    first), one page per forecast, the track record and the replay reports."""
+    """The GitHub Pages site. docs/index.md sends visitors to the race dashboard
+    (docs/dashboard/); docs/forecasts.md holds the latest forecast and every forecast,
+    newest first (returned); plus one page per forecast, the track record and replays."""
     folder = Path(docs)
     (folder / "predictions").mkdir(parents=True, exist_ok=True)
     if Path(track_record).exists():
         (folder / "track-record.md").write_text(Path(track_record).read_text("utf-8"), "utf-8")
     _copy_replays(Path(reports), folder)
-    lines = ["# pitwall-f1 race predictions", ""]
+    lines = ["# pitwall-f1 race predictions", "",
+             "<p><a class=\"button\" href=\"dashboard/\">Open the race dashboard →</a></p>",
+             ""]
     lines += _hero(records, folder)
     lines += ["<div class=\"cards\">",
               _card("Three forecasts a weekend",
@@ -417,8 +420,13 @@ def write_docs(records: list[dict[str, Any]], docs: Path | str = DOCS_DIR,
         lines.append("| _no predictions yet_ | | | | | |")
     lines += ["", "Data: f1db (CC BY 4.0), Jolpica, OpenF1 (CC BY-NC-SA 4.0), Open-Meteo "
               "(CC BY 4.0).", ""]
-    index = folder / "index.md"
+    index = folder / "forecasts.md"
     index.write_text("\n".join(lines), encoding="utf-8")
+    (folder / "index.md").write_text(
+        "---\ntitle: pitwall-f1\n---\n"
+        "<meta http-equiv=\"refresh\" content=\"0; url=dashboard/\">\n\n"
+        "# pitwall-f1\n\n[Open the race dashboard](dashboard/) · "
+        "[Every forecast](forecasts.md)\n", encoding="utf-8")
     config = folder / "_config.yml"
     if not config.exists():
         config.write_text("title: pitwall-f1\ndescription: Open-source F1 race predictions\n"

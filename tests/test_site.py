@@ -39,6 +39,8 @@ def test_home_page_has_the_panel_and_the_full_table(tmp_path):
     assert "class=\"fill\" style=\"width:100.0%\"" in index      # the favourite's bar is full
     assert "| quali |" in index and "| pre |" in index           # every forecast still listed
     assert (tmp_path / "docs" / "replays" / "wet.md").exists()
+    home = (tmp_path / "docs" / "index.md").read_text()
+    assert "url=dashboard/" in home and "forecasts.md" in home
     listing = (tmp_path / "docs" / "replays.md").read_text()
     assert "[Replays of wet races](replays/wet.md)" in listing
 

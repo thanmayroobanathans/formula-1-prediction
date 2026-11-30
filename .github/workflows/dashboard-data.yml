@@ -1,0 +1,65 @@
+# Race dashboard data (docs/data/race-<year>-<round>.json) for docs/dashboard/: built from
+# OpenF1's free HISTORICAL API (about an hour after a race; the live feed is paid and never
+# used) and this repo's forecast records. Runs after race day and on demand; with
+# all=true it backfills every finished race of a season. Commits docs/data only.
+name: dashboard-data
+
+on:
+  schedule:
+    - cron: "37 21 * * 0"   # Sunday 21:37 UTC: after most races + OpenF1's one-hour delay
+    - cron: "17 6 * * 1"    # Monday 06:17 UTC: night races and late data
+  workflow_dispatch:
+    inputs:
+      year:
+        description: "Season"
+        default: "2026"
+      round:
+        description: "Round (empty = the latest finished race)"
+        default: ""
+      all:
+        description: "Every finished race of the season (existing files are kept)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dashboard-data
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write      # commits docs/data only
+    env:
+      YEAR: ${{ inputs.year || '' }}
+      ROUND: ${{ inputs.round || '' }}
+      ALL: ${{ inputs.all && 'true' || 'false' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build the race file(s) (standard library only)
+        run: |
+          ARGS=()
+          [ -n "$YEAR" ] && ARGS+=(--year "$YEAR")
+          if [ "$ALL" = "true" ]; then ARGS+=(--all)
+          elif [ -n "$ROUND" ]; then ARGS+=(--round "$ROUND")
+          else ARGS+=(--latest); fi
+          python pitwall/site/dashboard.py "${ARGS[@]}"
+      - name: Commit the data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data
+          if git diff --cached --quiet; then echo "Nothing new to commit."; exit 0; fi
+          git commit -m "Dashboard data ($(date -u +%Y-%m-%d))"
+          for attempt in 1 2 3; do
+            git pull --rebase && git push && exit 0
+            sleep 15
+          done
+          exit 1
