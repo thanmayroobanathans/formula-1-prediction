@@ -51,6 +51,8 @@ jobs:
           elif [ -n "$ROUND" ]; then ARGS+=(--round "$ROUND")
           else ARGS+=(--latest); fi
           python pitwall/site/dashboard.py "${ARGS[@]}"
+      - name: Refresh the briefing data (docs/data/briefing.json)
+        run: python pitwall/site/briefing.py || echo "briefing data not refreshed"
       - name: Commit the data
         run: |
           git config user.name "github-actions[bot]"

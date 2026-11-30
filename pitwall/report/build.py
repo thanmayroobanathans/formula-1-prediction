@@ -83,6 +83,7 @@ def build_race_report(year: int, event: str, moment: str, sources: Any,
         record = predict_race(year, str(race["Round"]), moment, sources,
                               records_dir=records_dir, now=clock, live_rows=live).record
     with tempfile.TemporaryDirectory(prefix="pitwall-figures-") as tmp:
+        _safe(lambda: write_factor_json(live, stem, docs_dir), None)
         context, figs = report_context(record, live, race, sources, Path(tmp), records_dir,
                                        clock)
         tex = render(TEMPLATE, context)
@@ -315,6 +316,43 @@ def explain_scores(model: Any, race: pd.DataFrame, top: int = 8) -> dict[str, An
     rows.append({"feature": "total (score vs field average)", "weight": "",
                  "direction": _effect(total), "fav": f"{total:+.2f}", "value": total})
     return {"driver": race["Driver"].iloc[favourite], "rows": rows}
+
+
+def factor_table(model: Any, race: pd.DataFrame, top: int = 8) -> dict[str, Any]:
+    """Every driver's signed factor contributions (vs this race's field average) from a
+    linear score model; for each driver the parts add up exactly to their total."""
+    from ..predict.models.base import design_matrix, standardise
+
+    z = standardise(model.scaler_, design_matrix(race, model.features_))
+    weights = np.asarray(model.weights_, float)
+    scores = z @ weights
+    centred = z - z.mean(axis=0)
+    order = [int(i) for i in np.argsort(-np.abs(weights))[:top]]
+    names = [FEATURE_TEXT.get(model.features_[i], model.features_[i].replace("_", " "))
+             for i in order]
+    drivers = []
+    for k in np.argsort(-scores):
+        parts = weights * centred[k]
+        drivers.append({"code": str(race["Driver"].iloc[k]),
+                        "parts": [round(float(parts[i]), 4) for i in order],
+                        "other": round(float(parts.sum() - parts[order].sum()), 4),
+                        "total": round(float(scores[k] - scores.mean()), 4)})
+    return {"model": getattr(model, "name", "B1 logistic"),
+            "basis": "standardised features, centred on this race's field average",
+            "features": names, "weights": [round(float(weights[i]), 4) for i in order],
+            "drivers": drivers}
+
+
+def write_factor_json(live: LiveRows, stem: str, docs_dir: Path | str = DOCS_DIR) -> Path:
+    """docs/data/why-<stem>.json for the briefing page (same model as the PDF's table)."""
+    from ..predict.models import LogisticModel
+
+    train = live.data[live.data["Date"] < live.date]
+    model = LogisticModel(n_sims=1000).fit(train)
+    target = Path(docs_dir) / "data" / f"why-{stem}.json"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps(factor_table(model, live.race)), encoding="utf-8")
+    return target
 
 
 COMEBACK_GRID = 6        # starts this far back or further (pit lane included)
