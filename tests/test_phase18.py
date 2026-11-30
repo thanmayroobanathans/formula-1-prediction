@@ -390,3 +390,17 @@ def test_wet_race_detection_uses_only_moment_information():
                          "wet_quali": [0, 0, 0, 0, 1, 1]})
     assert wet_races(rows, "pre") == {2}                # wet_quali is ignored before quali
     assert wet_races(rows, "quali") == {2, 3}
+
+
+def test_factor_table_reconciles_for_every_driver(data):
+    from pitwall.predict.models import LogisticModel
+    from pitwall.report.build import factor_table
+    rows = data[data["Moment"] == "quali"]
+    model = LogisticModel(n_sims=1000).fit(rows[rows["Year"] < 2025])
+    race = rows[rows["RaceId"] == rows["RaceId"].max()]
+    table = factor_table(model, race)
+    assert len(table["drivers"]) == len(race) and len(table["features"]) == len(table["weights"])
+    for d in table["drivers"]:
+        assert sum(d["parts"]) + d["other"] == pytest.approx(d["total"], abs=1e-3)
+    totals = [d["total"] for d in table["drivers"]]
+    assert totals == sorted(totals, reverse=True)           # strongest first

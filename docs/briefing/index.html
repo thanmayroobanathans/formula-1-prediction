@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Race briefing · pitwall-f1</title>
+  <meta name="description" content="pitwall-f1 race briefing: every forecast with its error margins, the gate status of every model, and the data the forecast is missing.">
+  <link rel="stylesheet" href="briefing.css">
+</head>
+<body>
+  <div class="strip">
+    <span class="id">PITWALL-F1 <span>/ BRIEFING</span></span>
+    <select id="race" aria-label="Race"></select>
+    <span class="seg" id="stages">
+      <button data-stage="pre"><span class="key">1</span>PRE</button><button data-stage="practice"><span class="key">2</span>PRACTICE</button><button data-stage="quali"><span class="key">3</span>QUALI</button>
+    </span>
+    <span class="seg" id="models">
+      <button data-model="official"><span class="key">O</span>OFFICIAL</button><button data-model="b0"><span class="key">B</span>B0 GRID</button><button data-model="u1" disabled title="U1 failed the gate: no live record exists">U1</button>
+    </span>
+    <span class="right">
+      <a class="btn" href="../dashboard/">REPLAY</a>
+      <button class="btn" id="diag"><span class="key">D</span>DIAGNOSTICS</button>
+      <button class="btn" id="theme"><span class="key">T</span>PAPER</button>
+      <button class="btn" id="print"><span class="key">P</span>PRINT</button>
+    </span>
+  </div>
+  <div id="sample" class="sample" hidden>SAMPLE DATA — NOT A FORECAST. THE LIVE ARTIFACTS COULD NOT BE LOADED.</div>
+  <div class="tags" id="tags"></div>
+  <div class="meta" id="meta"></div>
+
+  <main>
+    <section>
+      <h2>Race probability &amp; risk <span class="dim" id="matrixSub"></span></h2>
+      <div class="scroll"><table id="matrix"></table></div>
+      <div class="legend"><span><i style="background:var(--bar-win)"></i>WIN</span><span><i style="background:var(--bar-podium)"></i>PODIUM</span><span><i style="background:var(--bar-points)"></i>TOP 10</span><span><i style="background:var(--amber)"></i>DNF</span><span>± = Monte Carlo sampling error (95%) only</span></div>
+    </section>
+
+    <section>
+      <h2>Stage evolution <span class="dim">win % per stage · official records</span></h2>
+      <div class="scroll"><table id="evolution"></table></div>
+    </section>
+
+    <section>
+      <h2>Why <span class="dim" id="whySub"></span> <select id="whyDriver" aria-label="Driver"></select></h2>
+      <div id="why"></div>
+    </section>
+
+    <section>
+      <h2>Gate &amp; benchmark audit <span class="dim">out of sample only</span></h2>
+      <div id="audit"></div>
+    </section>
+
+    <section class="span2" id="diagnostics">
+      <h2>Diagnostics: fuel sensitivity &amp; lap cleaning <span class="dim" id="diagSub"></span></h2>
+      <div id="diagBody"></div>
+    </section>
+  </main>
+  <footer>Drop a <code>briefing.json</code> or a <code>predictions/*.json</code> record anywhere on this page to inspect it locally. Data: f1db (CC BY 4.0), Jolpica, OpenF1 (CC BY-NC-SA 4.0), Open-Meteo (CC BY 4.0) — non-commercial. Educational project; not betting advice; not affiliated with Formula 1.</footer>
+  <script src="sample.js"></script>
+  <script src="briefing.js"></script>
+</body>
+</html>

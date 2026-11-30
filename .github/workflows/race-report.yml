@@ -77,6 +77,8 @@ jobs:
         run: |
           pitwall-f1 report "$YEAR" "$EVENT" --moment "$MOMENT" --within-days 4 \
             --skip-if-unavailable | tee report.log
+      - name: Refresh the briefing data (docs/data/briefing.json)
+        run: python pitwall/site/briefing.py || echo "briefing data not refreshed"
       - name: Commit and publish
         run: |
           pdf=$(sed -n 's/^Wrote \(.*\.pdf\)$/\1/p' report.log | tail -1)

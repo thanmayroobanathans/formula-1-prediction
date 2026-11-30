@@ -38,6 +38,8 @@ jobs:
         run: |
           pitwall-f1 paper settle
           pitwall-f1 paper report
+      - name: Refresh the briefing data (docs/data/briefing.json)
+        run: python pitwall/site/briefing.py || echo "briefing data not refreshed"
       - name: Commit the track record
         run: |
           git config user.name "github-actions[bot]"

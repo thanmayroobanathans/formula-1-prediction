@@ -84,6 +84,8 @@ jobs:
         run: |
           pitwall-f1 paper trade "$YEAR" "$EVENT" --moment "$MOMENT" --within-days 4 \
             --skip-if-unavailable --skip-if-exists || echo "Paper trading skipped."
+      - name: Refresh the briefing data (docs/data/briefing.json)
+        run: python pitwall/site/briefing.py || echo "briefing data not refreshed"
       - name: Commit the record, reports and site
         env:
           MOMENT: ${{ steps.what.outputs.moment }}
