@@ -209,7 +209,7 @@ def takeaways(record: Mapping[str, Any], rows: list[dict[str, Any]],
             d, c = fallers[0]
             parts.append(f"OUT OF POSITION: {c} {prev_by[c]['win'] * 100:.0f}% to "
                          f"{by_code[c]['win'] * 100:.0f}% since practice, starts "
-                         f"P{features[c]['grid']}.")
+                         f"P{(features or {})[c]['grid']}.")
         found["grid"] = {"kind": "grid", "text": "GRID: " + " ".join(parts)}
 
     mm, temp = finite(ctx.get("rain_forecast_mm")), finite(ctx.get("air_temp_forecast"))
@@ -384,8 +384,8 @@ def build_scorecard(records: Sequence[Mapping[str, Any]], result: Sequence[Mappi
     pos = {str(r["code"]): int(r["position"]) for r in result if r.get("position") not in (None, "")}
     if not pos:
         raise SnapshotError("The result has no classified positions.")
-    winner = min(pos, key=pos.get)
-    podium = sorted(pos, key=pos.get)[:3]
+    winner = min(pos, key=lambda c: pos[c])
+    podium = sorted(pos, key=lambda c: pos[c])[:3]
 
     def ll(rows: Iterable[Mapping[str, Any]], key: str, hit: Any) -> float:
         rows = list(rows)

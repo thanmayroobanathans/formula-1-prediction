@@ -45,7 +45,9 @@ def uncleared(payloads: Sequence[Mapping[str, Any]], cleared: set[str]) -> list[
 
 def collect(export: Path) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
     """(gps, free rows, paid rows) from an export folder."""
-    gps, free, paid = [], [], []
+    gps: list[dict[str, Any]] = []
+    free: list[dict[str, Any]] = []
+    paid: list[dict[str, Any]] = []
     index = json.loads((export / "index.json").read_text(encoding="utf-8"))
     for g in index["gps"]:
         folder = export / g["gp_id"]
