@@ -1,0 +1,297 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pitwall.example/schema/fan-snapshot/1",
+  "title": "pitwall fan snapshot, version 1",
+  "description": "Contract emitted by pitwall/predict/fan_export.py for each Grand Prix session. Three payload kinds: free (teaser, safe to publish), paid (full matrix, backend database only) and scorecard (free, after the race). No git hash, config hash or experiment id appears anywhere.",
+  "oneOf": [
+    { "$ref": "#/$defs/free" },
+    { "$ref": "#/$defs/paid" },
+    { "$ref": "#/$defs/scorecardPayload" }
+  ],
+  "$defs": {
+    "probability": { "type": "number", "minimum": 0, "maximum": 1 },
+    "nullableProbability": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+    "session": { "enum": ["pre", "practice", "quali", "race"] },
+    "status": { "enum": ["PRE-WEEKEND", "POST-FP2", "POST-QUALI", "FINAL SCORECARD"] },
+
+    "gp": {
+      "type": "object",
+      "required": ["id", "season", "round", "name", "circuit", "race_date"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{1,2}$" },
+        "season": { "type": "integer", "minimum": 1950 },
+        "round": { "type": "integer", "minimum": 1 },
+        "name": { "type": "string" },
+        "circuit": { "type": "string" },
+        "race_date": { "type": "string", "format": "date" }
+      },
+      "additionalProperties": false
+    },
+
+    "header": {
+      "type": "object",
+      "required": ["schema", "kind", "snapshot_id", "revision", "generated_at", "gp", "session", "status", "made_at", "disclaimer"],
+      "properties": {
+        "schema": { "const": "pitwall.fan-snapshot/1" },
+        "kind": { "enum": ["free", "paid"] },
+        "snapshot_id": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{1,2}-(pre|practice|quali|race)$" },
+        "revision": { "type": "integer", "minimum": 1 },
+        "generated_at": { "type": "string" },
+        "gp": { "$ref": "#/$defs/gp" },
+        "session": { "$ref": "#/$defs/session" },
+        "status": { "$ref": "#/$defs/status" },
+        "made_at": { "type": "string", "description": "When the forecast was made (UTC)." },
+        "disclaimer": { "type": "string" }
+      }
+    },
+
+    "licence": {
+      "type": "object",
+      "required": ["sources", "noncommercial_sources", "check_sources", "commercial_ok"],
+      "properties": {
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "licence", "commercial"],
+            "properties": {
+              "id": { "type": "string" }, "name": { "type": "string" }, "licence": { "type": "string" },
+              "commercial": { "enum": ["yes", "no", "check"] }, "note": { "type": "string" }
+            }
+          }
+        },
+        "noncommercial_sources": { "type": "array", "items": { "type": "string" } },
+        "check_sources": { "type": "array", "items": { "type": "string" } },
+        "commercial_ok": { "type": "boolean", "description": "False while any source forbids commercial use: the publisher refuses to publish." }
+      }
+    },
+
+    "circuitBrief": {
+      "type": "object",
+      "required": ["name", "archetype"],
+      "properties": {
+        "name": { "type": "string" },
+        "archetype": { "type": "array", "items": { "enum": ["street", "high-speed", "high-downforce"] } },
+        "avg_places_moved": { "type": ["number", "null"] },
+        "neutralisation_rate": { "$ref": "#/$defs/nullableProbability" },
+        "neutralisation_note": { "type": "string" },
+        "rain_mm": { "type": ["number", "null"] },
+        "air_temp_c": { "type": ["number", "null"] },
+        "track_temp_c": { "type": ["number", "null"] }
+      }
+    },
+
+    "hood": {
+      "type": "object",
+      "required": ["model_label", "models", "benchmark", "validation", "intervals", "limits", "inputs_available"],
+      "properties": {
+        "model_label": { "type": "string" },
+        "models": { "type": "array", "items": { "type": "string" } },
+        "benchmark": { "type": "string" },
+        "validation": {
+          "type": "object",
+          "required": ["metric", "rows"],
+          "properties": {
+            "metric": { "type": "string" },
+            "rows": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["model"],
+                "properties": {
+                  "model": { "type": "string" },
+                  "wf_2024_25": { "type": ["number", "null"] }, "wf_2025": { "type": ["number", "null"] },
+                  "cpcv_median": { "type": ["number", "null"] }, "cpcv_p5": { "type": ["number", "null"] },
+                  "cpcv_p95": { "type": ["number", "null"] }, "podium_cpcv_median": { "type": ["number", "null"] }
+                }
+              }
+            }
+          }
+        },
+        "intervals": {
+          "type": "object",
+          "required": ["method", "n_sims", "model_uncertainty"],
+          "properties": { "method": { "type": "string" }, "n_sims": { "type": "integer" }, "model_uncertainty": { "const": "NOT ESTIMATED" } }
+        },
+        "limits": { "type": "array", "items": { "type": "string" } },
+        "inputs_available": { "type": "object", "additionalProperties": { "type": "boolean" } }
+      }
+    },
+
+    "free": {
+      "title": "free teaser",
+      "allOf": [
+        { "$ref": "#/$defs/header" },
+        {
+          "type": "object",
+          "required": ["kind", "model_label", "top3", "circuit_brief", "locked", "hood", "licence"],
+          "properties": {
+            "kind": { "const": "free" },
+            "session": { "enum": ["pre", "practice", "quali"] },
+            "model_label": { "type": "string" },
+            "top3": {
+              "type": "array", "minItems": 3, "maxItems": 3,
+              "items": {
+                "type": "object",
+                "required": ["rank", "code", "name", "team", "win"],
+                "properties": {
+                  "rank": { "enum": [1, 2, 3] }, "code": { "type": "string", "minLength": 2, "maxLength": 3 },
+                  "name": { "type": "string" }, "team": { "type": "string" }, "win": { "$ref": "#/$defs/probability" }
+                },
+                "additionalProperties": false
+              }
+            },
+            "circuit_brief": { "$ref": "#/$defs/circuitBrief" },
+            "locked": {
+              "type": "object", "required": ["hidden_drivers", "includes"],
+              "properties": { "hidden_drivers": { "type": "integer", "minimum": 0 }, "includes": { "type": "array", "items": { "type": "string" } } }
+            },
+            "hood": { "$ref": "#/$defs/hood" },
+            "licence": { "$ref": "#/$defs/licence" }
+          },
+          "not": { "required": ["drivers"] }
+        }
+      ]
+    },
+
+    "driver": {
+      "type": "object",
+      "required": ["code", "name", "team", "win", "podium", "points", "dnf", "exp_pos", "win_mc95", "delta_prev", "delta_b0", "grid", "stages"],
+      "properties": {
+        "code": { "type": "string" }, "name": { "type": "string" }, "team": { "type": "string" },
+        "win": { "$ref": "#/$defs/probability" }, "podium": { "$ref": "#/$defs/probability" },
+        "points": { "$ref": "#/$defs/probability" }, "dnf": { "$ref": "#/$defs/probability" },
+        "exp_pos": { "type": "number", "minimum": 1 },
+        "win_mc95": { "type": "number", "minimum": 0, "description": "95% Monte Carlo sampling error of win. Model uncertainty is NOT included." },
+        "delta_prev": { "type": ["number", "null"], "description": "Win change since the previous stage (probability points)." },
+        "delta_b0": { "type": ["number", "null"], "description": "Win difference to the B0 baseline at this stage." },
+        "grid": { "type": ["integer", "null"], "minimum": 1 },
+        "stages": { "type": "object", "additionalProperties": { "$ref": "#/$defs/nullableProbability" } }
+      },
+      "additionalProperties": false
+    },
+
+    "paid": {
+      "title": "paid payload",
+      "allOf": [
+        { "$ref": "#/$defs/header" },
+        {
+          "type": "object",
+          "required": ["kind", "model_label", "stages", "drivers", "takeaways", "coverage", "checks", "whatif", "licence", "integrity"],
+          "properties": {
+            "kind": { "const": "paid" },
+            "session": { "enum": ["pre", "practice", "quali"] },
+            "model_label": { "type": "string" },
+            "stages": { "type": "array", "items": { "enum": ["pre", "practice", "quali"] } },
+            "drivers": { "type": "array", "minItems": 10, "items": { "$ref": "#/$defs/driver" } },
+            "takeaways": {
+              "type": "array", "maxItems": 4,
+              "items": {
+                "type": "object", "required": ["kind", "text"],
+                "properties": { "kind": { "enum": ["pace", "tyre", "grid", "weather", "shift", "risk"] }, "text": { "type": "string" } },
+                "additionalProperties": false
+              }
+            },
+            "coverage": {
+              "type": "object", "required": ["missing"],
+              "properties": { "missing": { "type": "array", "items": { "type": "string" }, "description": "Takeaway kinds the pipeline could not produce for this session. Shown to the user, never hidden." } }
+            },
+            "checks": {
+              "type": "object", "required": ["ok", "drivers", "sum_win", "sum_podium", "sum_top10", "nan_count"],
+              "properties": {
+                "ok": { "const": true, "description": "A snapshot with ok=false is never exported." },
+                "drivers": { "type": "integer" }, "sum_win": { "type": "number" }, "sum_podium": { "type": "number" },
+                "sum_top10": { "type": "number" }, "nan_count": { "const": 0 }
+              }
+            },
+            "whatif": { "$ref": "#/$defs/whatif" },
+            "licence": { "$ref": "#/$defs/licence" },
+            "integrity": {
+              "type": "object", "required": ["record_sha256", "note"],
+              "properties": { "record_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }, "note": { "type": "string" } }
+            }
+          }
+        }
+      ]
+    },
+
+    "whatif": {
+      "type": "object",
+      "required": ["method", "neutral", "assumptions", "drivers", "slot_prior", "grid_penalty_available", "n_sims", "seed"],
+      "properties": {
+        "method": { "type": "string" },
+        "neutral": {
+          "type": "object", "required": ["rain_pct", "sc_pct"],
+          "properties": { "rain_pct": { "type": "number", "minimum": 0, "maximum": 100 }, "sc_pct": { "type": "number", "minimum": 0, "maximum": 100 } }
+        },
+        "assumptions": {
+          "type": "object",
+          "required": ["wet_sharpness", "sc_sharpness", "wet_dnf_add", "sc_dnf_add", "calibration"],
+          "properties": {
+            "wet_sharpness": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+            "sc_sharpness": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+            "wet_dnf_add": { "type": "number", "minimum": 0, "maximum": 1 },
+            "sc_dnf_add": { "type": "number", "minimum": 0, "maximum": 1 },
+            "calibration": { "type": "string" }
+          }
+        },
+        "drivers": {
+          "type": "array",
+          "items": {
+            "type": "object", "required": ["code", "score", "dnf", "grid"],
+            "properties": { "code": { "type": "string" }, "score": { "type": "number" }, "dnf": { "$ref": "#/$defs/probability" }, "grid": { "type": ["integer", "null"] } }
+          }
+        },
+        "slot_prior": { "type": ["object", "null"], "additionalProperties": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 }, "description": "Win chance of the B0 baseline by grid slot; null before qualifying (grid penalties unavailable)." },
+        "grid_penalty_available": { "type": "boolean" },
+        "n_sims": { "type": "integer", "minimum": 1000 },
+        "seed": { "type": "integer" }
+      }
+    },
+
+    "scorecardPayload": {
+      "title": "final scorecard (free)",
+      "allOf": [
+        { "$ref": "#/$defs/header" },
+        {
+          "type": "object",
+          "required": ["kind", "session", "scorecard"],
+          "properties": {
+            "kind": { "const": "free" },
+            "session": { "const": "race" },
+            "scorecard": {
+              "type": "object", "required": ["winner", "podium", "result", "stages", "reading"],
+              "properties": {
+                "winner": { "type": "string" },
+                "podium": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "string" } },
+                "result": {
+                  "type": "array",
+                  "items": {
+                    "type": "object", "required": ["code", "position"],
+                    "properties": { "code": { "type": "string" }, "position": { "type": ["integer", "null"] }, "grid": { "type": ["integer", "null"] }, "status": { "type": ["string", "null"] } }
+                  }
+                },
+                "stages": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "object",
+                    "required": ["status", "model_label", "favourite", "favourite_win", "winner_win", "winner_rank", "podium_picks", "podium_hits", "win_logloss", "podium_logloss"],
+                    "properties": {
+                      "status": { "$ref": "#/$defs/status" }, "made_at": { "type": "string" }, "model_label": { "type": "string" },
+                      "favourite": { "type": "string" }, "favourite_win": { "$ref": "#/$defs/probability" },
+                      "winner_win": { "$ref": "#/$defs/nullableProbability" }, "winner_rank": { "type": ["integer", "null"] },
+                      "podium_picks": { "type": "array", "items": { "type": "string" } }, "podium_hits": { "type": "integer", "minimum": 0, "maximum": 3 },
+                      "win_logloss": { "type": "number", "minimum": 0 }, "podium_logloss": { "type": "number", "minimum": 0 },
+                      "b0_win_logloss": { "type": ["number", "null"] }, "b0_podium_logloss": { "type": ["number", "null"] }
+                    }
+                  }
+                },
+                "reading": { "type": "string" }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

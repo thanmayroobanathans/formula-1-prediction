@@ -1,0 +1,26 @@
+/* Design tokens. One place for colour, type, space. Light = parchment, dark = carbon. */
+:root {
+  --canvas: #F4F1EA;      /* parchment */
+  --surface: #EAE6DC;     /* pit-board chalk */
+  --ink: #111214;
+  --muted: #5A564D;
+  --rule: #D5CFC2;        /* hairline */
+  --accent: #D9231B;      /* vermilion: active pass, win bars, critical */
+  --on-accent: #FFFFFF;
+  --amber: #E08A1E;       /* tachometer amber: marks and warnings, never body text */
+  --font-head: "Barlow Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Barlow", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 40px;
+  --gutter: 16px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --canvas: #111214; --surface: #181A1E; --ink: #EAE6DC; --muted: #A09B90; --rule: #2A2D34;
+    --accent: #FF5148; --on-accent: #111214;
+  }
+}
+:root[data-theme="dark"] {
+  --canvas: #111214; --surface: #181A1E; --ink: #EAE6DC; --muted: #A09B90; --rule: #2A2D34;
+  --accent: #FF5148; --on-accent: #111214;
+}

@@ -1,0 +1,136 @@
+{
+ "schema": "pitwall.fan-snapshot/1",
+ "kind": "free",
+ "snapshot_id": "2026-22-pre",
+ "revision": 1,
+ "generated_at": "2026-12-01T00:00:00+00:00",
+ "gp": {
+  "id": "2026-22",
+  "season": 2026,
+  "round": 22,
+  "name": "Qatar Grand Prix",
+  "circuit": "Lusail",
+  "race_date": "2026-11-29"
+ },
+ "session": "pre",
+ "status": "PRE-WEEKEND",
+ "made_at": "2026-11-25T01:40:29+00:00",
+ "disclaimer": "Statistical forecast for information only. Not betting advice. Not affiliated with Formula 1.",
+ "model_label": "Linear ranking model (B1) + Car and driver strength (M1)",
+ "top3": [
+  {
+   "rank": 1,
+   "code": "VER",
+   "name": "Max Verstappen",
+   "team": "Red Bull",
+   "win": 0.267378
+  },
+  {
+   "rank": 2,
+   "code": "ANT",
+   "name": "Kimi Antonelli",
+   "team": "Mercedes",
+   "win": 0.196892
+  },
+  {
+   "rank": 3,
+   "code": "NOR",
+   "name": "Lando Norris",
+   "team": "McLaren",
+   "win": 0.128579
+  }
+ ],
+ "circuit_brief": {
+  "name": "Lusail",
+  "archetype": [],
+  "avg_places_moved": 3.2503,
+  "neutralisation_rate": 0.8901,
+  "neutralisation_note": "Safety car, VSC or red flag, share of races since 2023 (OpenF1)",
+  "rain_mm": 0.0,
+  "air_temp_c": 23.35,
+  "track_temp_c": null
+ },
+ "locked": {
+  "hidden_drivers": 19,
+  "includes": [
+   "win",
+   "podium",
+   "points",
+   "dnf",
+   "exp_pos",
+   "stage_shifts",
+   "takeaways",
+   "what_if"
+  ]
+ },
+ "hood": {
+  "model_label": "Linear ranking model (B1) + Car and driver strength (M1)",
+  "models": [
+   "B1 logistic",
+   "M1 strength"
+  ],
+  "benchmark": "B0 = rank drivers by grid slot (after qualifying) or recent form (before)",
+  "validation": {
+   "metric": "win log loss, lower is better; WF = walk-forward 2024-25; CV = cross-validated median 2018-25",
+   "rows": []
+  },
+  "intervals": {
+   "method": "Monte Carlo sampling error only",
+   "n_sims": 20000,
+   "model_uncertainty": "NOT ESTIMATED"
+  },
+  "limits": [
+   "Intervals shown are Monte Carlo sampling error only. Model uncertainty is not estimated.",
+   "A forecast is a probability, not a prediction of one result: 30% fails 7 times in 10.",
+   "Tyre degradation is not yet produced by the pipeline, so no takeaway claims it."
+  ],
+  "inputs_available": {
+   "has_openf1": false,
+   "has_practice_pace": false,
+   "has_forecast": true,
+   "has_track_temp": false,
+   "has_qualifying": false,
+   "topped_up_races": false
+  }
+ },
+ "licence": {
+  "sources": [
+   {
+    "id": "f1db",
+    "name": "f1db",
+    "licence": "CC BY 4.0",
+    "commercial": "yes",
+    "note": "attribution required"
+   },
+   {
+    "id": "jolpica",
+    "name": "Jolpica-F1",
+    "licence": "check the Jolpica / Ergast terms",
+    "commercial": "check",
+    "note": ""
+   },
+   {
+    "id": "openf1",
+    "name": "OpenF1",
+    "licence": "CC BY-NC-SA 4.0",
+    "commercial": "no",
+    "note": "practice pace, track temperature, safety-car history"
+   },
+   {
+    "id": "open-meteo",
+    "name": "Open-Meteo",
+    "licence": "free tier: non-commercial only",
+    "commercial": "no",
+    "note": "weather forecast"
+   }
+  ],
+  "noncommercial_sources": [
+   "openf1",
+   "open-meteo"
+  ],
+  "check_sources": [
+   "jolpica"
+  ],
+  "commercial_ok": false
+ }
+}

@@ -1,0 +1,26 @@
+name: App tests
+on:
+  pull_request:
+    paths: ["app/**", "pitwall/predict/fan_*.py", "tests/test_fan_export.py", ".github/workflows/app-tests.yml"]
+  push:
+    branches: [main]
+    paths: ["app/**", "pitwall/predict/fan_*.py"]
+jobs:
+  node:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: npm install --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
+        working-directory: app
+      - run: npm test
+        working-directory: app
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -e ".[dev]"
+      - run: pytest tests/test_fan_export.py -q

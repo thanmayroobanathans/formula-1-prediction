@@ -1,0 +1,18 @@
+{
+ "schema": "pitwall.fan-snapshot/1",
+ "gps": [
+  {
+   "gp_id": "2026-22",
+   "season": 2026,
+   "round": 22,
+   "name": "Qatar Grand Prix",
+   "race_date": "2026-11-29",
+   "sessions": [
+    "pre",
+    "practice",
+    "quali",
+    "race"
+   ]
+  }
+ ]
+}
