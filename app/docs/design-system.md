@@ -1,19 +1,17 @@
 # Pitwall design system
 
-Lauda-style: precise, calm, no decoration. A 1970s timing sheet, not a fan page.
+Lauda-style: precise, calm, no decoration. A 1970s timing sheet, not a fan page. Dark Carbon Pitwall by default; Warm Parchment as the toggle.
 
-## Tokens (`web/tokens.css`)
-| Token | Light | Dark | Use |
+## Tokens (`web/tokens.css`, mirrored in `docs/assets/site.css`)
+| Token | Dark (default) | Parchment | Use |
 |---|---|---|---|
-| canvas | `#F4F1EA` parchment | `#111214` | page |
-| surface | `#EAE6DC` chalk | `#181A1E` | boards, cards |
-| ink | `#111214` | `#EAE6DC` | text |
-| rule | `#D5CFC2` | `#2A2D34` | 1px hairlines |
-| accent | `#D9231B` vermilion | `#FF5148` | preview-pass badge, win bars, critical alerts |
-| amber | `#E08A1E` | same | tachometer: marks, "ASSUMED" labels. Never body text |
+| canvas | `#0D0E11` | `#F4F1EA` | page |
+| surface | `#14161B` | `#EAE6DC` | boards, cards |
+| rule | `#232730` | `#D5CFC2` | 1px structural borders |
+| accent | `#E1251B` (text `#FF5A50`) | `#D9231B` | win bars, pass badge, critical |
+| amber | `#E8931A` | `#E08A1E` (text `#8A5200`) | verified mark, assumptions |
 
-Dark vermilion is lifted to `#FF5148` so it clears 4.5:1 on carbon; `tests/tokens.test.mjs` enforces contrast.
-No gradients except the hatch used for locked rows.
+Text colours are chosen to clear WCAG AA; `tests/tokens.test.mjs` enforces it in both themes.
 
 ## Type
 - Headers: Barlow Condensed 700, uppercase (condensed grotesque).

@@ -1,8 +1,8 @@
 ---
 title: pitwall-f1
 ---
-<meta http-equiv="refresh" content="0; url=dashboard/">
+<meta http-equiv="refresh" content="0; url=forecasts.html">
 
-# pitwall-f1
+# Pitwall
 
-[Open the race dashboard](dashboard/) · [Every forecast](forecasts.md)
+[Open the pit board](forecasts.md) · [Race replay](dashboard/) · [Every forecast](forecasts.md)

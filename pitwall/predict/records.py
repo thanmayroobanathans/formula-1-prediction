@@ -10,6 +10,7 @@ from __future__ import annotations
 import datetime as dt
 import hashlib
 import json
+import os
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -371,21 +372,42 @@ MOMENT_LABEL = {"pre": "Before the weekend", "practice": "After practice",
 REPORTS_DIR_FOR_SITE = Path("reports")
 
 
+REVEAL_AFTER = dt.timedelta(hours=26)       # race-day 13:00 UTC estimate + 26h (matches the app's database rule)
+APP_URL_DEFAULT = "https://github.com/thanmayroobanathans/formula-1-prediction/tree/main/app"
+STATUS_PILL = {"pre": "PRE-WEEKEND", "practice": "POST-PRACTICE", "quali": "POST-QUALI"}
+
+
+def is_revealed(record: dict[str, Any], now: dt.datetime | None = None) -> bool:
+    """Commit-reveal: the full 20-driver forecast page of a weekend goes public only 26 hours
+    after race day starts. Before that the public site shows the top three and points to the
+    app. Unknown race date counts as NOT revealed."""
+    try:
+        day = dt.date.fromisoformat(str(record.get("race_date"))[:10])
+    except ValueError:
+        return False
+    start = dt.datetime(day.year, day.month, day.day, 13, tzinfo=dt.timezone.utc)
+    return (now or dt.datetime.now(dt.timezone.utc)) >= start + REVEAL_AFTER
+
+
 def write_docs(records: list[dict[str, Any]], docs: Path | str = DOCS_DIR,
                track_record: Path | str = TRACK_RECORD_PATH,
-               reports: Path | str = REPORTS_DIR_FOR_SITE) -> Path:
+               reports: Path | str = REPORTS_DIR_FOR_SITE,
+               now: dt.datetime | None = None, app_url: str = "") -> Path:
     """The GitHub Pages site. docs/index.md sends visitors to the race dashboard
     (docs/dashboard/); docs/forecasts.md holds the latest forecast and every forecast,
     newest first (returned); plus one page per forecast, the track record and replays."""
     folder = Path(docs)
     (folder / "predictions").mkdir(parents=True, exist_ok=True)
+    app = app_url or os.environ.get("PITWALL_APP_URL", "") or APP_URL_DEFAULT
     if Path(track_record).exists():
-        (folder / "track-record.md").write_text(Path(track_record).read_text("utf-8"), "utf-8")
+        (folder / "track-record.md").write_text(
+            _receipts_page(Path(track_record).read_text("utf-8"), folder / "data" / "scorecards.json", app),
+            "utf-8")
     _copy_replays(Path(reports), folder)
-    lines = ["# pitwall-f1 race predictions", "",
-             "<p><a class=\"button\" href=\"dashboard/\">Open the race dashboard →</a></p>",
-             ""]
-    lines += _hero(records, folder)
+    lines = ["# Pitwall: race-weekend forecasts", "",
+             "<p><a class=\"button\" href=\"dashboard/\">Open the race replay →</a> "
+             f"<a class=\"button ghost\" href=\"{_html(app)}\">Unlock the full grid</a></p>", ""]
+    lines += _hero(records, folder, app=app, now=now)
     lines += ["<div class=\"cards\">",
               _card("Three forecasts a weekend",
                     "Before the weekend, after practice and after qualifying, each saved here "
@@ -393,15 +415,14 @@ def write_docs(records: list[dict[str, Any]], docs: Path | str = DOCS_DIR,
               _card("Odds, not certainties",
                     "A 30% favourite loses seven times in ten. We are judged on whether the "
                     "odds were honest. <a href=\"fan-guide.html\">Fan guide</a>"),
-              _card("Graded in public",
-                    "After every race the forecasts are scored, good or bad. "
-                    "<a href=\"track-record.html\">Track record</a>"),
+              _card("The receipts",
+                    "After every race the forecasts are graded, hits and misses. "
+                    "<a href=\"track-record.html\">See the receipts</a>"),
               "</div>", "",
               "## Every forecast", "",
-              "Probabilities for every Formula 1 race, made before the race by an open-source "
-              "model and graded afterwards. [Track record](track-record.md) · "
+              "Full 20-driver pages go public 26 hours after race day starts; until then the app "
+              "holds them. [The receipts](track-record.md) · "
               "[Source code](https://github.com/thanmayroobanathans/formula-1-prediction)", "",
-              "_Educational project, not betting advice. Not affiliated with Formula 1._", "",
               "| Race | Moment | Made (UTC) | Favourite | P(win) | Report |",
               "|---|---|---|---|---|---|"]
     for record in reversed(records):
@@ -412,20 +433,25 @@ def write_docs(records: list[dict[str, Any]], docs: Path | str = DOCS_DIR,
         pdf = folder / "reports" / f"{stem}.pdf"
         link = f"[PDF](reports/{stem}.pdf)" if pdf.exists() else ""
         moment = record["moment"] + (f" ({record['tag']})" if record.get("tag") else "")
-        lines.append(f"| [{record['year']} {record['event']}](predictions/{stem}.md) | "
-                     f"{moment} | {record['created_utc'][:16]} | "
-                     f"{best.get('Driver', '?')} | {best.get('P_win', 0):.1%} | {link} |")
-        _prediction_page(record, stem, folder)
+        if is_revealed(record, now):
+            lines.append(f"| [{record['year']} {record['event']}](predictions/{stem}.md) | "
+                         f"{moment} | {record['created_utc'][:16]} | "
+                         f"{best.get('Driver', '?')} | {best.get('P_win', 0):.1%} | {link} |")
+            _prediction_page(record, stem, folder)
+        else:
+            lines.append(f"| {record['year']} {record['event']} | {moment} | "
+                         f"{record['created_utc'][:16]} | {best.get('Driver', '?')} | "
+                         f"{best.get('P_win', 0):.1%} | [full grid in the app]({_html(app)}) |")
+            (folder / "predictions" / f"{stem}.md").unlink(missing_ok=True)
     if not records:
         lines.append("| _no predictions yet_ | | | | | |")
-    lines += ["", "Data: f1db (CC BY 4.0), Jolpica, OpenF1 (CC BY-NC-SA 4.0), Open-Meteo "
-              "(CC BY 4.0).", ""]
+    lines += [""]
     index = folder / "forecasts.md"
     index.write_text("\n".join(lines), encoding="utf-8")
     (folder / "index.md").write_text(
         "---\ntitle: pitwall-f1\n---\n"
-        "<meta http-equiv=\"refresh\" content=\"0; url=dashboard/\">\n\n"
-        "# pitwall-f1\n\n[Open the race dashboard](dashboard/) · "
+        "<meta http-equiv=\"refresh\" content=\"0; url=forecasts.html\">\n\n"
+        "# Pitwall\n\n[Open the pit board](forecasts.md) · [Race replay](dashboard/) · "
         "[Every forecast](forecasts.md)\n", encoding="utf-8")
     config = folder / "_config.yml"
     if not config.exists():
@@ -444,14 +470,18 @@ def latest_official(records: list[dict[str, Any]]) -> dict[str, Any] | None:
                                         MOMENT_ORDER.get(r["moment"], -1)))
 
 
-def _hero(records: list[dict[str, Any]], folder: Path, top: int = 8) -> list[str]:
-    """The latest forecast as a panel with win-chance bars (plain HTML: no JavaScript)."""
+def _hero(records: list[dict[str, Any]], folder: Path, top: int = 8, app: str = "",
+          now: dt.datetime | None = None) -> list[str]:
+    """The latest forecast as a pit-board panel (plain HTML, no JavaScript). While the weekend is
+    unrevealed only the top three are written to the page and the rest is a blurred placeholder
+    that carries no data."""
     record = latest_official(records)
     if record is None:
         return ["<div class=\"hero\"><div class=\"kicker\">No forecast yet</div>"
                 "<p>The first forecast appears here before the next race weekend.</p></div>", ""]
     stem = record.get("_stem", record_stem(record["year"], record["round"], record["moment"]))
-    drivers = sorted(record["drivers"], key=lambda d: -float(d["P_win"]))[:top]
+    revealed = is_revealed(record, now)
+    drivers = sorted(record["drivers"], key=lambda d: -float(d["P_win"]))[: top if revealed else 3]
     biggest = max(float(drivers[0]["P_win"]), 1e-9)
     bars = "".join(
         f"<div class=\"bar\"><span class=\"who\">{_html(d['Driver'])}</span>"
@@ -459,16 +489,70 @@ def _hero(records: list[dict[str, Any]], folder: Path, top: int = 8) -> list[str
         f"{100 * float(d['P_win']) / biggest:.1f}%\"></span></span>"
         f"<span class=\"pct\">{float(d['P_win']):.1%}</span></div>" for d in drivers)
     pdf = (f" · <a href=\"reports/{stem}.pdf\">Race preview (PDF)</a>"
-           if (folder / "reports" / f"{stem}.pdf").exists() else "")
-    label = MOMENT_LABEL.get(record["moment"], record["moment"])
-    return [f"<div class=\"hero\"><div class=\"kicker\">Latest forecast · {label}</div>"
+           if revealed and (folder / "reports" / f"{stem}.pdf").exists() else "")
+    pill = STATUS_PILL.get(record["moment"], record["moment"].upper())
+    kicker = "LATEST GRAND PRIX · FINAL FORECAST" if revealed else "NEXT GRAND PRIX · LIVE PITWALL MODEL"
+    if revealed:
+        footer = (f"<a class=\"button\" href=\"predictions/{stem}.html\">Every driver: win, "
+                  f"podium, points, retirement</a>")
+    else:
+        ghost = "".join("<span></span>" for _ in range(9))
+        footer = (f"<div class=\"gate\"><div class=\"ghostrows\" aria-hidden=\"true\">{ghost}</div>"
+                  f"<div class=\"unlock\"><strong>P4–P20 and the full pitwall briefing are in the app</strong>"
+                  f"<a class=\"button\" href=\"{_html(app or APP_URL_DEFAULT)}\">Unlock: ₹99 Weekend Pass · "
+                  f"₹799 Season Pass</a></div></div>")
+    return [f"<div class=\"hero\"><div class=\"kicker\">{kicker}</div>"
             f"<h2 style=\"border:0;margin:.2em 0 .1em\">{_html(record['year'])} "
-            f"{_html(record['event'])}</h2>"
-            f"<p class=\"meta\">Chance of winning · made {_html(record['created_utc'][:16])} "
-            f"UTC, race on {_html(record['race_date'])}{pdf}</p>"
-            f"<div class=\"bars\">{bars}</div>"
-            f"<a class=\"button\" href=\"predictions/{stem}.html\">Every driver: win, "
-            f"podium, points, retirement</a></div>", ""]
+            f"{_html(record['event'])} <span class=\"pill\">{pill}</span></h2>"
+            f"<p class=\"meta\">Win chance · made {_html(record['created_utc'][:16])} "
+            f"UTC · race day {_html(record['race_date'])}{pdf}</p>"
+            f"<div class=\"bars\">{bars}</div>{footer}</div>", ""]
+
+
+def _receipts_page(raw: str, scorecards: Path, app: str) -> str:
+    """The track record as 'the receipts': model call vs podium cards from the public post-race
+    scorecards, with the raw tables moved into a collapsed engine-telemetry drawer."""
+    cards = []
+    try:
+        data = json.loads(scorecards.read_text("utf-8")).get("scorecards", []) if scorecards.exists() else []
+    except ValueError:
+        data = []
+    for card in reversed(data):
+        sc = card["scorecard"]
+        st = sc["stages"].get("quali") or list(sc["stages"].values())[-1]
+        podium = sc["podium"]
+        pct0 = f"{st['favourite_win']:.0%}"
+        calls = "".join(
+            f"<div class=\"pos {'hit' if c in podium else 'miss'}\"><span>P{i + 1} {_html(c)}</span>"
+            f"<span>{pct0 if not i else ''}</span></div>"
+            for i, c in enumerate(st["podium_picks"]))
+        res = "".join(
+            f"<div class=\"pos\"><span>P{r['position']} {_html(r['code'])}</span>"
+            f"<span class=\"miss\">grid {r['grid'] if r['grid'] is not None else '–'}</span></div>"
+            for r in sc["result"][:3])
+        gp = card["gp"]
+        note = ("called the winner" if st["winner_rank"] == 1 else
+                f"winner {_html(sc['winner'])} was ranked {st['winner_rank']} at {st['winner_win']:.0%}")
+        cards.append(
+            f"<article class=\"receipt\"><header><h4>{_html(gp['name'])}</h4>"
+            f"<span class=\"pill\">{_html(gp['race_date'])}</span></header><div class=\"cols\">"
+            f"<div><h5>Model call · {_html(st['status'])}</h5>{calls}</div>"
+            f"<div><h5>Podium result</h5>{res}</div></div>"
+            f"<footer>{st['podium_hits']}/3 podium picks right · {note}</footer></article>")
+    n = len(data)
+    wins = sum(1 for c in data if (c["scorecard"]["stages"].get("quali")
+                                   or list(c["scorecard"]["stages"].values())[-1])["winner_rank"] <= 3)
+    head = ["# The receipts", "",
+            "<p><span class=\"verified\">✓ Verified</span> Every forecast is saved and timestamped in "
+            "the public git history before lights-out, then graded against the real result. "
+            f"Graded so far: <b>{n}</b> race{'s' if n != 1 else ''}; winner inside the model's top 3 "
+            f"in <b>{wins}/{n}</b>. Hits and misses are both shown.</p>", ""]
+    body = (["<div class=\"receipts\">", *cards, "</div>", ""] if cards else
+            ["<p>No graded race yet. The first receipt appears after the next race.</p>", ""])
+    tail = ["<p><a class=\"button\" href=\"" + _html(app) + "\">Get the full grid for the next race</a></p>", "",
+            "<details class=\"hood\" markdown=\"1\"><summary>ENGINE TELEMETRY / UNDER THE HOOD</summary>", "",
+            raw.replace("# Track record\n", "", 1), "", "</details>", ""]
+    return "\n".join(head + body + tail)
 
 
 def _card(title: str, body: str) -> str:
@@ -506,9 +590,9 @@ def _copy_replays(reports: Path, folder: Path) -> None:
 def _prediction_page(record: dict[str, Any], stem: str, folder: Path) -> None:
     tag = f" ({record['tag']})" if record.get("tag") else ""
     lines = [f"# {record['year']} {record['event']} — {record['moment']}{tag}", "",
-             f"Made {record['created_utc']} (git {record['git']}, config "
-             f"{record['config_hash']}, pitwall-f1 {record['version']}). "
-             f"Race date {record['race_date']}.", ""]
+             f"Made {record['created_utc']}. Race date {record['race_date']}.", "",
+             f"<details class=\"hood\"><summary>ENGINE TELEMETRY</summary><p>git {_html(record['git'])}, "
+             f"config {_html(record['config_hash'])}, pitwall-f1 {_html(record['version'])}</p></details>", ""]
     image = folder / "img" / f"{stem}-bars.png"
     if image.exists():
         lines += [f"![Win, podium and points probabilities](../img/{stem}-bars.png)", ""]

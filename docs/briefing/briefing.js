@@ -313,13 +313,13 @@
   $("theme").addEventListener("click", toggleTheme);
   try { if (localStorage.getItem("pitwall-theme") === "paper") toggleTheme(); } catch (e) { /* storage off */ }
   $("print").addEventListener("click", () => window.print());
-  $("diag").addEventListener("click", () => $("diagnostics").scrollIntoView({ behavior: "smooth" }));
+  $("diag").addEventListener("click", () => { $("engine").open = true; $("diagnostics").scrollIntoView({ behavior: "smooth" }); });
   document.addEventListener("keydown", (e) => {
     if (["INPUT", "SELECT", "TEXTAREA"].includes(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key.toLowerCase();
     if (k === "1") setStage("pre"); else if (k === "2") setStage("practice"); else if (k === "3") setStage("quali");
     else if (k === "o") setModel("official"); else if (k === "b") setModel("b0");
-    else if (k === "d") $("diagnostics").scrollIntoView({ behavior: "smooth" });
+    else if (k === "d") { $("engine").open = true; $("diagnostics").scrollIntoView({ behavior: "smooth" }); }
     else if (k === "t") toggleTheme(); else if (k === "p") window.print();
   });
   // drag and drop a briefing.json or one prediction record

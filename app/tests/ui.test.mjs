@@ -16,7 +16,8 @@ let server, base, browser;
 before(async () => {
   if (!pw) return;
   server = http.createServer((q, r) => {
-    const f = join(WEB, q.url.split("?")[0] === "/" ? "index.html" : q.url.split("?")[0]);
+    const path = q.url.split("?")[0];
+    const f = join(WEB, path === "/" ? "index.html" : path);
     if (!f.startsWith(WEB) || !existsSync(f)) { r.writeHead(404).end(); return; }
     r.writeHead(200, { "content-type": TYPES[extname(f)] ?? "text/plain" }).end(readFileSync(f));
   }).listen(0);
@@ -25,52 +26,126 @@ before(async () => {
 });
 after(async () => { await browser?.close(); server?.close(); });
 
-async function open(url, scheme = "light") {
-  const ctx = await browser.newContext({ colorScheme: scheme, viewport: { width: 1100, height: 900 } });
+async function open(url, { w = 1200, scheme = "dark" } = {}) {
+  const ctx = await browser.newContext({ colorScheme: scheme, viewport: { width: w, height: 900 } });
   const page = await ctx.newPage();
   const errors = [], reqs = [];
   page.on("pageerror", e => errors.push(e.message));
   page.on("console", m => { if (m.type() === "error" && !/fonts\.g|net::/.test(m.text())) errors.push(m.text()); });
   page.on("request", r => reqs.push(r.url()));
   await page.goto(base + url);
-  await page.waitForSelector(".board");
+  await page.waitForSelector(".board, .receipts");
   return { page, errors, reqs, ctx };
 }
 
-test("free view: top 3, locked rows, never requests gated JSON", { skip }, async () => {
+test("free view: top 3, blurred placeholders, no gated JSON, no hidden driver data in the DOM", { skip }, async () => {
   const { page, errors, reqs, ctx } = await open("");
-  assert.equal(await page.locator("#matrix tbody tr:not(.locked)").count(), 3);
-  assert.ok(await page.locator("tr.locked").count() > 0);
-  assert.equal(reqs.filter(u => u.includes(".paid.json")).length, 0);
-  assert.equal(await page.locator(".whatif.locked-panel").count(), 1);
+  assert.equal(reqs.filter(u => u.includes(".paid.json")).length, 0, "free view requested gated JSON");
+  assert.equal(await page.locator("#matrix tbody tr").count(), 3);
+  assert.ok(await page.locator(".ghost").count() === 1);
+  const html = await page.content();
+  for (const code of ["PIA", "VER", "LEC", "HAM", "ALB"]) assert.ok(!new RegExp(`>${code}<`).test(html), `${code} leaked into the free DOM`);
+  assert.match(await page.locator(".unlock").innerText(), /₹99 WEEKEND PASS[\s\S]*₹799 SEASON PASS/i);
+  assert.equal(await page.locator(".briefing li.locked").count() >= 2, true);
   assert.deepEqual(errors, []); await ctx.close();
 });
-test("preview pass: all drivers, what-if is labelled assumed and reacts", { skip }, async () => {
+test("dark pitwall is the default; parchment toggle works", { skip }, async () => {
+  const { page, ctx } = await open("");
+  assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), "rgb(13, 14, 17)");
+  await page.getByLabel("Toggle dark and parchment theme").click();
+  assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), "rgb(244, 241, 234)");
+  await ctx.close();
+});
+test("preview pass: full grid, full briefing, what-if reacts and is labelled assumed", { skip }, async () => {
   const { page, errors, ctx } = await open("?pass=1");
   assert.ok(await page.locator("#matrix tbody tr").count() >= 20);
-  assert.match(await page.locator(".assumed").innerText(), /not fitted/i);
+  assert.ok(await page.locator(".briefing li").count() >= 4);
+  assert.match(await page.locator(".assumed").innerText(), /ASSUMED, NOT FITTED/);
   const before = await page.locator("#matrix tbody tr:first-child td.win").innerText();
   await page.locator("#s-rain_pct").fill("100");
   await page.waitForTimeout(300);
-  const after = await page.locator("#matrix tbody tr:first-child td.win").innerText();
-  assert.notEqual(before, after);
+  assert.notEqual(before, await page.locator("#matrix tbody tr:first-child td.win").innerText());
+  assert.match(await page.locator(".briefing").innerText(), /TYRE STINT|TYRE DEGRADATION/i);
   assert.deepEqual(errors, []); await ctx.close();
 });
-test("scorecard is honest about baseline parity; unmeasured metrics are named", { skip }, async () => {
-  const { page, ctx } = await open("?pass=1");
-  assert.match(await page.locator("#scorecard").innerText(), /Same as the baseline/);
-  assert.match(await page.locator(".takeaways").innerText(), /tyre degradation/i);
+test("checkout modal opens with both prices and a Google/preview step", { skip }, async () => {
+  const { page, ctx } = await open("");
+  await page.locator(".bar .badge").click();
+  const dlg = page.locator("dialog#checkout");
+  assert.match(await dlg.innerText(), /₹99[\s\S]*₹799/);
+  await dlg.locator("button[data-product='weekend']").click();
+  await page.waitForSelector(".badge.live");           // demo: preview pass on
   await ctx.close();
 });
-test("session switcher, under-the-hood drawer, dark theme, no betting copy", { skip }, async () => {
-  const { page, ctx } = await open("", "dark");
-  for (const t of ["Pre-weekend", "Practice", "Quali", "Race / scorecard"]) assert.ok(await page.getByRole("button", { name: t }).count());
-  await page.getByText("Under the hood").click();
+test("receipts: honest cards, verified badge, no engineering noise on the front page", { skip }, async () => {
+  const { page, ctx } = await open("#/receipts");
+  const t = await page.locator("#receipts").innerText();
+  assert.match(t, /Model call/i); assert.match(t, /Podium result/i); assert.match(t, /not the called favourite|podium picks right/i);
+  const home = await open("");
+  const front = await home.page.locator("main").innerText();
+  for (const noisy of ["U1 GATE", "WF 24-25", "MC SAMPLING", "CONFIG 573e", "log loss"]) assert.ok(!front.includes(noisy), `${noisy} on the front page`);
+  await ctx.close(); await home.ctx.close();
+});
+test("drawer holds the engineering detail; no betting copy anywhere", { skip }, async () => {
+  const { page, ctx } = await open("");
+  await page.getByText("Engine telemetry / Under the hood").click();
   assert.match(await page.locator("details.hood").innerText(), /Model:/);
-  await page.getByRole("button", { name: "Race / scorecard" }).click();
-  await page.waitForSelector("text=FINAL SCORECARD");
-  const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  assert.equal(bg, "rgb(17, 18, 20)");
-  assert.doesNotMatch(await page.locator("body").innerText(), /\b(bet|betting|odds|wager|stake)\b/i);
+  assert.doesNotMatch(await page.locator("body").innerText(), /\b(bet|bets|betting|odds on|wager|stake|bookmaker)\b/i);
+  await ctx.close();
+});
+test("session switcher uses the pit-board labels", { skip }, async () => {
+  const { page, ctx } = await open("");
+  for (const t of ["PRE-WEEKEND", "POST-PRACTICE", "POST-QUALI", "SCORECARD"]) assert.ok(await page.getByRole("button", { name: t }).count());
+  await page.getByRole("button", { name: "SCORECARD" }).click();
+  await page.waitForSelector("text=Race result");
+  await ctx.close();
+});
+test("phone width: no horizontal page scroll, gate and CTA visible", { skip }, async () => {
+  const { page, ctx } = await open("", { w: 390 });
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true);
+  assert.ok(await page.locator(".unlock .btn.primary").isVisible());
+  await ctx.close();
+});
+test("legal pages exist and are non-affiliated, non-betting", { skip }, async () => {
+  for (const p of ["terms", "privacy", "refunds", "disclaimer"]) assert.ok(existsSync(join(WEB, "legal", `${p}.html`)));
+  assert.match(readFileSync(join(WEB, "legal/disclaimer.html"), "utf8"), /not affiliated with/i);
+});
+
+test("live mode, signed out: Supabase is never asked for gated snapshots", { skip }, async () => {
+  const ctx = await browser.newContext({ viewport: { width: 1200, height: 900 } });
+  await ctx.route("**/config.js", r => r.fulfill({ contentType: "text/javascript", body:
+    `export const CONFIG = { mode: "live", dataBase: "data/example", supabaseUrl: "https://x.supabase.co", supabaseAnonKey: "anon", razorpayKeyId: "rzp_test", apiBase: "", replayUrl: "#" };` }));
+  await ctx.route("https://cdn.jsdelivr.net/**", r => r.fulfill({ contentType: "text/javascript", body: `
+    const base = ${JSON.stringify(base)};
+    const j = async p => (await fetch(base + "data/example/" + p)).json();
+    export function createClient() {
+      window.__tables = [];
+      const mk = table => { const q = { table, f: {} };
+        const b = { select() { return b; }, order() { return b; },
+          eq(k, v) { q.f[k] = v; return b; },
+          async single() { return b.run(true); }, async maybeSingle() { return b.run(true); },
+          then(ok, no) { return b.run(false).then(ok, no); },
+          async run(one) { window.__tables.push(table);
+            if (table === "gps") { const i = await j("index.json"); return { data: i.gps.map(g => ({ id: g.gp_id, season: g.season, round: g.round, name: g.name, race_start: g.race_date + "T13:00:00Z" })) }; }
+            if (table === "products") return { data: [{ id: "weekend", kind: "weekend", title: "Weekend Pass", price_paise: 9900 }, { id: "season-2026", kind: "season", season: 2026, title: "Season Pass", price_paise: 79900 }] };
+            if (table === "snapshot_free") {
+              if (q.f.session === "race" && !q.f.gp_id) return { data: [{ payload: (await j("scorecards.json")).scorecards[0] }] };
+              if (q.f.gp_id) return { data: { payload: await j(q.f.gp_id + "/" + q.f.session + ".free.json") } };
+              const i = await j("index.json"); return { data: i.gps.flatMap(g => g.sessions.map(s => ({ gp_id: g.gp_id, session: s }))) }; }
+            return { data: null }; } };
+        return b; };
+      return { auth: { getSession: async () => ({ data: { session: null } }), onAuthStateChange() {}, signInWithOAuth: async () => ({}) }, from: mk };
+    }` }));
+  const page = await ctx.newPage();
+  const reqs = [];
+  page.on("request", r => reqs.push(r.url()));
+  await page.goto(base);
+  await page.waitForSelector(".board");
+  assert.ok(await page.locator(".unlock").isVisible());
+  assert.match(await page.locator(".bar").first().innerText(), /Sign in with Google/i);
+  const tables = await page.evaluate(() => window.__tables);
+  assert.ok(tables.includes("snapshot_free"));
+  assert.ok(!tables.includes("snapshot_paid"), "signed-out viewer queried the gated table");
+  assert.equal(reqs.filter(u => u.includes(".paid.json")).length, 0);
   await ctx.close();
 });

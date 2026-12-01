@@ -231,3 +231,33 @@ def test_a_free_payload_with_the_matrix_is_refused(tmp_path):
     path.write_text(json.dumps(data))
     with pytest.raises(ValueError, match="must not carry"):
         fp.publish(out, "u", "k", {"openf1", "open-meteo"}, SCHEDULE, post=lambda *a: None)
+
+
+def test_commercial_safe_strips_display_but_does_not_clear_the_licence(tmp_path):
+    results = tmp_path / "results"
+    results.mkdir()
+    (results / "2026-22.json").write_text((FIX / "qatar_2026_22_result.json").read_text())
+    out = tmp_path / "safe"
+    fe.build_all(ROOT / "predictions", out, None, results, None, "t", safe=True)
+    paid = json.loads((out / "2026-22" / "quali.paid.json").read_text())
+    free = json.loads((out / "2026-22" / "quali.free.json").read_text())
+    b = free["circuit_brief"]
+    assert b["rain_mm"] is None and b["neutralisation_rate"] is None and b["air_temp_c"] is None
+    for p in (paid, free):
+        assert p["licence"]["display_stripped"] is True
+    assert all(t["kind"] != "weather" for t in paid["takeaways"])
+    assert paid["whatif"]["neutral"] == {"rain_pct": 0, "sc_pct": 30}
+    # stripping the display must NOT make the snapshot publishable: the sources are still listed
+    assert paid["licence"]["commercial_ok"] is False
+    assert "openf1" in paid["licence"]["noncommercial_sources"]
+
+
+def test_free_payload_carries_exactly_one_briefing_line(tmp_path):
+    out = _export(tmp_path)
+    free = json.loads((out / "2026-22" / "quali.free.json").read_text())
+    paid = json.loads((out / "2026-22" / "quali.paid.json").read_text())
+    assert free["teaser"]["text"] == paid["takeaways"][0]["text"]
+    assert free["locked"]["briefing_items"] == len(paid["takeaways"]) >= 3
+    blob = json.dumps(free)
+    for t in paid["takeaways"][1:]:
+        assert t["text"] not in blob

@@ -359,7 +359,9 @@ def build_snapshot(records: Sequence[Mapping[str, Any]], session: str,
             "top3": [{"rank": i + 1, "code": d["code"], "name": d["name"], "team": d["team"],
                       "win": d["win"]} for i, d in enumerate(drivers[:3])],
             "circuit_brief": circuit_brief(record),
-            "locked": {"hidden_drivers": max(len(drivers) - 3, 0),
+            # one line of the pitwall briefing is free; the rest (and every driver below P3) is not
+            "teaser": ({"kind": notes[0]["kind"], "text": notes[0]["text"]} if notes else None),
+            "locked": {"hidden_drivers": max(len(drivers) - 3, 0), "briefing_items": len(notes),
                        "includes": ["win", "podium", "points", "dnf", "exp_pos", "stage_shifts",
                                     "takeaways", "what_if"]},
             "hood": hood(record, session, validation), "licence": licence}
@@ -441,9 +443,31 @@ def write_json(path: Path, data: Any) -> None:
     path.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
+def commercial_safe(payload: dict[str, Any]) -> dict[str, Any]:
+    """Strip what a non-commercial feed supplies to the DISPLAY (weather forecast, OpenF1 safety-car
+    rate). This does not clear the licence: probabilities may still be derived from those feeds, and
+    ``licence.commercial_ok`` stays as computed, so the publisher still refuses until the source ids
+    are listed in PITWALL_LICENCE_CLEARED. The genuinely safe path is a model trained without them."""
+    out = json.loads(json.dumps(payload))
+    brief = out.get("circuit_brief")
+    if brief:
+        for k in ("neutralisation_rate", "rain_mm", "air_temp_c", "track_temp_c"):
+            brief[k] = None
+        brief["neutralisation_note"] = "withheld in commercial-safe mode"
+    if "takeaways" in out:
+        out["takeaways"] = [t for t in out["takeaways"] if t.get("kind") != "weather"]
+    wi = out.get("whatif")
+    if wi:
+        wi["neutral"] = {"rain_pct": 0, "sc_pct": 30}
+    if "licence" in out:
+        out["licence"]["display_stripped"] = True
+    return out
+
+
 def build_all(records_dir: Path, out: Path, features_dir: Path | None = None,
               results_dir: Path | None = None, validation: Mapping[str, Any] | None = None,
-              now: str | None = None, fetch: bool = False) -> dict[str, Any]:
+              now: str | None = None, fetch: bool = False,
+              safe: bool = False) -> dict[str, Any]:
     groups: dict[str, list[dict[str, Any]]] = {}
     for rec in load_records(records_dir):
         groups.setdefault(gp_key(rec), []).append(rec)
@@ -458,6 +482,8 @@ def build_all(records_dir: Path, out: Path, features_dir: Path | None = None,
             if fpath and fpath.exists():
                 feats = json.loads(fpath.read_text(encoding="utf-8"))
             snap = build_snapshot(recs, m, feats, validation, now)
+            if safe:
+                snap = {k: commercial_safe(v) for k, v in snap.items()}
             write_json(out / gp / f"{m}.free.json", snap["free"])
             write_json(out / gp / f"{m}.paid.json", snap["paid"])
             sessions.append(m)
@@ -492,6 +518,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     build.add_argument("--results-dir", type=Path)
     build.add_argument("--validation-json", type=Path)
     build.add_argument("--fetch-results", action="store_true", help="read results from Jolpica")
+    build.add_argument("--commercial-safe", action="store_true",
+                       help="strip weather / OpenF1-derived display fields (does not clear the licence gate)")
     args = parser.parse_args(argv)
     validation = None
     if args.validation_json:
@@ -503,7 +531,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         except Exception:  # noqa: BLE001 - optional context only
             validation = None
     info = build_all(args.records, args.out, args.features_dir, args.results_dir, validation,
-                     fetch=args.fetch_results)
+                     fetch=args.fetch_results, safe=args.commercial_safe)
     print(f"exported {info['gps']} Grand Prix, {info['scorecards']} scorecard(s) to {args.out}")
     return 0
 

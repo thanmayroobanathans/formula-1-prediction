@@ -50,8 +50,13 @@
   "air_temp_c": 24.3,
   "track_temp_c": 26.2921
  },
+ "teaser": {
+  "kind": "grid",
+  "text": "GRID: RUS on pole, 49% to win. No grid penalties parsed: check the official grid. OUT OF POSITION: VER 41% to 3% since practice, starts P6."
+ },
  "locked": {
   "hidden_drivers": 19,
+  "briefing_items": 4,
   "includes": [
    "win",
    "podium",

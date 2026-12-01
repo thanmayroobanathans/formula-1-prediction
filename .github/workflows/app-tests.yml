@@ -1,7 +1,7 @@
 name: App tests
 on:
   pull_request:
-    paths: ["app/**", "pitwall/predict/fan_*.py", "tests/test_fan_export.py", ".github/workflows/app-tests.yml"]
+    paths: ["app/**", "docs/**", "pitwall/predict/**", "tests/test_fan_export.py", "tests/test_site.py", ".github/workflows/app-tests.yml"]
   push:
     branches: [main]
     paths: ["app/**", "pitwall/predict/fan_*.py"]
@@ -23,4 +23,4 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install -e ".[dev]"
-      - run: pytest tests/test_fan_export.py -q
+      - run: pytest tests/test_fan_export.py tests/test_site.py -q

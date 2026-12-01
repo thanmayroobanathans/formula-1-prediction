@@ -2,7 +2,7 @@
 
 *Engineering notes, not legal advice. Talk to a lawyer and a CA before launch.*
 
-**Status:** commercial use is NOT approved. This repo contains no payment, entitlement or paywall code, and none will be added without explicit permission.
+**Status (2026-12-01):** the owner approved building the paid funnel. **Data-licence clearance is not granted**: nothing may be published commercially until `PITWALL_LICENCE_CLEARED` lists the cleared sources. `--commercial-safe` strips weather / OpenF1-derived display fields but does not clear a licence; the safe path is a model trained without those feeds.
 
 ## 1. Data licences block any commercial use today
 | Source | Licence | Paid use |
@@ -17,8 +17,8 @@
 snapshot carries a `licence` block naming those sources. Do not set the variable until you
 hold the permission in writing.
 
-## 2. Public by design
-The preview publishes only the open-source engine's public records. The "preview pass" is a UI toggle, not a security boundary: do not treat the example `.paid.json` files as protected.
+## 2. Public records leak the grid
+`predictions/*.json` and `docs/data/briefing.json` are public. The Pages site reveals full pages only 26 hours after race day, but the raw files still expose the matrix. Stop committing current-weekend records (publish to Supabase) before taking money. The bundled `web/data/example/*.paid.json` are demo data from an already-run race.
 
 ## 3. Honesty rules the product keeps
 - After qualifying the live model is the grid-slot baseline (B0). The scorecard shows
@@ -27,5 +27,5 @@ The preview publishes only the open-source engine's public records. The "preview
 - Tyre-degradation takeaways are not produced yet; the card lists them as "not yet measured".
 - Intervals are Monte Carlo error only; model uncertainty is stated as not estimated.
 
-## 4. If commercial use is ever pursued
-Needs an explicit decision first: written data permissions, a lawyer/CA (tax, trademarks, payment-gateway KYC), and new code for payments and access control. `fan_publish.py` is the parked safety gate for that day. It fails closed unless `PITWALL_LICENCE_CLEARED` lists the sources. No betting content, ever.
+## 4. Before launch
+Written data permissions; a lawyer/CA (GST, trademarks, Razorpay KYC); operator details in `web/legal/*.html`. `fan_publish.py` fails closed unless `PITWALL_LICENCE_CLEARED` lists the sources. No betting content, ever.

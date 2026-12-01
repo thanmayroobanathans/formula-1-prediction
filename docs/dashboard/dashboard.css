@@ -1,7 +1,7 @@
 /* pitwall-f1 race dashboard: dark, monospace, dense; one column on phones */
 :root {
-  --bg: #08080a; --panel: #111115; --panel2: #17171c; --line: #24242b; --ink: #e9e9ee;
-  --muted: #8b8b96; --accent: #ff2d20; --purple: #b14dff; --green: #2fd46a; --yellow: #f5c518;
+  --bg: #0D0E11; --panel: #14161B; --panel2: #181A1E; --line: #232730; --ink: #e9e9ee;
+  --muted: #8b8b96; --accent: #E1251B; --purple: #b14dff; --green: #2fd46a; --yellow: #f5c518;
   --mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, "Liberation Mono", monospace;
 }
 * { box-sizing: border-box; }

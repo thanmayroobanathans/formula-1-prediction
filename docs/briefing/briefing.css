@@ -1,7 +1,7 @@
 /* pitwall-f1 briefing: instrument-panel restraint. Red only for risk and the top call. */
 :root {
-  --bg: #0E1013; --panel: #12151A; --ink: #F5F7FA; --muted: #8A93A0; --grid: #262B33;
-  --red: #D9232E; --amber: #E59A24; --cyan: #38BDF8; --green: #3FB27F;
+  --bg: #0D0E11; --panel: #14161B; --ink: #ECE8DE; --muted: #9AA0AB; --grid: #232730;
+  --red: #E1251B; --amber: #E8931A; --cyan: #38BDF8; --green: #3FB27F;
   --bar-points: #39404B; --bar-podium: #6B7482; --bar-win: #F5F7FA;
   --mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 }
@@ -98,3 +98,7 @@ footer { padding: 8px 12px 40px; color: var(--muted); }
 #audit, #why { overflow-x: auto; }
 #audit td:last-child { white-space: normal; min-width: 120px; }
 @media (max-width: 640px) { .tag { white-space: normal; } .strip .right { margin-left: 0; flex-wrap: wrap; } }
+
+details.engine { margin: 12px; border: 1px solid var(--grid); background: var(--panel); }
+details.engine > summary { cursor: pointer; padding: 10px 12px; font-weight: 700; letter-spacing: .1em; }
+details.engine > section, details.engine > .tags, details.engine > .meta { margin: 0 12px 12px; }
