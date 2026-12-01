@@ -1,4 +1,8 @@
-"""Publish fan snapshots to the backend database. Standard library only.
+"""PARKED commercial-publishing safety gate. Standard library only.
+
+The open-source preview does not use this: it reads static files. It is kept so that, if commercial
+publishing is ever approved, the licence gate already exists and fails closed. No database schema
+or payment code ships in this repo; the target tables must be created by whoever takes that step.
 
     python -m pitwall.predict.fan_publish --export export [--dry-run]
 

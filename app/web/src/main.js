@@ -18,7 +18,7 @@ function h(tag, attrs = {}, ...kids) {
 }
 const toast = msg => { const t = h("div", { class: "toast", role: "status" }, msg); document.body.append(t); setTimeout(() => t.remove(), 3500); };
 
-const S = { index: null, gp: null, stage: null, free: null, paid: null, scorecards: [], whatif: { rain_pct: null, sc_pct: null, penalties: {} }, products: [] };
+const S = { index: null, gp: null, stage: null, free: null, paid: null, scorecards: [], whatif: { rain_pct: null, sc_pct: null, penalties: {} } };
 
 // ---------- theme ----------
 function theme() {
@@ -40,7 +40,7 @@ async function pick(gp, stage) {
   const sessions = S.index.gps.find(g => g.gp_id === gp).sessions;
   if (!sessions.includes(stage)) S.stage = sessions.filter(s => s !== "race").at(-1) ?? sessions[0];
   S.free = await api.loadFree(S.gp, S.stage);
-  S.paid = S.stage === "race" ? null : await api.loadPaid(S.gp, S.stage);
+  S.paid = S.stage === "race" ? null : await api.loadFull(S.gp, S.stage);
   S.whatif = { rain_pct: S.paid?.whatif.neutral.rain_pct ?? null, sc_pct: S.paid?.whatif.neutral.sc_pct ?? null, penalties: {} };
   render();
 }
@@ -54,16 +54,13 @@ function topbar() {
     h("select", { id: "gp", onchange: e => pick(e.target.value, S.stage) },
       gps.map(g => h("option", { value: g.gp_id, selected: g.gp_id === S.gp }, `${g.season} R${g.round} · ${g.name}`))),
     h("span", { class: "grow" }),
-    S.paid ? h("span", { class: "badge live" }, "PASS ACTIVE") : h("span", { class: "badge" }, "FREE"),
-    api.live() && (api.signedIn()
-      ? h("button", { onclick: () => api.signOut() }, "Sign out")
-      : h("button", { onclick: signInFlow }, "Sign in")),
+    S.paid ? h("button", { class: "badge live", onclick: () => togglePreview(false) }, "PREVIEW PASS ON") : h("button", { class: "badge", onclick: () => togglePreview(true) }, "FREE VIEW"),
     h("button", { onclick: toggleTheme, "aria-label": "Toggle light and dark" }, "◐ Theme")));
 }
 
 function stageTabs() {
   const g = S.index.gps.find(x => x.gp_id === S.gp);
-  const labels = { pre: "Pre-weekend", practice: "Post-FP2", quali: "Post-quali", race: "Final scorecard" };
+  const labels = { pre: "Pre-weekend", practice: "Practice", quali: "Quali", race: "Race / scorecard" };
   return h("div", { class: "stages", role: "group", "aria-label": "Forecast moment" },
     ["pre", "practice", "quali", "race"].map(s => h("button", {
       "aria-pressed": String(S.stage === s), disabled: !g.sessions.includes(s), onclick: () => pick(S.gp, s) }, labels[s])));
@@ -93,7 +90,7 @@ function hero() {
       list.append(h("li", { class: "miss" }, `Not yet measured: ${S.paid.coverage.missing.join(", ").replaceAll("_", " ")}.`));
     } else {
       list.append(h("li", {}, h("span", { class: "tag" }, "LOCKED"),
-        "Pace delta, grid impact, weather risk and retirement odds are in the pass."));
+        "Pace delta, grid impact, weather risk and retirement odds are in the preview pass."));
     }
     board.append(list);
   }
@@ -112,7 +109,7 @@ function table() {
   if (locked) {
     rows.forEach(r => body.append(h("tr", {},
       h("td", {}, `P${r.rank}`), h("td", { class: "drv" }, h("b", {}, r.code), h("span", {}, r.team)),
-      h("td", { class: "win" }, h("span", {}, pct(r.win))), h("td", { colspan: 6 }, "in a pass"))));
+      h("td", { class: "win" }, h("span", {}, pct(r.win))), h("td", { colspan: 6 }, "preview pass"))));
     const hidden = f.locked?.hidden_drivers ?? 0;
     for (let i = 0; i < Math.min(hidden, 5); i++) body.append(h("tr", { class: "locked" }, h("td", {}, `P${4 + i}`), h("td", { colspan: 8 }, "LOCKED")));
   } else {
@@ -131,7 +128,7 @@ function table() {
   }
   const sec = h("section", { class: "sec", id: "matrix" },
     h("h3", {}, "Driver probability telemetry",
-      h("small", {}, locked ? "top 3 free · full grid in a pass" : "win · podium · points · DNF, all 20 drivers")),
+      h("small", {}, locked ? "top 3 free · full grid in the preview pass" : "win · podium · points · DNF, all 20 drivers")),
     h("div", { class: "tablewrap" }, t));
   if (locked) sec.append(lockCta());
   return sec;
@@ -141,14 +138,14 @@ function lockCta() {
   const f = S.free;
   return h("div", { class: "lockcta" },
     h("span", {}, `${f.locked?.hidden_drivers ?? 17} more drivers, shifts between sessions and the what-if tool.`),
-    h("a", { class: "btn primary", href: "#pricing" }, "See passes"));
+    h("button", { class: "btn primary", onclick: () => togglePreview(true) }, "Preview pass"));
 }
 
 function whatifPanel() {
   const sec = h("section", { class: "sec", id: "whatif" }, h("h3", {}, "What-if", h("small", {}, "recalculates in your browser")));
   if (!S.paid) {
     sec.append(h("div", { class: "whatif locked-panel", "aria-disabled": "true" },
-      h("p", {}, "Slide rain and safety-car odds, add grid penalties, watch all 20 win chances move. Included in every pass.")));
+      h("p", {}, "Slide rain and safety-car odds, add grid penalties, watch all 20 win chances move. Included in the preview pass.")));
     return sec;
   }
   const w = S.paid.whatif;
@@ -193,22 +190,10 @@ function scorecard() {
   return sec;
 }
 
-function pricing() {
-  const sec = h("section", { class: "sec", id: "pricing" }, h("h3", {}, "Passes", h("small", {}, "one-off payment, no subscription")));
-  const plans = h("div", { class: "plans" });
-  const feats = {
-    weekend: ["All 20 drivers: win, podium, points, DNF", "Pre → Practice → Quali shifts", "What-if sliders and grid penalties", "Plain-language takeaways per session"],
-    season: ["Everything in Weekend Pass", "Every race of the season", "Post-race scorecards"] };
-  for (const p of S.products) {
-    const owned = !!S.paid;
-    plans.append(h("div", { class: "plan" }, h("h4", {}, p.title),
-      h("div", { class: "price num" }, `₹${(p.price_paise / 100).toFixed(0)}`),
-      h("ul", {}, (feats[p.kind] ?? []).map(x => h("li", {}, x))),
-      h("button", { class: "btn primary", disabled: owned, onclick: () => purchase(p) }, owned ? "Active" : api.live() ? "Buy" : "Preview this pass"),
-      h("div", { class: "tbc" }, api.live() ? "Price shown includes taxes where applicable." : "Demo price. Final pricing is set before launch.")));
-  }
-  sec.append(plans, h("p", { class: "note" }, "Forecasts are statistical and for information only. Not betting advice. Not affiliated with Formula 1."));
-  return sec;
+function previewNote() {
+  return h("section", { class: "sec", id: "preview" }, h("h3", {}, "Preview pass", h("small", {}, "open-source demo, no payments")),
+    h("p", { class: "note" }, "This is a non-commercial fan preview. The preview pass toggle shows the full 20-driver view, takeaways and what-if tool built from the public example records. Forecasts are statistical and for information only. Independent motorsport analytics; not affiliated with Formula 1."),
+    h("button", { class: "btn primary", onclick: () => togglePreview(!S.paid) }, S.paid ? "Turn preview pass off" : "Turn preview pass on"));
 }
 
 function hood() {
@@ -228,13 +213,13 @@ function hood() {
 function render() {
   const root = $("#app");
   root.replaceChildren();
-  const demo = !api.live() ? h("div", { class: "demo-flag" }, "DEMO · example data from the public Qatar 2026 records · no payments · " +
-    (api.demoHasPass() ? "viewing as pass holder" : "viewing as free visitor")) : null;
+  const demo = h("div", { class: "demo-flag" }, "PREVIEW · example data from the public Qatar 2026 records · non-commercial · " +
+    (api.previewOn() ? "preview pass on" : "free view"));
   const cardsFor = S.scorecards.find(c => c.gp.id === S.gp);
   S.scorecardFor = cardsFor;
   root.append(...[demo, topbar(), h("main", { class: "wrap" }, hero(),
     S.stage !== "race" ? table() : null, S.stage !== "race" ? whatifPanel() : null,
-    scorecard(), pricing(), hood())].filter(Boolean));
+    scorecard(), previewNote(), hood())].filter(Boolean));
   root.append(h("footer", { class: "site" }, h("div", { class: "wrap" },
     "Open-source engine: ", h("a", { href: "https://github.com/thanmayroobanathans/formula-1-prediction" }, "pitwall-f1"),
     ". Methodology and post-race scorecards are free on the public site. This app is independent and unaffiliated with Formula 1.")));
@@ -247,34 +232,17 @@ function render() {
   }
 }
 
-async function purchase(p) {
-  try {
-    const out = await api.buy(p.id, S.gp);
-    if (out === "demo") { await pick(S.gp, S.stage); toast("Demo pass on. Real purchases need the live backend."); return; }
-    toast("Payment received. Unlocking…");
-    for (let i = 0; i < 10; i++) { await new Promise(r => setTimeout(r, 1500)); await pick(S.gp, S.stage); if (S.paid) return; }
-    toast("Still confirming. It unlocks as soon as the payment webhook lands.");
-  } catch (e) { toast(e.message || "Payment did not complete"); }
-}
-async function signInFlow() {
-  const email = prompt("Email for your sign-in link");
-  if (!email) return;
-  try { await api.signIn(email.trim()); toast("Check your inbox for the sign-in link."); } catch (e) { toast(e.message); }
-}
+async function togglePreview(on) { api.setPreview(on); await pick(S.gp, S.stage); }
 
 async function boot() {
   theme();
   try {
-    await api.init();
-    [S.index, S.scorecards, S.products] = await Promise.all([api.loadIndex(), api.loadScorecards(), api.loadProducts()]);
+    [S.index, S.scorecards] = await Promise.all([api.loadIndex(), api.loadScorecards()]);
     const params = new URLSearchParams(location.search);
-    if (params.get("pass") === "1") api.setDemoPass(true);
+    if (params.get("pass") === "1") api.setPreview(true);
     const g = S.index.gps.at(-1);
     await pick(params.get("gp") ?? g.gp_id, params.get("stage") ?? g.sessions.filter(s => s !== "race").at(-1));
-    document.addEventListener("pw-auth", () => pick(S.gp, S.stage));
-    // Demo only: let reviewers flip between free and pass views.
-    if (!api.live()) document.addEventListener("keydown", e => { if (e.key === "p" && e.altKey) { api.setDemoPass(!api.demoHasPass()); pick(S.gp, S.stage); } });
-  } catch (e) {
+      } catch (e) {
     $("#app").replaceChildren(h("p", { class: "wrap" }, "Could not load forecasts. ", String(e.message ?? e)));
   }
 }

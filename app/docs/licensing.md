@@ -1,8 +1,10 @@
-# Before you take money: licensing and risk
+# Licensing: why this is a non-commercial preview
 
 *Engineering notes, not legal advice. Talk to a lawyer and a CA before launch.*
 
-## 1. Data licences block a paid launch today
+**Status:** commercial use is NOT approved. This repo contains no payment, entitlement or paywall code, and none will be added without explicit permission.
+
+## 1. Data licences block any commercial use today
 | Source | Licence | Paid use |
 |---|---|---|
 | OpenF1 | CC BY-NC-SA 4.0 | **Non-commercial.** Needs written permission, or drop it. |
@@ -15,15 +17,8 @@
 snapshot carries a `licence` block naming those sources. Do not set the variable until you
 hold the permission in writing.
 
-## 2. Paid content is public in this repo
-`predictions/*.json` and the GitHub Pages site are public. Anyone can read the same numbers a
-pass sells. Options (pick before launch):
-- **Commit–reveal (built in):** the paid snapshot goes to Supabase only; the free snapshot carries
-  `integrity.record_sha256`. The public record appears after the race (Supabase reveals paid rows
-  a day after `race_start`; the public repo stays the post-race archive). What you sell is the
-  *pre-race* view, the what-if tool and convenience.
-- Move prediction records for the current weekend to a private repo until race day.
-Until one is done, a pass sells convenience, not exclusivity. Say so in the sales copy.
+## 2. Public by design
+The preview publishes only the open-source engine's public records. The "preview pass" is a UI toggle, not a security boundary: do not treat the example `.paid.json` files as protected.
 
 ## 3. Honesty rules the product keeps
 - After qualifying the live model is the grid-slot baseline (B0). The scorecard shows
@@ -32,12 +27,5 @@ Until one is done, a pass sells convenience, not exclusivity. Say so in the sale
 - Tyre-degradation takeaways are not produced yet; the card lists them as "not yet measured".
 - Intervals are Monte Carlo error only; model uncertainty is stated as not estimated.
 
-## 4. India / business checklist
-- **No betting content.** Real-money betting on outcomes is restricted in India; the repo's
-  market and paper-trading modules are deliberately excluded from this app. Keep odds-comparison,
-  "value bet" and bookmaker language out.
-- Razorpay needs business KYC; GST registration/collection depends on your turnover and
-  digital-service rules: ask a CA.
-- "Formula 1", team and driver names/logos are trademarks. The app uses names descriptively and
-  says it is unaffiliated; use no logos. Get advice if you grow.
-- Privacy policy, terms, refund policy pages are required by payment gateways.
+## 4. If commercial use is ever pursued
+Needs an explicit decision first: written data permissions, a lawyer/CA (tax, trademarks, payment-gateway KYC), and new code for payments and access control. `fan_publish.py` is the parked safety gate for that day. It fails closed unless `PITWALL_LICENCE_CLEARED` lists the sources. No betting content, ever.
