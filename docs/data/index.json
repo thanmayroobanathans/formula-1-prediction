@@ -174,6 +174,174 @@
    "round": 1,
    "event": "Australia",
    "date": "2025-03-16"
+  },
+  {
+   "file": "race-2024-24.json",
+   "year": 2024,
+   "round": 24,
+   "event": "United Arab Emirates",
+   "date": "2024-12-08"
+  },
+  {
+   "file": "race-2024-23.json",
+   "year": 2024,
+   "round": 23,
+   "event": "Qatar",
+   "date": "2024-12-01"
+  },
+  {
+   "file": "race-2024-22.json",
+   "year": 2024,
+   "round": 22,
+   "event": "United States",
+   "date": "2024-11-24"
+  },
+  {
+   "file": "race-2024-21.json",
+   "year": 2024,
+   "round": 21,
+   "event": "Brazil",
+   "date": "2024-11-03"
+  },
+  {
+   "file": "race-2024-20.json",
+   "year": 2024,
+   "round": 20,
+   "event": "Mexico",
+   "date": "2024-10-27"
+  },
+  {
+   "file": "race-2024-19.json",
+   "year": 2024,
+   "round": 19,
+   "event": "United States",
+   "date": "2024-10-20"
+  },
+  {
+   "file": "race-2024-18.json",
+   "year": 2024,
+   "round": 18,
+   "event": "Singapore",
+   "date": "2024-09-22"
+  },
+  {
+   "file": "race-2024-17.json",
+   "year": 2024,
+   "round": 17,
+   "event": "Azerbaijan",
+   "date": "2024-09-15"
+  },
+  {
+   "file": "race-2024-16.json",
+   "year": 2024,
+   "round": 16,
+   "event": "Italy",
+   "date": "2024-09-01"
+  },
+  {
+   "file": "race-2024-15.json",
+   "year": 2024,
+   "round": 15,
+   "event": "Netherlands",
+   "date": "2024-08-25"
+  },
+  {
+   "file": "race-2024-14.json",
+   "year": 2024,
+   "round": 14,
+   "event": "Belgium",
+   "date": "2024-07-28"
+  },
+  {
+   "file": "race-2024-13.json",
+   "year": 2024,
+   "round": 13,
+   "event": "Hungary",
+   "date": "2024-07-21"
+  },
+  {
+   "file": "race-2024-12.json",
+   "year": 2024,
+   "round": 12,
+   "event": "United Kingdom",
+   "date": "2024-07-07"
+  },
+  {
+   "file": "race-2024-11.json",
+   "year": 2024,
+   "round": 11,
+   "event": "Austria",
+   "date": "2024-06-30"
+  },
+  {
+   "file": "race-2024-10.json",
+   "year": 2024,
+   "round": 10,
+   "event": "Spain",
+   "date": "2024-06-23"
+  },
+  {
+   "file": "race-2024-09.json",
+   "year": 2024,
+   "round": 9,
+   "event": "Canada",
+   "date": "2024-06-09"
+  },
+  {
+   "file": "race-2024-08.json",
+   "year": 2024,
+   "round": 8,
+   "event": "Monaco",
+   "date": "2024-05-26"
+  },
+  {
+   "file": "race-2024-07.json",
+   "year": 2024,
+   "round": 7,
+   "event": "Italy",
+   "date": "2024-05-19"
+  },
+  {
+   "file": "race-2024-06.json",
+   "year": 2024,
+   "round": 6,
+   "event": "United States",
+   "date": "2024-05-05"
+  },
+  {
+   "file": "race-2024-05.json",
+   "year": 2024,
+   "round": 5,
+   "event": "China",
+   "date": "2024-04-21"
+  },
+  {
+   "file": "race-2024-04.json",
+   "year": 2024,
+   "round": 4,
+   "event": "Japan",
+   "date": "2024-04-07"
+  },
+  {
+   "file": "race-2024-03.json",
+   "year": 2024,
+   "round": 3,
+   "event": "Australia",
+   "date": "2024-03-24"
+  },
+  {
+   "file": "race-2024-02.json",
+   "year": 2024,
+   "round": 2,
+   "event": "Saudi Arabia",
+   "date": "2024-03-09"
+  },
+  {
+   "file": "race-2024-01.json",
+   "year": 2024,
+   "round": 1,
+   "event": "Bahrain",
+   "date": "2024-03-02"
   }
  ]
 }
