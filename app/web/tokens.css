@@ -1,26 +1,23 @@
-/* Design tokens. One place for colour, type, space. Light = parchment, dark = carbon. */
+/* Design tokens. Default: Dark Carbon Pitwall. Optional: Warm Parchment (data-theme="light"). */
 :root {
-  --canvas: #F4F1EA;      /* parchment */
-  --surface: #EAE6DC;     /* pit-board chalk */
-  --ink: #111214;
-  --muted: #5A564D;
-  --rule: #D5CFC2;        /* hairline */
-  --accent: #D9231B;      /* vermilion: active pass, win bars, critical */
+  --canvas: #0D0E11;
+  --surface: #14161B;
+  --rule: #232730;         /* 1px structural borders */
+  --line: #3A3F4B;         /* controls */
+  --ink: #ECE8DE;
+  --muted: #9AA0AB;
+  --accent: #E1251B;       /* vermilion: wins, active pass, critical */
+  --accent-text: #FF5A50;  /* vermilion for text on dark (contrast-safe) */
   --on-accent: #FFFFFF;
-  --amber: #E08A1E;       /* tachometer amber: marks and warnings, never body text */
+  --amber: #E8931A;        /* tachometer amber: marks, warnings, assumptions */
+  --amber-text: #E8931A;
   --font-head: "Barlow Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
   --font-body: "Barlow", "Helvetica Neue", Arial, sans-serif;
   --font-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 40px;
   --gutter: 16px;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --canvas: #111214; --surface: #181A1E; --ink: #EAE6DC; --muted: #A09B90; --rule: #2A2D34;
-    --accent: #FF5148; --on-accent: #111214;
-  }
-}
-:root[data-theme="dark"] {
-  --canvas: #111214; --surface: #181A1E; --ink: #EAE6DC; --muted: #A09B90; --rule: #2A2D34;
-  --accent: #FF5148; --on-accent: #111214;
+:root[data-theme="light"] {
+  --canvas: #F4F1EA; --surface: #EAE6DC; --rule: #D5CFC2; --line: #111214;
+  --ink: #111214; --muted: #5A564D; --accent: #D9231B; --accent-text: #C41D15; --amber: #E08A1E; --amber-text: #8A5200;
 }

@@ -142,9 +142,13 @@
               }
             },
             "circuit_brief": { "$ref": "#/$defs/circuitBrief" },
+            "teaser": {
+              "type": ["object", "null"], "required": ["kind", "text"],
+              "properties": { "kind": { "type": "string" }, "text": { "type": "string" } }
+            },
             "locked": {
               "type": "object", "required": ["hidden_drivers", "includes"],
-              "properties": { "hidden_drivers": { "type": "integer", "minimum": 0 }, "includes": { "type": "array", "items": { "type": "string" } } }
+              "properties": { "hidden_drivers": { "type": "integer", "minimum": 0 }, "briefing_items": { "type": "integer", "minimum": 0 }, "includes": { "type": "array", "items": { "type": "string" } } }
             },
             "hood": { "$ref": "#/$defs/hood" },
             "licence": { "$ref": "#/$defs/licence" }

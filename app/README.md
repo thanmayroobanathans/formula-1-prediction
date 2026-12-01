@@ -1,35 +1,49 @@
-# Pitwall fan preview (open source, non-commercial)
+# Pitwall: consumer app (Weekend Pass / Season Pass)
 
-A static, no-backend fan UI over the open-source engine's snapshots. **There are no payments,
-accounts or paywall.** The "preview pass" is a local toggle (`?pass=1` or the badge in the top bar)
-so the full fan experience can be explored. Commercial features need explicit permission and
-data-licence clearance first; see `docs/licensing.md`.
+Dark Carbon Pitwall front-end, Supabase (Google sign-in, Postgres + row-level security), Razorpay via
+Cloudflare Pages Functions. **Commercial build approved by the owner; data-licence clearance is NOT
+granted.** The publisher refuses to publish until `PITWALL_LICENCE_CLEARED` lists every source in use
+(see `docs/licensing.md`). Until then run it in demo mode (bundled example data, local preview pass).
 
 ```
-pitwall predict ──records──▶ fan_export ──▶ app/web/data/example/<gp>/<session>.{free,paid}.json
-                             (JSON Schema,                         │
-                              no experiment hashes)                ▼
-                                                        app/web (static HTML/JS/CSS)
+pitwall predict ─records─▶ fan_export ─▶ free + paid snapshots ─▶ fan_publish (licence gate) ─▶ Supabase
+                                                                                                  │ RLS
+ Browser (web/) ── Google sign-in ──▶ Supabase ◀── webhook ── Cloudflare Functions ◀── Razorpay ─┘
 ```
-In the free view the browser never requests `*.paid.json`; only the preview pass does.
 
 | Piece | Where |
 |---|---|
-| Snapshot contract `pitwall.fan-snapshot/1` | `schema/fan-snapshot.schema.json`, `pitwall/predict/fan_export.py` |
-| Official starting-grid fixture input | `--features-dir` (`<gp>-quali.json`), `pitwall predict --features-out` |
-| Licence gate (parked publisher) | `pitwall/predict/fan_publish.py`: refuses unless `PITWALL_LICENCE_CLEARED` lists every source |
-| UI | `web/` (no build step); what-if engine `web/src/whatif.js` |
-| Design system | `docs/design-system.md` |
+| UI routes: Pitwall (home), Strategy lab, The receipts, Race replay, checkout modal, legal pages | `web/` |
+| Snapshot contract `pitwall.fan-snapshot/1` (+ `--commercial-safe` display mode) | `schema/`, `pitwall/predict/fan_export.py` |
+| Licence-gated publisher | `pitwall/predict/fan_publish.py`, `.github/workflows/publish-snapshots.yml` |
+| DB, RLS, idempotent fulfilment, 26h reveal | `supabase/migrations/0001_init.sql` |
+| Payments (price from DB, signed webhook) | `functions/` |
+| Public Pages site (same dark theme, top-3 teaser, receipts) | `docs/` via `pitwall/predict/records.py` |
+
+## Funnel
+Home shows the next race, countdown, status pills, **top-3** and one briefing line. P4–P20 are blurred
+placeholders with no data behind them and a ₹99 / ₹799 gate. The free client never requests the full
+payload; `tests/ui.test.mjs` proves it (including live mode, signed out). Paid snapshots live only in
+Supabase `snapshot_paid`; RLS opens them for a matching pass, or to everyone 26 hours after race day
+(~2h race + 24h) as the public record.
 
 ## Run
 ```bash
-cd app && npm test                        # Node: what-if parity, contrast, UI rendering (UI needs playwright)
-python3 -m http.server 8765 -d web        # http://localhost:8765/ (free) or /?pass=1 (preview pass)
-pytest tests/test_fan_export.py           # Python: schema, leakage, scorecard, licence gate
-python -m pitwall.predict.fan_export build --records predictions --out app/web/data/example
+cd app && npm ci && npm test                    # RLS (PGlite), webhook, what-if, contrast, UI (needs playwright), site
+python3 -m http.server 8765 -d web              # demo: http://localhost:8765/  or  /?pass=1
+pytest tests/test_fan_export.py tests/test_site.py
 ```
 
-## Honest limits
-What-if coefficients are assumed, not fitted (labelled on screen). After qualifying the model is the
-grid-slot baseline, and the scorecard says "same as the baseline". Tyre degradation is "not yet measured".
-Intervals are Monte Carlo error only.
+## Go live (needs your accounts and cleared licences)
+1. Supabase: run `supabase/migrations/0001_init.sql`; enable Google provider; set real prices in `products`.
+2. Cloudflare Pages (root `app`, output `web`) with secrets `RAZORPAY_WEBHOOK_SECRET`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`.
+3. Razorpay webhook to `/api/razorpay-webhook`: `order.paid`, `payment.failed`, `refund.processed`.
+4. `web/config.js`: `mode: "live"`, Supabase URL + anon key, Razorpay key id.
+5. Repo: secrets `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`; variables `PITWALL_LICENCE_CLEARED`, `PUBLISH_SNAPSHOTS=true` only once licences are cleared.
+6. Pages: set `app_url` in `docs/_config.yml` (or `PITWALL_APP_URL`) to the deployed app.
+7. Fill operator name, address and contact in `web/legal/*.html`; get them reviewed.
+
+## Not yet true (read before launch)
+- `predictions/*.json` and `docs/data/briefing.json` in this repo are public and hold the full grid for upcoming races. Until the current weekend's records stop being committed (publish them to Supabase instead), a technical visitor can read what a pass sells. The Pages pages themselves are reveal-gated.
+- OpenF1 / Open-Meteo licences. `--commercial-safe` only strips the display; the probabilities still derive from those feeds.
+- Live Supabase, Razorpay and Cloudflare were not exercised (no accounts here).

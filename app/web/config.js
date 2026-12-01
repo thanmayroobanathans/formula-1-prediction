@@ -1,3 +1,12 @@
-// Open-source, non-commercial preview: reads the bundled example snapshots.
-// Regenerate them with: python -m pitwall.predict.fan_export build --records predictions --out app/web/data/example
-export const CONFIG = { dataBase: "data/example" };
+// Deployment settings. "demo" works with no backend (bundled example data, local preview pass).
+// "live" uses Supabase (Google sign-in) + Razorpay. Only PUBLIC keys belong here; every secret
+// lives in Cloudflare environment variables. See app/README.md.
+export const CONFIG = {
+  mode: "demo",
+  dataBase: "data/example",
+  supabaseUrl: "",
+  supabaseAnonKey: "",
+  razorpayKeyId: "",
+  apiBase: "",
+  replayUrl: "https://thanmayroobanathans.github.io/formula-1-prediction/dashboard/",
+};

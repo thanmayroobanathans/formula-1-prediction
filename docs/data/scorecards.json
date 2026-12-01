@@ -1,0 +1,226 @@
+{
+ "schema": "pitwall.fan-snapshot/1",
+ "scorecards": [
+  {
+   "schema": "pitwall.fan-snapshot/1",
+   "kind": "free",
+   "snapshot_id": "2026-22-race",
+   "revision": 1,
+   "generated_at": "2026-12-01T00:00:00+00:00",
+   "gp": {
+    "id": "2026-22",
+    "season": 2026,
+    "round": 22,
+    "name": "Qatar Grand Prix",
+    "circuit": "Lusail",
+    "race_date": "2026-11-29"
+   },
+   "session": "race",
+   "status": "FINAL SCORECARD",
+   "made_at": "2026-11-28T04:17:10+00:00",
+   "disclaimer": "Statistical forecast for information only. Not betting advice. Not affiliated with Formula 1.",
+   "scorecard": {
+    "winner": "ANT",
+    "podium": [
+     "ANT",
+     "RUS",
+     "PIA"
+    ],
+    "result": [
+     {
+      "code": "ANT",
+      "position": 1,
+      "grid": 2,
+      "status": "Finished"
+     },
+     {
+      "code": "RUS",
+      "position": 2,
+      "grid": 1,
+      "status": "Finished"
+     },
+     {
+      "code": "PIA",
+      "position": 3,
+      "grid": 4,
+      "status": "Finished"
+     },
+     {
+      "code": "VER",
+      "position": 4,
+      "grid": 6,
+      "status": "Finished"
+     },
+     {
+      "code": "NOR",
+      "position": 5,
+      "grid": 3,
+      "status": "Finished"
+     },
+     {
+      "code": "HAM",
+      "position": 6,
+      "grid": 9,
+      "status": "Finished"
+     },
+     {
+      "code": "LEC",
+      "position": 7,
+      "grid": 7,
+      "status": "Finished"
+     },
+     {
+      "code": "HAD",
+      "position": 8,
+      "grid": 5,
+      "status": "Finished"
+     },
+     {
+      "code": "LAW",
+      "position": 9,
+      "grid": 10,
+      "status": "Lapped"
+     },
+     {
+      "code": "BOR",
+      "position": 10,
+      "grid": 13,
+      "status": "Lapped"
+     },
+     {
+      "code": "BEA",
+      "position": 11,
+      "grid": 11,
+      "status": "Lapped"
+     },
+     {
+      "code": "HUL",
+      "position": 12,
+      "grid": 15,
+      "status": "Lapped"
+     },
+     {
+      "code": "COL",
+      "position": 13,
+      "grid": 14,
+      "status": "Lapped"
+     },
+     {
+      "code": "GAS",
+      "position": 14,
+      "grid": 12,
+      "status": "Lapped"
+     },
+     {
+      "code": "SAI",
+      "position": 15,
+      "grid": 16,
+      "status": "Lapped"
+     },
+     {
+      "code": "CAM",
+      "position": 16,
+      "grid": 18,
+      "status": "Lapped"
+     },
+     {
+      "code": "ALB",
+      "position": 17,
+      "grid": 17,
+      "status": "Lapped"
+     },
+     {
+      "code": "PER",
+      "position": 18,
+      "grid": 22,
+      "status": "Lapped"
+     },
+     {
+      "code": "BOT",
+      "position": 19,
+      "grid": 21,
+      "status": "Lapped"
+     },
+     {
+      "code": "ALO",
+      "position": 20,
+      "grid": 19,
+      "status": "Retired"
+     },
+     {
+      "code": "STR",
+      "position": 21,
+      "grid": 20,
+      "status": "Retired"
+     },
+     {
+      "code": "LIN",
+      "position": 22,
+      "grid": 8,
+      "status": "Retired"
+     }
+    ],
+    "stages": {
+     "pre": {
+      "status": "PRE-WEEKEND",
+      "made_at": "2026-11-25T01:40:29+00:00",
+      "model_label": "Linear ranking model (B1) + Car and driver strength (M1)",
+      "favourite": "VER",
+      "favourite_win": 0.267378,
+      "winner_win": 0.196892,
+      "winner_rank": 2,
+      "podium_picks": [
+       "VER",
+       "ANT",
+       "NOR"
+      ],
+      "podium_hits": 1,
+      "win_logloss": 0.1133,
+      "podium_logloss": 0.2711,
+      "b0_win_logloss": 0.1305,
+      "b0_podium_logloss": 0.3293
+     },
+     "practice": {
+      "status": "POST-FP2",
+      "made_at": "2026-11-28T04:17:10+00:00",
+      "model_label": "Car and driver strength, sharper at the front (M1)",
+      "favourite": "VER",
+      "favourite_win": 0.414747,
+      "winner_win": 0.223702,
+      "winner_rank": 2,
+      "podium_picks": [
+       "VER",
+       "ANT",
+       "NOR"
+      ],
+      "podium_hits": 1,
+      "win_logloss": 0.1097,
+      "podium_logloss": 0.2681,
+      "b0_win_logloss": 0.1488,
+      "b0_podium_logloss": 0.3138
+     },
+     "quali": {
+      "status": "POST-QUALI",
+      "made_at": "2026-11-29T02:45:22+00:00",
+      "model_label": "Grid-slot baseline (B0)",
+      "favourite": "RUS",
+      "favourite_win": 0.486147,
+      "winner_win": 0.197695,
+      "winner_rank": 2,
+      "podium_picks": [
+       "RUS",
+       "ANT",
+       "NOR"
+      ],
+      "podium_hits": 2,
+      "win_logloss": 0.1186,
+      "podium_logloss": 0.1556,
+      "b0_win_logloss": 0.1186,
+      "b0_podium_logloss": 0.1556
+     }
+    },
+    "reading": "Log loss: lower is better. One race proves nothing; see the track record."
+   }
+  }
+ ]
+}

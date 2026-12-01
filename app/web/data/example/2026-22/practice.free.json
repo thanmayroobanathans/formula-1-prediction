@@ -50,8 +50,13 @@
   "air_temp_c": 24.05,
   "track_temp_c": 27.0227
  },
+ "teaser": {
+  "kind": "weather",
+  "text": "WEATHER: 0.0 mm rain forecast, air 24°C. Safety car, VSC or red flag in 89% of races here (2023+)."
+ },
  "locked": {
   "hidden_drivers": 19,
+  "briefing_items": 3,
   "includes": [
    "win",
    "podium",

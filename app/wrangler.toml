@@ -1,0 +1,5 @@
+name = "pitwall-passes"
+pages_build_output_dir = "web"
+compatibility_date = "2025-01-01"
+# Secrets (set in the Cloudflare dashboard, never here):
+#   RAZORPAY_WEBHOOK_SECRET, RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, SUPABASE_URL, SUPABASE_SERVICE_KEY

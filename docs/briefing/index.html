@@ -19,14 +19,12 @@
     </span>
     <span class="right">
       <a class="btn" href="../dashboard/">REPLAY</a>
-      <button class="btn" id="diag"><span class="key">D</span>DIAGNOSTICS</button>
+      <button class="btn" id="diag"><span class="key">D</span>TELEMETRY</button>
       <button class="btn" id="theme"><span class="key">T</span>PAPER</button>
       <button class="btn" id="print"><span class="key">P</span>PRINT</button>
     </span>
   </div>
   <div id="sample" class="sample" hidden>SAMPLE DATA — NOT A FORECAST. THE LIVE ARTIFACTS COULD NOT BE LOADED.</div>
-  <div class="tags" id="tags"></div>
-  <div class="meta" id="meta"></div>
 
   <main>
     <section>
@@ -45,17 +43,21 @@
       <div id="why"></div>
     </section>
 
+  </main>
+  <details class="engine" id="engine">
+    <summary>ENGINE TELEMETRY / UNDER THE HOOD</summary>
+    <div class="tags" id="tags"></div>
+    <div class="meta" id="meta"></div>
     <section>
       <h2>Gate &amp; benchmark audit <span class="dim">out of sample only</span></h2>
       <div id="audit"></div>
     </section>
-
     <section class="span2" id="diagnostics">
       <h2>Diagnostics: fuel sensitivity &amp; lap cleaning <span class="dim" id="diagSub"></span></h2>
       <div id="diagBody"></div>
     </section>
-  </main>
-  <footer>Drop a <code>briefing.json</code> or a <code>predictions/*.json</code> record anywhere on this page to inspect it locally. Data: f1db (CC BY 4.0), Jolpica, OpenF1 (CC BY-NC-SA 4.0), Open-Meteo (CC BY 4.0) — non-commercial. Educational project; not betting advice; not affiliated with Formula 1.</footer>
+  </details>
+  <footer>Drop a <code>briefing.json</code> or a <code>predictions/*.json</code> record anywhere on this page to inspect it locally. Independent motorsport race-strategy analytics. Not affiliated with Formula 1. Data sources and licences are listed in the repository.</footer>
   <script src="sample.js"></script>
   <script src="briefing.js"></script>
 </body>

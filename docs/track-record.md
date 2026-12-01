@@ -1,4 +1,15 @@
-# Track record
+# The receipts
+
+<p><span class="verified">✓ Verified</span> Every forecast is saved and timestamped in the public git history before lights-out, then graded against the real result. Graded so far: <b>1</b> race; winner inside the model's top 3 in <b>1/1</b>. Hits and misses are both shown.</p>
+
+<div class="receipts">
+<article class="receipt"><header><h4>Qatar Grand Prix</h4><span class="pill">2026-11-29</span></header><div class="cols"><div><h5>Model call · POST-QUALI</h5><div class="pos hit"><span>P1 RUS</span><span>49%</span></div><div class="pos hit"><span>P2 ANT</span><span></span></div><div class="pos miss"><span>P3 NOR</span><span></span></div></div><div><h5>Podium result</h5><div class="pos"><span>P1 ANT</span><span class="miss">grid 2</span></div><div class="pos"><span>P2 RUS</span><span class="miss">grid 1</span></div><div class="pos"><span>P3 PIA</span><span class="miss">grid 4</span></div></div></div><footer>2/3 podium picks right · winner ANT was ranked 2 at 20%</footer></article>
+</div>
+
+<p><a class="button" href="https://github.com/thanmayroobanathans/formula-1-prediction/tree/main/app">Get the full grid for the next race</a></p>
+
+<details class="hood" markdown="1"><summary>ENGINE TELEMETRY / UNDER THE HOOD</summary>
+
 
 Every live prediction pitwall-f1 made BEFORE the race (records in `predictions/`, timestamped by their git commit), graded after it.
 
@@ -40,3 +51,6 @@ A surprise is a result the engine gave under 1% (e.g. a rookie on the podium in 
 _No surprises or data problems._
 
 _Educational project, not betting advice. Not affiliated with Formula 1._
+
+
+</details>

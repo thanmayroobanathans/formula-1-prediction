@@ -1,6 +1,8 @@
 # 2026 Qatar Grand Prix — practice
 
-Made 2026-11-28T04:17:10+00:00 (git fc7e051, config 9957757285d2, pitwall-f1 2.3.0.dev16). Race date 2026-11-29.
+Made 2026-11-28T04:17:10+00:00. Race date 2026-11-29.
+
+<details class="hood"><summary>ENGINE TELEMETRY</summary><p>git fc7e051, config 9957757285d2, pitwall-f1 2.3.0.dev16</p></details>
 
 ![Win, podium and points probabilities](../img/2026-22-practice-bars.png)
 
