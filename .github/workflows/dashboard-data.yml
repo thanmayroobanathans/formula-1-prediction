@@ -51,17 +51,25 @@ jobs:
           elif [ -n "$ROUND" ]; then ARGS+=(--round "$ROUND")
           else ARGS+=(--latest); fi
           python pitwall/site/dashboard.py "${ARGS[@]}"
-      - name: Refresh the briefing data (docs/data/briefing.json)
-        run: python pitwall/site/briefing.py || echo "briefing data not refreshed"
       - name: Commit the data
+        # Race files are unique per race, so they never conflict. The two aggregate files
+        # (index.json, briefing.json) are rebuilt AFTER syncing, never merged: a slow backfill
+        # used to collide with the Monday grading job that touches them.
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/data
+          git checkout -- docs/data/index.json docs/data/briefing.json 2>/dev/null || true
+          git add docs/data/race-*.json
           if git diff --cached --quiet; then echo "Nothing new to commit."; exit 0; fi
           git commit -m "Dashboard data ($(date -u +%Y-%m-%d))"
           for attempt in 1 2 3; do
-            git pull --rebase && git push && exit 0
+            git checkout -- docs/data/index.json docs/data/briefing.json 2>/dev/null || true
+            git pull --rebase
+            python pitwall/site/dashboard.py --index-only
+            python pitwall/site/briefing.py || echo "briefing data not refreshed"
+            git add docs/data
+            git diff --cached --quiet || git commit -m "Dashboard index ($(date -u +%Y-%m-%d))"
+            git push && exit 0
             sleep 15
           done
           exit 1

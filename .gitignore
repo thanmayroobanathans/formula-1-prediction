@@ -38,3 +38,8 @@ htmlcov/
 *.out
 *.fls
 *.fdb_latexmk
+
+# Gated fan snapshots must never be committed (they go to the backend database)
+export/
+app/node_modules/
+app/.wrangler/

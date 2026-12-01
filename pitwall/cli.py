@@ -70,6 +70,7 @@ def build_parser() -> argparse.ArgumentParser:
                          help="round number, name (e.g. Qatar) or 'next'")
     _moment(predict)
     predict.add_argument("--json", type=Path, help="also write the prediction table as JSON")
+    predict.add_argument("--features-out", type=Path, help="also write the fan-facing grid/penalty features as JSON")
     predict.add_argument("--no-record", action="store_true",
                          help="do not save predictions/<year>-<round>-<moment>.json")
     predict.add_argument("--skip-if-unavailable", action="store_true",
@@ -356,6 +357,11 @@ def _predict(args: argparse.Namespace) -> tuple[str, int]:
     if args.json:
         args.json.parent.mkdir(parents=True, exist_ok=True)
         args.json.write_text(json.dumps(out.record, indent=1), encoding="utf-8")
+    if args.features_out:
+        from .predict.fan_export import fan_features
+        args.features_out.parent.mkdir(parents=True, exist_ok=True)
+        args.features_out.write_text(
+            json.dumps(fan_features(out.live.race.to_dict("records")), indent=1), encoding="utf-8")
     lines = [f"{year} {out.live.event} — moment '{args.moment}' "
              f"({out.record['pipeline']['note'] or 'configured pipeline'})", "",
              format_prediction(out.prediction, out.teams), ""]
