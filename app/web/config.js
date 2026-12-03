@@ -4,8 +4,8 @@
 export const CONFIG = {
   mode: "demo",
   dataBase: "data/example",
-  supabaseUrl: "",
-  supabaseAnonKey: "",
+  supabaseUrl: "https://qdwoxhdobpyimmonyadk.supabase.co",
+  supabaseAnonKey: "sb_publishable_OvJF6extLwIf85T3ylorvQ_7g5DhdIr",
   razorpayKeyId: "",
   apiBase: "",
   replayUrl: "https://thanmayroobanathans.github.io/formula-1-prediction/dashboard/",
