@@ -110,6 +110,8 @@ def official(records: Iterable[Mapping[str, Any]]) -> dict[str, Mapping[str, Any
 
 def sources_used(record: Mapping[str, Any]) -> list[str]:
     avail, ctx = record.get("availability") or {}, record.get("context") or {}
+    if record.get("licence_mode") == "clean":
+        return list(record.get("sources") or ["f1db"])
     used = ["f1db", "jolpica"]
     if (avail.get("has_openf1") or avail.get("has_practice_pace") or avail.get("has_track_temp")
             or ctx.get("has_sc_history")):

@@ -72,9 +72,13 @@ jobs:
           YEAR: ${{ steps.what.outputs.year }}
           EVENT: ${{ steps.what.outputs.event }}
           TAG: ${{ inputs.tag }}
+          # Set the repository variable LICENCE_CLEAN=true for the paid product: f1db only
+          # (CC BY 4.0), no Jolpica / OpenF1 / Open-Meteo. 'practice' then has no data.
+          CLEAN: ${{ vars.LICENCE_CLEAN }}
         run: |
           pitwall-f1 predict "$YEAR" "$EVENT" --moment "$MOMENT" --within-days 4 \
-            --skip-if-unavailable --skip-if-exists ${TAG:+--tag "$TAG"}
+            --skip-if-unavailable --skip-if-exists ${TAG:+--tag "$TAG"} \
+            ${CLEAN:+$([ "$CLEAN" = true ] && echo --licence-clean)}
       - name: Paper trade (pretend stakes; skips if no market prices were typed in)
         if: ${{ !inputs.tag }}
         env:
