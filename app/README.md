@@ -47,3 +47,14 @@ pytest tests/test_fan_export.py tests/test_site.py
 - `predictions/*.json` and `docs/data/briefing.json` in this repo are public and hold the full grid for upcoming races. Until the current weekend's records stop being committed (publish them to Supabase instead), a technical visitor can read what a pass sells. The Pages pages themselves are reveal-gated.
 - OpenF1 / Open-Meteo licences. `--commercial-safe` only strips the display; the probabilities still derive from those feeds.
 - Live Supabase, Razorpay and Cloudflare were not exercised (no accounts here).
+
+
+## Hosting decision: Cloudflare Pages (free, commercial use allowed)
+
+Vercel's free Hobby plan forbids commercial use, so a paid product must not run on it
+(the Vercel preview is for demos only). Cloudflare Pages' free tier allows commercial use
+and already runs `functions/`. Steps: create a free Cloudflare account, make a Pages project
+named `pitwall-passes` (or connect this repo: root `app`, output `web`), add the five
+secrets above in Pages > Settings > Variables, and either let Cloudflare build from Git or
+add repo secrets `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` so `deploy-app.yml` ships
+it. Supabase free tier and Razorpay (no monthly fee, per-payment fee) complete a ₹0 fixed-cost stack.

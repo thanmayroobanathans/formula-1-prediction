@@ -40,11 +40,16 @@ class Sources:
     weekend: WeekendSource | None = None
     weather: ForecastSource | None = None
     live_forecast: Callable[[float, float, str], list[Record]] | None = None
+    clean: bool = False  # licence-clean: f1db only (CC BY 4.0)
 
 
-def default_sources(openf1: bool = True, weather: bool = True) -> Sources:
+def default_sources(openf1: bool = True, weather: bool = True, clean: bool = False) -> Sources:
     """The real, free sources (imported lazily so `--help` stays fast)."""
     from ..sources.f1db import F1dbLoader
+    if clean:
+        from ..sources.f1db_results import F1dbResults
+        loader = F1dbLoader()
+        return Sources(loader, F1dbResults(loader), None, None, None, clean=True)
     from ..sources.jolpica import JolpicaClient
     from ..sources.openf1 import OpenF1Client
     from ..sources.openmeteo import OpenMeteoClient
@@ -122,6 +127,9 @@ def predict_race(year: int, event: str, moment: str, sources: Sources,
                       live.flags, live.warnings, live.notes)
     record = make_record(prediction, meta, baseline, teams, now=clock())
     record["context"] = race_context(live)
+    if sources.clean:
+        record["licence_mode"] = "clean"
+        record["sources"] = ["f1db"]
     if tag:
         record["tag"] = tag
         record["notes"] = [*record.get("notes", []),

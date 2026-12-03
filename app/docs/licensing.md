@@ -29,3 +29,22 @@ hold the permission in writing.
 
 ## 4. Before launch
 Written data permissions; a lawyer/CA (GST, trademarks, Razorpay KYC); operator details in `web/legal/*.html`. `fan_publish.py` fails closed unless `PITWALL_LICENCE_CLEARED` lists the sources. No betting content, ever.
+
+
+## Licence-clean mode (`--licence-clean`)
+
+`pitwall-f1 predict ... --licence-clean` reads **only f1db (CC BY 4.0)**: calendar,
+results and qualifying come from the f1db release (`pitwall/sources/f1db_results.py`),
+and nothing is requested from Jolpica, OpenF1 or Open-Meteo. The model is refitted from
+those rows each run, so no non-commercial data reaches it. The record carries
+`licence_mode: "clean"`, `sources: ["f1db"]`, and the exporter then reports
+`commercial_ok: true`. In the repository set the variable `LICENCE_CLEAN=true` and the
+`predict` workflow uses it.
+
+What you give up, honestly: no practice-pace stage (`practice` is unavailable), no weather
+or safety-car inputs (neutral defaults), and f1db may lag a race by hours. The quali stage
+already equals the grid-slot baseline, so it is unchanged. Remaining caveats: old records
+and `reports/` backtests built with OpenF1/Open-Meteo/Jolpica stay non-clean and must not
+be sold; the cached backtest parquet used for calibration was built with them, so re-run
+`train` in clean mode before claiming accuracy numbers; this is a data-source change, not
+legal advice - confirm f1db attribution is shown and get a lawyer to review.

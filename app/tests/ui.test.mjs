@@ -34,47 +34,47 @@ async function open(url, { w = 1200, scheme = "dark" } = {}) {
   page.on("console", m => { if (m.type() === "error" && !/fonts\.g|net::/.test(m.text())) errors.push(m.text()); });
   page.on("request", r => reqs.push(r.url()));
   await page.goto(base + url);
-  await page.waitForSelector(".board, .receipts");
+  await page.waitForSelector(".hero, .receipts");
   return { page, errors, reqs, ctx };
 }
 
 test("free view: top 3, blurred placeholders, no gated JSON, no hidden driver data in the DOM", { skip }, async () => {
   const { page, errors, reqs, ctx } = await open("");
   assert.equal(reqs.filter(u => u.includes(".paid.json")).length, 0, "free view requested gated JSON");
-  assert.equal(await page.locator("#matrix tbody tr").count(), 3);
+  assert.equal(await page.locator("#matrix .drv-row").count(), 3);
   assert.ok(await page.locator(".ghost").count() === 1);
   const html = await page.content();
   for (const code of ["PIA", "VER", "LEC", "HAM", "ALB"]) assert.ok(!new RegExp(`>${code}<`).test(html), `${code} leaked into the free DOM`);
-  assert.match(await page.locator(".unlock").innerText(), /₹99 WEEKEND PASS[\s\S]*₹799 SEASON PASS/i);
-  assert.equal(await page.locator(".briefing li.locked").count() >= 2, true);
+  assert.match(await page.locator(".unlock").innerText(), /₹99[\s\S]*Weekend Pass[\s\S]*₹799[\s\S]*Season Pass/i);
+  assert.equal(await page.locator(".bcard.locked").count() >= 2, true);
   assert.deepEqual(errors, []); await ctx.close();
 });
 test("dark pitwall is the default; parchment toggle works", { skip }, async () => {
   const { page, ctx } = await open("");
   assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), "rgb(13, 14, 17)");
-  await page.getByLabel("Toggle dark and parchment theme").click();
+  await page.getByRole("link", { name: "Light / dark" }).click();
   assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), "rgb(244, 241, 234)");
   await ctx.close();
 });
 test("preview pass: full grid, full briefing, what-if reacts and is labelled assumed", { skip }, async () => {
   const { page, errors, ctx } = await open("?pass=1");
-  assert.ok(await page.locator("#matrix tbody tr").count() >= 20);
-  assert.ok(await page.locator(".briefing li").count() >= 4);
+  assert.ok(await page.locator("#matrix .drv-row").count() >= 20);
+  assert.ok(await page.locator(".bcard").count() >= 4);
   assert.match(await page.locator(".assumed").innerText(), /ASSUMED, NOT FITTED/);
-  const before = await page.locator("#matrix tbody tr:first-child td.win").innerText();
+  const before = await page.locator("#matrix .drv-row:first-child .win").innerText();
   await page.locator("#s-rain_pct").fill("100");
   await page.waitForTimeout(300);
-  assert.notEqual(before, await page.locator("#matrix tbody tr:first-child td.win").innerText());
-  assert.match(await page.locator(".briefing").innerText(), /TYRE STINT|TYRE DEGRADATION/i);
+  assert.notEqual(before, await page.locator("#matrix .drv-row:first-child .win").innerText());
+  assert.match(await page.locator("#briefing").innerText(), /TYRE STINT|TYRE DEGRADATION/i);
   assert.deepEqual(errors, []); await ctx.close();
 });
 test("checkout modal opens with both prices and a Google/preview step", { skip }, async () => {
   const { page, ctx } = await open("");
-  await page.locator(".bar .badge").click();
+  await page.locator(".bar .btn.primary").click();
   const dlg = page.locator("dialog#checkout");
   assert.match(await dlg.innerText(), /₹99[\s\S]*₹799/);
   await dlg.locator("button[data-product='weekend']").click();
-  await page.waitForSelector(".badge.live");           // demo: preview pass on
+  await page.waitForSelector(".status.live");           // demo: preview pass on
   await ctx.close();
 });
 test("receipts: honest cards, verified badge, no engineering noise on the front page", { skip }, async () => {
@@ -96,7 +96,7 @@ test("drawer holds the engineering detail; no betting copy anywhere", { skip }, 
 test("session switcher uses the pit-board labels", { skip }, async () => {
   const { page, ctx } = await open("");
   for (const t of ["PRE-WEEKEND", "POST-PRACTICE", "POST-QUALI", "SCORECARD"]) assert.ok(await page.getByRole("button", { name: t }).count());
-  await page.getByRole("button", { name: "SCORECARD" }).click();
+  await page.getByRole("button", { name: /SCORECARD/ }).click();
   await page.waitForSelector("text=Race result");
   await ctx.close();
 });
@@ -140,7 +140,7 @@ test("live mode, signed out: Supabase is never asked for gated snapshots", { ski
   const reqs = [];
   page.on("request", r => reqs.push(r.url()));
   await page.goto(base);
-  await page.waitForSelector(".board");
+  await page.waitForSelector(".hero");
   assert.ok(await page.locator(".unlock").isVisible());
   assert.match(await page.locator(".bar").first().innerText(), /Sign in with Google/i);
   const tables = await page.evaluate(() => window.__tables);

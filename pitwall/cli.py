@@ -28,9 +28,11 @@ FAST_MODELS = ["B0 grid slot", "B1 logistic", "M1 strength"]
 DEFAULT_EMBARGO = 10  # = predict.validation.DEFAULT_EMBARGO (not imported: keeps --help fast)
 
 
-def make_sources(openf1: bool = True, weather: bool = True) -> Any:
+def make_sources(openf1: bool = True, weather: bool = True, clean: bool = False) -> Any:
     """The data sources (tests replace this function with fakes)."""
     from .predict.service import default_sources
+    if clean:
+        return default_sources(openf1=False, weather=False, clean=True)
     return default_sources(openf1=openf1, weather=weather)
 
 
@@ -235,9 +237,16 @@ def _too_far(sources: Any, year: int, event: str, days: int | None) -> str:
     return ""
 
 
+def _clean_kw(args: argparse.Namespace) -> dict[str, bool]:
+    """{'clean': True} only when --licence-clean was given (keeps test fakes working)."""
+    return {"clean": True} if getattr(args, "licence_clean", False) else {}
+
+
 def _source_flags(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--no-openf1", action="store_true", help="skip OpenF1 (practice data)")
     parser.add_argument("--no-weather", action="store_true", help="skip Open-Meteo")
+    parser.add_argument("--licence-clean", action="store_true",
+                        help="use only f1db (CC BY 4.0): no Jolpica, OpenF1 or Open-Meteo")
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -342,7 +351,8 @@ def _predict(args: argparse.Namespace) -> tuple[str, int]:
         format_prediction, predict_race, resolve_event, save_prediction_plots,
     )
 
-    sources = make_sources(openf1=not args.no_openf1, weather=not args.no_weather)
+    sources = make_sources(openf1=not args.no_openf1, weather=not args.no_weather,
+                           **_clean_kw(args))
     year, event = resolve_event(sources, args.year, args.event, utcnow())
     far = _too_far(sources, year, event, args.within_days)
     if far:
@@ -465,7 +475,8 @@ def _dataset(args: argparse.Namespace) -> tuple[str, int]:
     from .predict.dataset import build_dataset, save_dataset
     from .predict.live import ToppedUpHistory
 
-    sources = make_sources(openf1=not args.no_openf1, weather=not args.no_weather)
+    sources = make_sources(openf1=not args.no_openf1, weather=not args.no_weather,
+                           **_clean_kw(args))
     now = utcnow()
     history = ToppedUpHistory(sources.history, sources.jolpica, [now.year - 1, now.year],
                               now=utcnow)
@@ -734,7 +745,8 @@ def _gate(args: argparse.Namespace) -> tuple[str, int]:
 def _report(args: argparse.Namespace) -> tuple[str, int]:
     from .report import build_race_report
 
-    sources = make_sources(openf1=not args.no_openf1, weather=not args.no_weather)
+    sources = make_sources(openf1=not args.no_openf1, weather=not args.no_weather,
+                           **_clean_kw(args))
     from .predict.service import resolve_event
     year, event = resolve_event(sources, args.year, args.event, utcnow())
     far = _too_far(sources, year, event, args.within_days)
