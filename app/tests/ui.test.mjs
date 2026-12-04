@@ -17,6 +17,11 @@ before(async () => {
   if (!pw) return;
   server = http.createServer((q, r) => {
     const path = q.url.split("?")[0];
+    if (path === "/config.js") {   // tests pin demo mode whatever the deployed config says
+      r.writeHead(200, { "content-type": "text/javascript" }).end(
+        `export const CONFIG = { mode: "demo", dataBase: "data/example", supabaseUrl: "", supabaseAnonKey: "", razorpayKeyId: "", apiBase: "", replayUrl: "#" };`);
+      return;
+    }
     const f = join(WEB, path === "/" ? "index.html" : path);
     if (!f.startsWith(WEB) || !existsSync(f)) { r.writeHead(404).end(); return; }
     r.writeHead(200, { "content-type": TYPES[extname(f)] ?? "text/plain" }).end(readFileSync(f));
