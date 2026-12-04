@@ -1,4 +1,4 @@
-# Deploys app/ (static web + Pages Functions) to Cloudflare Pages: free tier, commercial use allowed.
+# Deploys app/ (static web + Worker) to Cloudflare Pages: free tier, commercial use allowed.
 # Needs repo secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID; skipped without them.
 name: deploy-app
 on:
@@ -16,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - if: ${{ env.CF_TOKEN != '' }}
-        run: npx --yes wrangler@3 pages deploy web --project-name pitwall-passes --branch main
+        run: npx --yes wrangler@4 deploy
         working-directory: app
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
