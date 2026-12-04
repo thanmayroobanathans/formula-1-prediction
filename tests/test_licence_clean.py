@@ -50,3 +50,25 @@ def test_clean_record_is_commercially_ok_and_dirty_one_is_not():
     assert block["commercial_ok"] and not block["noncommercial_sources"]
     dirty = {"availability": {"has_forecast": 1}}
     assert not licence_block(dirty)["commercial_ok"]
+
+
+def test_clean_only_export_skips_old_non_clean_records(tmp_path):
+    import json
+    import shutil
+    from pathlib import Path
+
+    from pitwall.predict.fan_export import build_all
+
+    root = Path(__file__).resolve().parent.parent / "predictions"
+    src = tmp_path / "records"
+    src.mkdir()
+    for f in list(root.glob("2026-22-*.json")) + list(root.glob("2026-23-pre.json")):
+        shutil.copy(f, src / f.name)
+    out = tmp_path / "out"
+    info = build_all(src, out, clean_only=True)
+    index = json.loads((out / "index.json").read_text())
+    assert [g["gp_id"] for g in index["gps"]] == ["2026-23"]
+    assert info["scorecards"] == 0
+    assert not (out / "2026-22").exists()
+    free = json.loads((out / "2026-23" / "pre.free.json").read_text())
+    assert free["licence"]["commercial_ok"] is True

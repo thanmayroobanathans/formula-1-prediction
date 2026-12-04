@@ -79,6 +79,18 @@ def fetch_schedule(season: int) -> dict[str, str]:
             for r in races}
 
 
+def fetch_schedule_f1db(season: int) -> dict[str, str]:
+    """gp_id -> race start (ISO, UTC) from f1db (CC BY 4.0): the licence-clean timetable."""
+    from ..sources.f1db_results import F1dbResults
+    out = {}
+    for r in F1dbResults().get_schedule(season):
+        time = str(r.get("Time") or "13:00:00Z").replace("Z", "")
+        if len(time) == 5:
+            time += ":00"
+        out[f"{season}-{int(r['Round'])}"] = f"{r['Date']}T{time}+00:00"
+    return out
+
+
 def http_post(url: str, headers: Mapping[str, str], rows: list[dict[str, Any]]) -> None:
     req = urllib.request.Request(url, data=json.dumps(rows).encode("utf-8"), method="POST",
                                  headers=dict(headers))
@@ -121,6 +133,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="fan_publish")
     parser.add_argument("--export", type=Path, default=Path("export"))
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--clean", action="store_true",
+                        help="take the race timetable from f1db instead of Jolpica")
     args = parser.parse_args(argv)
     cleared = {s.strip() for s in os.environ.get("PITWALL_LICENCE_CLEARED", "").split(",") if s.strip()}
     url, key = os.environ.get("SUPABASE_URL", ""), os.environ.get("SUPABASE_SERVICE_KEY", "")
@@ -130,7 +144,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     index = json.loads((args.export / "index.json").read_text(encoding="utf-8"))
     schedule: dict[str, str] = {}
     for season in sorted({g["season"] for g in index["gps"]}):
-        schedule.update(fetch_schedule(season))
+        schedule.update(fetch_schedule_f1db(season) if args.clean else fetch_schedule(season))
     try:
         print(publish(args.export, url, key, cleared, schedule, dry_run=args.dry_run))
     except PublishBlocked as exc:
