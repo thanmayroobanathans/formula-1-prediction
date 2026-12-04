@@ -52,7 +52,7 @@ def collect(export: Path) -> tuple[list[dict[str, Any]], list[dict[str, Any]], l
     for g in index["gps"]:
         folder = export / g["gp_id"]
         gps.append({"id": g["gp_id"], "season": g["season"], "round": g["round"],
-                    "name": g["name"], "circuit": None, "race_date": g["race_date"]})
+                    "name": g["name"]})   # exactly the gps columns (race_start added later)
         for s in SESSIONS:
             for kind, bucket in (("free", free), ("paid", paid)):
                 path = folder / f"{s}.{kind}.json"
@@ -62,10 +62,7 @@ def collect(export: Path) -> tuple[list[dict[str, Any]], list[dict[str, Any]], l
                         raise ValueError(f"{path} is not a paid payload")
                     if kind == "free" and "drivers" in payload:
                         raise ValueError(f"{path}: a free payload must not carry the driver matrix")
-                    bucket.append({"gp_id": g["gp_id"], "session": s,
-                                   "revision": payload.get("revision", 1), "payload": payload})
-                    if payload.get("gp", {}).get("circuit"):
-                        gps[-1]["circuit"] = payload["gp"]["circuit"]
+                    bucket.append({"gp_id": g["gp_id"], "session": s, "payload": payload})
     return gps, free, paid
 
 
