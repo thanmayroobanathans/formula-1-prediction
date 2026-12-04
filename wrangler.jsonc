@@ -1,0 +1,13 @@
+{
+  // Root-level copy so Cloudflare Workers Builds works whichever directory it builds from.
+  // Keep in sync with app/wrangler.jsonc. Variables set in the dashboard are kept.
+  "name": "pitwall-passes",
+  "main": "app/src/worker.ts",
+  "compatibility_date": "2025-01-01",
+  "keep_vars": true,
+  "assets": {
+    "directory": "./app/web",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  }
+}
