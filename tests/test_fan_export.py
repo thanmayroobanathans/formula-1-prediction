@@ -17,6 +17,15 @@ def real_records():
     return [json.loads(p.read_text()) for p in sorted((ROOT / "predictions").glob("2026-22-*.json"))]
 
 
+def _qatar_dir(tmp_path):
+    import shutil
+    d = tmp_path / "qatar_records"
+    d.mkdir(exist_ok=True)
+    for f in (ROOT / "predictions").glob("2026-22-*.json"):
+        shutil.copy(f, d / f.name)
+    return d
+
+
 @pytest.fixture(scope="module")
 def qatar():
     return real_records()
@@ -156,7 +165,7 @@ def test_build_all_writes_the_files(qatar, tmp_path):
     results = tmp_path / "results"
     results.mkdir()
     (results / "2026-22.json").write_text((FIX / "qatar_2026_22_result.json").read_text())
-    info = fe.build_all(ROOT / "predictions", out, None, results, None, "t")
+    info = fe.build_all(_qatar_dir(tmp_path), out, None, results, None, "t")
     assert info["gps"] == 1 and info["scorecards"] == 1
     index = json.loads((out / "index.json").read_text())
     assert index["gps"][0]["sessions"] == ["pre", "practice", "quali", "race"]
@@ -169,7 +178,7 @@ def _export(tmp_path):
     results.mkdir(exist_ok=True)
     (results / "2026-22.json").write_text((FIX / "qatar_2026_22_result.json").read_text())
     out = tmp_path / "export"
-    fe.build_all(ROOT / "predictions", out, None, results, None, "t")
+    fe.build_all(_qatar_dir(tmp_path), out, None, results, None, "t")
     return out
 
 
@@ -238,7 +247,7 @@ def test_commercial_safe_strips_display_but_does_not_clear_the_licence(tmp_path)
     results.mkdir()
     (results / "2026-22.json").write_text((FIX / "qatar_2026_22_result.json").read_text())
     out = tmp_path / "safe"
-    fe.build_all(ROOT / "predictions", out, None, results, None, "t", safe=True)
+    fe.build_all(_qatar_dir(tmp_path), out, None, results, None, "t", safe=True)
     paid = json.loads((out / "2026-22" / "quali.paid.json").read_text())
     free = json.loads((out / "2026-22" / "quali.free.json").read_text())
     b = free["circuit_brief"]

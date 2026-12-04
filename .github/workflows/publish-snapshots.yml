@@ -17,10 +17,17 @@ jobs:
         with: { python-version: "3.12" }
       - run: pip install -e ".[dev]"
       - name: Build snapshots
-        run: python -m pitwall.predict.fan_export build --records predictions --out export --fetch-results
+        env:
+          CLEAN: ${{ vars.LICENCE_CLEAN }}
+        run: |
+          if [ "$CLEAN" = true ]; then
+            python -m pitwall.predict.fan_export build --records predictions --out export --clean-only
+          else
+            python -m pitwall.predict.fan_export build --records predictions --out export --fetch-results
+          fi
       - name: Publish
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
           PITWALL_LICENCE_CLEARED: ${{ vars.PITWALL_LICENCE_CLEARED }}
-        run: python -m pitwall.predict.fan_publish --export export
+        run: python -m pitwall.predict.fan_publish --export export ${{ vars.LICENCE_CLEAN == 'true' && '--clean' || '' }}

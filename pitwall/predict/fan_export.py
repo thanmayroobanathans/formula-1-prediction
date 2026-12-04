@@ -469,9 +469,11 @@ def commercial_safe(payload: dict[str, Any]) -> dict[str, Any]:
 def build_all(records_dir: Path, out: Path, features_dir: Path | None = None,
               results_dir: Path | None = None, validation: Mapping[str, Any] | None = None,
               now: str | None = None, fetch: bool = False,
-              safe: bool = False) -> dict[str, Any]:
+              safe: bool = False, clean_only: bool = False) -> dict[str, Any]:
     groups: dict[str, list[dict[str, Any]]] = {}
     for rec in load_records(records_dir):
+        if clean_only and rec.get("licence_mode") != "clean":
+            continue          # old records used non-commercial sources: never exported
         groups.setdefault(gp_key(rec), []).append(rec)
     index, scorecards = [], []
     for gp, recs in sorted(groups.items()):
@@ -522,9 +524,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     build.add_argument("--fetch-results", action="store_true", help="read results from Jolpica")
     build.add_argument("--commercial-safe", action="store_true",
                        help="strip weather / OpenF1-derived display fields (does not clear the licence gate)")
+    build.add_argument("--clean-only", action="store_true",
+                       help="export only licence-clean records (f1db only); no Jolpica results, "
+                            "no backtest validation context")
     args = parser.parse_args(argv)
     validation = None
-    if args.validation_json:
+    if args.clean_only:
+        args.fetch_results = False
+        validation = None
+    elif args.validation_json:
         validation = json.loads(args.validation_json.read_text(encoding="utf-8"))
     else:
         try:                       # the briefing builder parses reports/validation.md
@@ -533,7 +541,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         except Exception:  # noqa: BLE001 - optional context only
             validation = None
     info = build_all(args.records, args.out, args.features_dir, args.results_dir, validation,
-                     fetch=args.fetch_results, safe=args.commercial_safe)
+                     fetch=args.fetch_results, safe=args.commercial_safe, clean_only=args.clean_only)
     print(f"exported {info['gps']} Grand Prix, {info['scorecards']} scorecard(s) to {args.out}")
     return 0
 
