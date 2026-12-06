@@ -18,7 +18,7 @@ jobs:
       - run: pip install -e ".[dev]"
       - name: Build snapshots
         env:
-          CLEAN: ${{ vars.LICENCE_CLEAN }}
+          CLEAN: ${{ vars.LICENCE_CLEAN || 'true' }}   # licence-clean unless set to false
         run: |
           if [ "$CLEAN" = true ]; then
             python -m pitwall.predict.fan_export build --records predictions --out export --clean-only
@@ -30,4 +30,4 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
           PITWALL_LICENCE_CLEARED: ${{ vars.PITWALL_LICENCE_CLEARED }}
-        run: python -m pitwall.predict.fan_publish --export export ${{ vars.LICENCE_CLEAN == 'true' && '--clean' || '' }}
+        run: python -m pitwall.predict.fan_publish --export export ${{ (vars.LICENCE_CLEAN || 'true') == 'true' && '--clean' || '' }}
