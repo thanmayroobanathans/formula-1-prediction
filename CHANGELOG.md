@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased — Business edition (licence-clean)
+- `ingest/`: pitwall-ingest, the MIT licence-tagged data layer (f1db / Jolpica / FastF1 /
+  licensed-feed / weather adapters, per-row licence tags, commercial-only gate, stint-aware
+  lap cleaning, commit-reveal for paid predictions, admin dashboard; 64 tests).
+- `pitwall/sources/licensed_weekend.py`: licence-clean 'quali' predictions read this
+  weekend's grid from `weekend/` (licence-checked with pitwall-ingest) until f1db has it.
+  Records carry `sources` and `licence_tags`; the fan export licence block reads them.
+- Jolpica is now marked non-commercial (its terms: CC BY-NC-SA 4.0, commercial use only by
+  agreement). Publishing paid snapshots of non-clean records now also needs Jolpica cleared.
+- `reports/business_edition.md`: licence-clean matches the current engine on 2025
+  (pre 0.1268 vs 0.1272 win LL, quali 0.0960 vs 0.0960). `examples/backtest_clean_2025.py`.
+- CI: `ingest-tests.yml`; `tests.yml` and `predict.yml` install `./ingest`.
+
 ## Unreleased — Phases 17-18 and the limitations fixes
 - U1: one model for every moment (slot effects + strength + stage sharpness; options for
   decay, circuit archetypes, overtaking, pace x grid, wet sharpness) and the resumable

@@ -1,0 +1,62 @@
+# Copy to pitwall.toml. Defaults are conservative: only F1DB (CC BY 4.0) is on.
+data_dir = "data"
+
+[sources.f1db]
+enabled = true
+release = "latest"         # or a tag like "v2026.20.0"
+# path = "vendor/f1db-csv.zip"   # use a local copy instead of downloading
+
+[sources.jolpica]
+enabled = false            # CC BY-NC-SA 4.0: research only unless you hold an agreement
+commercial_agreement_ref = ""   # e.g. "JOLPICA-2027-001" once agreed with the maintainers
+
+[sources.fastf1]           # pip install pitwall-ingest[fastf1]; non-commercial data
+enabled = false
+sessions = ["R"]
+
+[sources.licensed_timing]  # your commercially licensed lap feed + license.json
+enabled = false
+path = "licensed/timing"
+
+[weather]
+adapter = "none"           # none | local | http
+max_gap_hours = 1.5
+
+[weather.local]            # e.g. ERA5 extracts per circuit: weather/<circuit_id>.parquet
+path = "weather"
+format = "era5"            # era5 (t2m, skt, d2m, u10, v10, tp, ssrd) | canonical
+
+# [weather.http]           # any PAID provider; a key is mandatory, free-tier hosts are blocked
+# source_name   = "MyWeatherCo Historical"
+# url_template  = "https://api.myweather.example/v2/history?lat={lat}&lon={lon}&start={start}&end={end}"
+# api_key_env   = "PITWALL_WEATHER_API_KEY"
+# response_path = "data.hourly"
+# layout        = "records"
+# agreement_ref = "MWC-PRO-1234"
+# attribution_text = "Weather data © MyWeatherCo, used under commercial licence."
+# [weather.http.field_map]
+# time_utc      = "timestamp"
+# air_temp_c    = "temp_c"
+# wind_speed_ms = "wind_kph:kmh_to_ms"
+# wind_dir_deg  = "wind_deg"
+# precip_mm_h   = "precip_mm"
+# humidity_pct  = "rh"
+# solar_wm2     = "ghi"
+
+[cleaning]
+exclude_lap1 = true
+slow_lap_factor = 1.07
+neutralized_factor = 1.15
+sc_restart_buffer_laps = 1
+min_stint_laps = 3
+fuel_start_kg = 100.0
+fuel_effect_s_per_kg = 0.03
+track_temp_solar_coeff = 0.025
+
+[predictions]
+sink = "local"                              # local | s3 | git
+local_dir = "~/.pitwall/private/predictions"  # must be OUTSIDE the public repo
+# s3_bucket = "pitwall-private-predictions"
+# git_repo_dir = "~/code/pitwall-predictions-private"
+public_history_dir = "public/history"
+embargo_hours = 2.0

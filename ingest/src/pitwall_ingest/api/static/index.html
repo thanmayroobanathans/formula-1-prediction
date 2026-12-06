@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>pitwall-ingest · admin</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="mark" aria-hidden="true"></span>
+      <div>
+        <h1>pitwall-ingest</h1>
+        <p class="sub">data layer admin · <span id="version">–</span></p>
+      </div>
+    </div>
+    <div class="top-right">
+      <span id="overall" class="pill pill-muted">checking…</span>
+      <button id="refresh" class="btn" type="button">Refresh</button>
+    </div>
+  </header>
+
+  <form id="auth" class="auth" hidden>
+    <label for="token">Admin token</label>
+    <input id="token" type="password" autocomplete="off" placeholder="PITWALL_ADMIN_TOKEN">
+    <button class="btn btn-primary" type="submit">Unlock</button>
+  </form>
+
+  <main id="main">
+    <section class="card" aria-labelledby="h-fresh">
+      <div class="card-head">
+        <h2 id="h-fresh">Data freshness</h2>
+        <span class="hint" id="fresh-now"></span>
+      </div>
+      <div class="stage-row" id="stages"></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>Source</th><th>Licence</th><th class="num">Partitions</th><th class="num">Rows</th>
+            <th>Latest</th><th class="num">Age</th><th>Status</th>
+          </tr></thead>
+          <tbody id="fresh-body"><tr><td colspan="7" class="empty">No data synced yet. Run <code>pitwall-ingest sync</code>.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="h-comp">
+      <div class="card-head">
+        <h2 id="h-comp">Licence compliance</h2>
+        <span id="comp-status" class="pill pill-muted">–</span>
+      </div>
+      <ul id="comp-warnings" class="warnings"></ul>
+      <div id="comp-sources" class="source-grid"></div>
+      <h3>Exports</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Mode</th><th>File</th><th class="num">Rows</th><th>Sources</th><th>Commercial</th><th>Check</th></tr></thead>
+          <tbody id="comp-exports"><tr><td colspan="6" class="empty">No exports yet.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="h-diag">
+      <div class="card-head">
+        <h2 id="h-diag">Lap-cleaning diagnostics</h2>
+        <div class="seg" role="group" aria-label="Mode">
+          <button type="button" data-mode="all" class="on">All sources</button>
+          <button type="button" data-mode="commercial">Commercial only</button>
+        </div>
+      </div>
+      <div class="diag-layout">
+        <div class="table-wrap races">
+          <table>
+            <thead><tr><th>Race</th><th>Lap source</th><th class="num">Laps</th><th class="num">Clean</th><th class="num">Weather</th></tr></thead>
+            <tbody id="diag-index"><tr><td colspan="5" class="empty">Run <code>pitwall-ingest clean</code>.</td></tr></tbody>
+          </table>
+        </div>
+        <div id="diag-detail" class="detail"><p class="empty">Select a race.</p></div>
+      </div>
+    </section>
+  </main>
+  <footer class="foot">Read-only. Prediction outputs are never served here.</footer>
+</body>
+</html>

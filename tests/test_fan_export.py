@@ -105,10 +105,13 @@ def test_grid_penalty_inputs_only_after_qualifying(qatar, grid):
 
 def test_licence_guard_marks_noncommercial_sources(qatar):
     block = fe.licence_block(next(r for r in qatar if r["moment"] == "quali"))
-    assert set(block["noncommercial_sources"]) == {"openf1", "open-meteo"}
-    assert not block["commercial_ok"] and block["check_sources"] == ["jolpica"]
-    clean = {"availability": {}, "context": {}}
-    assert fe.licence_block(clean)["noncommercial_sources"] == []
+    # Jolpica's terms: CC BY-NC-SA 4.0, commercial use only by agreement -> not commercial
+    assert set(block["noncommercial_sources"]) == {"openf1", "open-meteo", "jolpica"}
+    assert not block["commercial_ok"] and block["check_sources"] == []
+    no_extras = {"availability": {}, "context": {}}  # still f1db + Jolpica
+    assert fe.licence_block(no_extras)["noncommercial_sources"] == ["jolpica"]
+    clean = {"licence_mode": "clean", "sources": ["f1db"]}
+    assert fe.licence_block(clean)["commercial_ok"]
 
 
 def test_takeaways_are_data_driven_and_capped(qatar, grid):
@@ -204,7 +207,7 @@ def test_publish_is_blocked_until_licences_are_cleared(tmp_path):
 
 def test_cleared_publish_sends_free_and_paid_to_separate_tables(tmp_path):
     fp, sent = _publisher(), []
-    summary = fp.publish(_export(tmp_path), "https://x.supabase.co/", "SERVICE", {"openf1", "open-meteo"},
+    summary = fp.publish(_export(tmp_path), "https://x.supabase.co/", "SERVICE", {"openf1", "open-meteo", "jolpica"},
                          SCHEDULE, post=lambda url, headers, rows: sent.append((url, headers, rows)))
     assert summary == {"gps": 1, "free": 4, "paid": 3, "dry_run": False}
     urls = [u for u, _, _ in sent]

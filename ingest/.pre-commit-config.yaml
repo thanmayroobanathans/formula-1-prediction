@@ -1,0 +1,9 @@
+repos:
+  - repo: local
+    hooks:
+      - id: no-unrevealed-predictions
+        name: block unrevealed predictions
+        entry: python scripts/check_no_predictions.py
+        language: system
+        pass_filenames: false
+        always_run: true
