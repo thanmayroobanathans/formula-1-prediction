@@ -12,6 +12,8 @@
 - `reports/business_edition.md`: licence-clean matches the current engine on 2025
   (pre 0.1268 vs 0.1272 win LL, quali 0.0960 vs 0.0960). `examples/backtest_clean_2025.py`.
 - CI: `ingest-tests.yml`; `tests.yml` and `predict.yml` install `./ingest`.
+- Licence-clean is now the default for `predict.yml` and `publish-snapshots.yml`; set the
+  repository variable `LICENCE_CLEAN=false` for the research (non-commercial) mode.
 
 ## Unreleased — Phases 17-18 and the limitations fixes
 - U1: one model for every moment (slot effects + strength + stage sharpness; options for
