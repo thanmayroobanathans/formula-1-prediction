@@ -24,8 +24,7 @@ from pathlib import Path
 from typing import Any
 
 from ..errors import PitwallError
-from .base import Record, parse_time_to_seconds
-from .f1db_results import F1dbResults
+from .base import Record, ResultsSource, parse_time_to_seconds
 
 DEFAULT_DIR = Path(os.environ.get("PITWALL_WEEKEND_DIR", "weekend"))
 SOURCE_ID = "weekend-feed"
@@ -51,7 +50,7 @@ def load_tag(directory: Path) -> dict[str, Any]:
 class LicensedWeekendResults:
     """ResultsSource: f1db, plus this weekend's qualifying from the licensed folder."""
 
-    def __init__(self, base: F1dbResults, directory: Path | str = DEFAULT_DIR,
+    def __init__(self, base: ResultsSource, directory: Path | str = DEFAULT_DIR,
                  commercial_only: bool = True) -> None:
         self.base = base
         self.directory = Path(directory)
