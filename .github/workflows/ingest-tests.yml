@@ -1,0 +1,28 @@
+name: ingest-tests
+on:
+  push:
+    paths: ["ingest/**", ".github/workflows/ingest-tests.yml"]
+  pull_request:
+    paths: ["ingest/**", ".github/workflows/ingest-tests.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ingest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - run: pytest
+      - name: Demo + licence gate smoke test
+        run: |
+          pitwall-ingest --data-dir /tmp/demo demo
+          pitwall-ingest verify /tmp/demo/export/commercial/plackett_luce_races.parquet
+          ! pitwall-ingest verify /tmp/demo/export/all/plackett_luce_races.parquet

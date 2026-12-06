@@ -57,6 +57,8 @@ jobs:
           restore-keys: pitwall-
       - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
       - run: pip install -e ".[ml]"
+      - name: Licence layer (pitwall-ingest, used by the licence-clean business edition)
+        run: pip install -e ./ingest
       - name: Which race and moment
         id: what
         run: |
@@ -73,7 +75,8 @@ jobs:
           EVENT: ${{ steps.what.outputs.event }}
           TAG: ${{ inputs.tag }}
           # Set the repository variable LICENCE_CLEAN=true for the paid product: f1db only
-          # (CC BY 4.0), no Jolpica / OpenF1 / Open-Meteo. 'practice' then has no data.
+          # (CC BY 4.0), no Jolpica / OpenF1 / Open-Meteo. 'quali' also reads this weekend's
+          # grid from weekend/ (licence-checked, see weekend/README.md) until f1db has it.
           CLEAN: ${{ vars.LICENCE_CLEAN }}
         run: |
           pitwall-f1 predict "$YEAR" "$EVENT" --moment "$MOMENT" --within-days 4 \

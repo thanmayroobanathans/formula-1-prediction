@@ -63,8 +63,8 @@ MODEL_LABELS = {
 SOURCES = {
     "f1db": {"name": "f1db", "licence": "CC BY 4.0", "commercial": "yes",
              "note": "attribution required"},
-    "jolpica": {"name": "Jolpica-F1", "licence": "check the Jolpica / Ergast terms",
-                "commercial": "check", "note": ""},
+    "jolpica": {"name": "Jolpica-F1", "licence": "CC BY-NC-SA 4.0 (API terms: non-commercial "
+                "use only without an agreement)", "commercial": "no", "note": "results, laps"},
     "openf1": {"name": "OpenF1", "licence": "CC BY-NC-SA 4.0", "commercial": "no",
                "note": "practice pace, track temperature, safety-car history"},
     "open-meteo": {"name": "Open-Meteo", "licence": "free tier: non-commercial only",
@@ -121,11 +121,25 @@ def sources_used(record: Mapping[str, Any]) -> list[str]:
     return used
 
 
+def source_meta(record: Mapping[str, Any], source: str) -> dict[str, Any]:
+    """Licence facts of one source: the fixed table, or the record's own licence tag
+    (business-edition feeds carry a pitwall-ingest LicenseTag). Unknown -> not commercial."""
+    if source in SOURCES:
+        return SOURCES[source]
+    tag = (record.get("licence_tags") or {}).get(source)
+    if not tag:
+        return {"name": source, "licence": "unknown", "commercial": "no", "note": "no licence tag"}
+    return {"name": tag.get("source_name", source), "licence": tag.get("license_type", "unknown"),
+            "commercial": "yes" if tag.get("commercial_allowed") else "no",
+            "note": tag.get("attribution_text", "")}
+
+
 def licence_block(record: Mapping[str, Any]) -> dict[str, Any]:
     used = sources_used(record)
-    blockers = [s for s in used if SOURCES[s]["commercial"] == "no"]
-    check = [s for s in used if SOURCES[s]["commercial"] == "check"]
-    return {"sources": [{"id": s, **SOURCES[s]} for s in used],
+    meta = {s: source_meta(record, s) for s in used}
+    blockers = [s for s in used if meta[s]["commercial"] == "no"]
+    check = [s for s in used if meta[s]["commercial"] == "check"]
+    return {"sources": [{"id": s, **meta[s]} for s in used],
             "noncommercial_sources": blockers, "check_sources": check,
             "commercial_ok": not blockers}
 

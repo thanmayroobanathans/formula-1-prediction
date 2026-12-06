@@ -48,8 +48,12 @@ def default_sources(openf1: bool = True, weather: bool = True, clean: bool = Fal
     from ..sources.f1db import F1dbLoader
     if clean:
         from ..sources.f1db_results import F1dbResults
+        from ..sources.licensed_weekend import DEFAULT_DIR, LicensedWeekendResults
         loader = F1dbLoader()
-        return Sources(loader, F1dbResults(loader), None, None, None, clean=True)
+        results: ResultsSource = F1dbResults(loader)
+        if DEFAULT_DIR.exists():  # business edition: this weekend's grid from a licensed feed
+            results = LicensedWeekendResults(results, DEFAULT_DIR, commercial_only=True)
+        return Sources(loader, results, None, None, None, clean=True)
     from ..sources.jolpica import JolpicaClient
     from ..sources.openf1 import OpenF1Client
     from ..sources.openmeteo import OpenMeteoClient
@@ -129,7 +133,11 @@ def predict_race(year: int, event: str, moment: str, sources: Sources,
     record["context"] = race_context(live)
     if sources.clean:
         record["licence_mode"] = "clean"
-        record["sources"] = ["f1db"]
+        used = getattr(sources.jolpica, "sources_used", None)
+        record["sources"] = used() if callable(used) else ["f1db"]
+        tags = getattr(sources.jolpica, "licence_tags", None)
+        if callable(tags) and tags():
+            record["licence_tags"] = tags()
     if tag:
         record["tag"] = tag
         record["notes"] = [*record.get("notes", []),

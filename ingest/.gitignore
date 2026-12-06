@@ -1,0 +1,22 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+dist/
+build/
+*.egg-info/
+
+# data never goes in git
+data/
+demo-data/
+licensed/
+weather/
+
+# paid outputs: never in the public repo (see LICENSING.md §4)
+predictions/
+**/predictions/
+*.prediction.json
+
+# local config may hold agreement refs / bucket names
+pitwall.toml
+.env
