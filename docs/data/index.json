@@ -1,6 +1,13 @@
 {
  "races": [
   {
+   "file": "race-2026-23.json",
+   "year": 2026,
+   "round": 23,
+   "event": "United Arab Emirates",
+   "date": "2026-12-06"
+  },
+  {
    "file": "race-2026-22.json",
    "year": 2026,
    "round": 22,
