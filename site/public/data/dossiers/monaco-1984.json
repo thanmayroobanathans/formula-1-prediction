@@ -1,0 +1,11 @@
+{
+  "raceId": "monaco-1984",
+  "title": "Monaco, 3 June 1984",
+  "demo": true,
+  "car": "Toleman TG184 · Hart turbo",
+  "weather": "Heavy rain · start delayed 45 min",
+  "gridToFinish": "P13 → P2 (result backdated)",
+  "safetyCar": "Red flag lap 32 · counted back to lap 31",
+  "strategy": "Wet start on full wets, no scheduled stop; the race was stopped before half distance.",
+  "notes": "Demo dossier from the historical record. Live dossiers use the same format."
+}

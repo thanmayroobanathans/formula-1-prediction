@@ -1,0 +1,11 @@
+{
+ "raceId": "2026-23",
+ "title": "Abu Dhabi, 2026-12-06",
+ "car": "Yas Marina \u00b7 round 23, 2026",
+ "weather": "Weather is not part of the licence-clean data feed; model assumes a dry race.",
+ "gridToFinish": "Best expected finish: VER (P3.1) \u00b7 grid not set yet, pre-weekend strength only",
+ "safetyCar": "Highest retirement risk STR 31% vs field 12%",
+ "strategy": "Podium picks: VER (77%), ANT (56%), NOR (48%).",
+ "notes": "Statistical forecast for information only. Not betting advice. Not affiliated with Formula 1.",
+ "pdfUrl": "https://github.com/thanmayroobanathans/formula-1-prediction/releases"
+}
