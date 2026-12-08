@@ -72,30 +72,3 @@ def test_clean_only_export_skips_old_non_clean_records(tmp_path):
     assert not (out / "2026-22").exists()
     free = json.loads((out / "2026-23" / "pre.free.json").read_text())
     assert free["licence"]["commercial_ok"] is True
-
-
-def test_publisher_rows_match_the_supabase_columns(tmp_path):
-    import re
-    import shutil
-    from pathlib import Path
-
-    from pitwall.predict.fan_export import build_all
-    from pitwall.predict.fan_publish import collect
-
-    root = Path(__file__).resolve().parent.parent
-    sql = (root / "app/supabase/migrations/0001_init.sql").read_text()
-
-    def columns(table):
-        body = re.search(rf"create table {table} \((.*?)\n\);", sql, re.S).group(1)
-        return {ln.split()[0] for ln in body.splitlines()
-                if ln.strip() and not ln.strip().startswith(("--", "primary", "unique", "check"))}
-
-    src = tmp_path / "r"
-    src.mkdir()
-    shutil.copy(root / "predictions" / "2026-23-pre.json", src)
-    build_all(src, tmp_path / "e", clean_only=True)
-    gps, free, paid = collect(tmp_path / "e")
-    gps[0]["race_start"] = "2026-12-06T13:00:00+00:00"
-    assert set(gps[0]) <= columns("gps")
-    assert set(free[0]) <= columns("snapshot_free")
-    assert set(paid[0]) <= columns("snapshot_paid")

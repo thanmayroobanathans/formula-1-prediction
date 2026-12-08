@@ -1,13 +1,6 @@
 {
-  // Worker + static assets. Secrets (set in the Cloudflare dashboard, never here):
-  // RAZORPAY_WEBHOOK_SECRET, RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, SUPABASE_URL, SUPABASE_SERVICE_KEY
+  // Static site only: no Worker code, no secrets. Served from web/.
   "name": "pitwall-passes",
-  "main": "src/worker.ts",
   "compatibility_date": "2025-01-01",
-  "keep_vars": true,
-  "assets": {
-    "directory": "./web",
-    "binding": "ASSETS",
-    "run_worker_first": ["/api/*"]
-  }
+  "assets": { "directory": "./web" }
 }

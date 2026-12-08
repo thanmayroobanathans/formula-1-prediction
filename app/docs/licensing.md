@@ -18,7 +18,7 @@ snapshot carries a `licence` block naming those sources. Do not set the variable
 hold the permission in writing.
 
 ## 2. Public records leak the grid
-`predictions/*.json` and `docs/data/briefing.json` are public. The Pages site reveals full pages only 26 hours after race day, but the raw files still expose the matrix. Stop committing current-weekend records (publish to Supabase) before taking money. The bundled `web/data/example/*.paid.json` are demo data from an already-run race.
+`predictions/*.json` and `docs/data/briefing.json` are public. The Pages site reveals full pages only 26 hours after race day, but the raw files still expose the matrix. With the free model this is no longer a paywall concern. (Superseded: forecasts are now public by design.)
 
 ## 3. Honesty rules the product keeps
 - After qualifying the live model is the grid-slot baseline (B0). The scorecard shows
@@ -28,7 +28,7 @@ hold the permission in writing.
 - Intervals are Monte Carlo error only; model uncertainty is stated as not estimated.
 
 ## 4. Before launch
-Written data permissions; a lawyer/CA (GST, trademarks, Razorpay KYC); operator details in `web/legal/*.html`. `fan_publish.py` fails closed unless `PITWALL_LICENCE_CLEARED` lists the sources. No betting content, ever.
+Written data permissions; a lawyer/CA if you ever take money beyond voluntary support (tax, trademarks). The site export only includes licence-clean records. No betting content, ever.
 
 
 ## Licence-clean mode (`--licence-clean`)
@@ -48,3 +48,14 @@ and `reports/` backtests built with OpenF1/Open-Meteo/Jolpica stay non-clean and
 be sold; the cached backtest parquet used for calibration was built with them, so re-run
 `train` in clean mode before claiming accuracy numbers; this is a data-source change, not
 legal advice - confirm f1db attribution is shown and get a lawyer to review.
+
+
+## Update: free and open (no sales)
+
+The site no longer sells anything. All forecasts are free, and an optional voluntary support link
+(a gift that buys no access) may be shown. Only licence-clean records are exported to the site
+(`fan_export build --clean-only`), and race results for the receipts come from f1db, so no
+OpenF1, Open-Meteo or Jolpica data is used. Donations are still money received, so the safest rule
+remains: do not add a non-commercial source (OpenF1, Open-Meteo free tier) back unless its owner
+gives written permission. The f1db credit (CC BY 4.0) appears in the footer and on the
+Non-affiliation and credits page.

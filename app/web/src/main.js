@@ -4,7 +4,6 @@ import { CONFIG } from "../config.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const pct = (x, d = 1) => (x * 100).toFixed(d) + "%";
-const inr = p => "₹" + (p / 100).toFixed(0);
 const TEAM = { Mercedes: "#27F4D2", McLaren: "#FF8000", "Red Bull": "#3671C6", Ferrari: "#E8002D", Williams: "#64C4FF",
   "Racing Bulls": "#6692FF", "Aston Martin": "#229971", Haas: "#B6BABD", Audi: "#F50537", Cadillac: "#C8C8C8", Alpine: "#0093CC" };
 const teamColor = t => TEAM[t] ?? "#9AA0AB";
@@ -28,7 +27,7 @@ const ICON = {
   receipts: '<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>',
   replay: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l6 3.5-6 3.5z"/></svg>' };
 
-const S = { index: null, gp: null, stage: null, free: null, paid: null, scorecards: [], products: [], route: "home",
+const S = { index: null, gp: null, stage: null, free: null, paid: null, scorecards: [], route: "home",
             whatif: { rain_pct: null, sc_pct: null, penalties: {} }, timer: null };
 
 function theme() { let t = null; try { t = localStorage.getItem("pw-theme"); } catch { /* blocked */ } if (t) document.documentElement.dataset.theme = t; }
@@ -61,11 +60,8 @@ function topbar() {
     h("label", { class: "sr", for: "gp" }, "Grand Prix"),
     h("select", { id: "gp", onchange: e => pick(e.target.value, S.stage) },
       gps.map(g => h("option", { value: g.gp_id, selected: g.gp_id === S.gp }, `${g.season} · ${g.name.replace(" Grand Prix", " GP")}`))),
-    S.paid ? h("span", { class: "status live" }, "PASS ACTIVE") : h("button", { class: "btn primary", onclick: () => openCheckout() }, "Unlock"),
-    api.live() && (api.signedIn() ? h("button", { class: "pillbtn", onclick: () => api.signOut() }, "Sign out") : h("button", { class: "pillbtn", onclick: googleIn }, "Sign in with Google"))));
+    CONFIG.supportUrl ? h("a", { class: "btn primary", href: CONFIG.supportUrl, target: "_blank", rel: "noopener" }, "☕ Support") : null));
 }
-async function togglePreview(on) { api.setPreview(on); await pick(S.gp, S.stage); }
-async function googleIn() { try { await api.signInGoogle(); } catch (e) { toast(e.message); } }
 
 function tabbar() {
   const link = (r, label, icon) => h("a", { href: r === "home" ? "#/" : `#/${r}`, "aria-current": S.route === r ? "page" : null, html: icon + `<span>${label}</span>` });
@@ -74,10 +70,11 @@ function tabbar() {
 }
 function footer() {
   return h("footer", { class: "site" }, h("div", { class: "wrap" },
-    h("div", { class: "foot-links" }, ["terms", "privacy", "refunds", "disclaimer"].map(p =>
-      h("a", { href: `legal/${p}.html` }, { terms: "Terms", privacy: "Privacy", refunds: "Refund policy", disclaimer: "Non-affiliation" }[p])),
+    h("div", { class: "foot-links" }, ["terms", "privacy", "disclaimer"].map(p =>
+      h("a", { href: `legal/${p}.html` }, { terms: "Terms", privacy: "Privacy", disclaimer: "Non-affiliation & credits" }[p])),
+      CONFIG.supportUrl ? h("a", { href: CONFIG.supportUrl, target: "_blank", rel: "noopener" }, "☕ Support the project") : null,
       h("a", { href: "#", onclick: e => { e.preventDefault(); toggleTheme(); } }, "Light / dark")),
-    "Independent motorsport race-strategy analytics. Forecasts are statistical, not guarantees. Not affiliated with, endorsed by or connected to Formula 1, the FIA or any team. Open-source engine: ",
+    "Independent motorsport race-strategy analytics. Forecasts are statistical, not guarantees. Not affiliated with, endorsed by or connected to Formula 1, the FIA or any team. Free and open source. Race data: F1DB (CC BY 4.0). Engine: ",
     h("a", { href: "https://github.com/thanmayroobanathans/formula-1-prediction" }, "pitwall-f1"), "."));
 }
 
@@ -120,9 +117,9 @@ function hero() {
 
 // ---------- briefing ----------
 function briefing() {
-  const f = S.free, n = f.locked?.briefing_items ?? 0;
+  const f = S.free;
   const sec = h("section", { class: "sec", id: "briefing" }, h("div", { class: "head" }, h("h3", {}, "Pitwall briefing"),
-    h("small", {}, S.paid ? "Full brief" : `1 of ${Math.max(n, 1)} lines free`)));
+    h("small", {}, "What stands out in this forecast")));
   const grid = h("div", { class: "brief" });
   const card = (tag, text, cls = "") => h("div", { class: "bcard " + cls }, h("div", { class: "tag" }, tag), h("p", {}, text));
   if (S.paid) {
@@ -130,7 +127,6 @@ function briefing() {
     for (const m of S.paid.coverage.missing) grid.append(card(m.replaceAll("_", " ").toUpperCase(), "Not yet measured. Shown so you know what this briefing does not cover.", "nm"));
   } else {
     if (f.teaser) { const [tag, ...rest] = f.teaser.text.split(": "); grid.append(card(tag, rest.join(": "))); }
-    for (let i = 1; i < Math.max(n, 3); i++) grid.append(card("LOCKED", "Pace advantage and qualifying-to-race delta for the whole field.", "locked"));
   }
   sec.append(grid);
   return sec;
@@ -151,23 +147,11 @@ function row(pos, r, extra = "") {
 function matrix() {
   const f = S.free;
   const sec = h("section", { class: "sec", id: "matrix" }, h("div", { class: "head" }, h("h3", {}, "Full grid"),
-    h("small", {}, S.paid ? "Win · podium · points · DNF for every driver" : "Top 3 free · the other 17 are in the pass")));
+    h("small", {}, "Win · podium · points · DNF for every driver")));
   const list = h("ol", { class: "rows" });
   if (!S.paid) {
     f.top3.forEach(t => list.append(row(t.rank, t)));
-    sec.append(list);
-    const hidden = Math.min(f.locked?.hidden_drivers ?? 17, 7), widths = [78, 61, 52, 47, 39, 33, 29];
-    const ghost = h("div", { class: "ghost", "aria-hidden": "true" }, Array.from({ length: hidden }, (_, i) =>
-      h("div", {}, h("span", {}, `${i + 4}`), h("i", { class: "w", style: `width:${widths[i % widths.length]}%` }), h("i"))));
-    const price = k => inr(S.products.find(p => p.kind === k)?.price_paise ?? 0);
-    sec.append(h("div", { class: "gate" }, ghost, h("div", { class: "unlock" }, h("div", { class: "card" },
-      h("div", { class: "kicker", style: "justify-content:center" }, "P4–P20 locked"),
-      h("h3", {}, "Unlock the full 20-driver grid"),
-      h("p", {}, "Every driver's win, podium, points and retirement odds, the full pitwall briefing and the strategy lab."),
-      h("div", { class: "row" },
-        h("button", { class: "btn primary big", onclick: () => openCheckout("weekend") }, `${price("weekend")} · Weekend Pass`),
-        h("button", { class: "btn big", onclick: () => openCheckout("season") }, `${price("season")} · Season Pass`)),
-      h("p", { class: "fine" }, "One-off payment. No subscription.")))));
+    sec.append(list, h("p", { class: "note" }, "The full grid was not published for this session."));
     return sec;
   }
   const rows = scenario(S.paid.drivers, S.paid.whatif, S.whatif).map(r => ({ ...S.paid.drivers.find(d => d.code === r.code), ...r, base: S.paid.drivers.find(d => d.code === r.code).win }));
@@ -189,10 +173,7 @@ function movers() {
 function lab() {
   const sec = h("section", { class: "sec", id: "whatif" }, h("div", { class: "head" }, h("h3", {}, "Race scenario controls"), h("small", {}, "Simulation parameters · recalculates in your browser")));
   if (!S.paid) {
-    sec.append(h("div", { class: "lockedlab" },
-      h("p", { style: "margin:0" }, "Slide rain probability and safety-car risk, simulate grid penalties, and watch every driver's win, podium and points odds move."),
-      h("div", { class: "fake", "aria-hidden": "true" }, h("i"), h("i"), h("i")),
-      h("button", { class: "btn primary", onclick: () => openCheckout() }, "Unlock the strategy lab")));
+    sec.append(h("p", { class: "note" }, "Scenario data was not published for this session."));
     return sec;
   }
   const w = S.paid.whatif;
@@ -208,7 +189,7 @@ function lab() {
       h("div", { class: "pens" }, w.drivers.slice().sort((a, b) => b.score - a.score).slice(0, 8).map(d => h("label", {}, d.code,
         h("input", { type: "number", min: 0, max: 20, value: S.whatif.penalties[d.code] ?? 0, "aria-label": `${d.code} grid penalty`,
           oninput: e => { S.whatif.penalties[d.code] = Math.max(0, Math.min(20, +e.target.value || 0)); redrawMatrix(); } }))))));
-  } else panel.append(h("p", { class: "note" }, "Grid penalties unlock once the starting grid is set (post-quali)."));
+  } else panel.append(h("p", { class: "note" }, "Grid penalties become available once the starting grid is set (post-quali)."));
   panel.append(movers(), h("button", { class: "btn", onclick: () => { S.whatif = { rain_pct: w.neutral.rain_pct, sc_pct: w.neutral.sc_pct, penalties: {} }; render(); } }, "Reset"));
   sec.append(panel);
   return sec;
@@ -252,35 +233,6 @@ function hood() {
     S.paid ? h("p", { class: "note mono" }, `Checks: Σwin ${S.paid.checks.sum_win}, Σpodium ${S.paid.checks.sum_podium}, NaN ${S.paid.checks.nan_count}.`) : null)));
 }
 
-// ---------- checkout ----------
-function openCheckout(focus) {
-  $("#checkout")?.remove();
-  const dlg = h("dialog", { id: "checkout", "aria-labelledby": "co-title" });
-  const feats = { weekend: ["Full 20-driver win / podium / points / DNF grid", "Complete pitwall briefing, every session", "Strategy lab: rain, safety car, grid penalties"],
-                  season: ["Everything in the Weekend Pass", "Every race of the season", "Pre → Practice → Quali shifts and receipts"] };
-  const plans = h("div", { class: "plans" }, S.products.map(p => h("div", { class: "plan" + (p.kind === "season" ? " best" : "") },
-    h("h4", {}, p.title), h("div", { class: "price num" }, inr(p.price_paise)), h("ul", {}, (feats[p.kind] ?? []).map(x => h("li", {}, x))),
-    h("button", { class: "btn primary big", "data-product": p.id, onclick: () => pay(p, dlg) }, api.live() ? (api.signedIn() ? "Pay with UPI / card" : "Sign in with Google to buy") : "Preview this pass"),
-    h("div", { class: "tbc" }, p.kind === "weekend" ? `One race weekend: ${S.free?.gp.name ?? ""}` : "One-off payment, no subscription"))));
-  dlg.append(h("div", { class: "dh" }, h("h3", { id: "co-title" }, "Unlock the pitwall"), h("button", { class: "pillbtn", onclick: () => dlg.close(), "aria-label": "Close" }, "✕")),
-    h("div", { class: "db" }, plans, h("p", { class: "note" }, api.live()
-      ? ["Secure payment by Razorpay (UPI, cards, netbanking). Access unlocks as soon as the payment is confirmed. See the ", h("a", { href: "legal/refunds.html" }, "refund policy"), "."]
-      : "Demo mode: no payment is taken. These buttons switch on a local preview pass.")));
-  document.body.append(dlg); dlg.showModal();
-  if (focus) dlg.querySelector(`[data-product^="${focus}"]`)?.focus();
-}
-async function pay(p, dlg) {
-  try {
-    if (api.live() && !api.signedIn()) { await api.signInGoogle(); return; }
-    const out = await api.buy(p.id, S.gp);
-    dlg.close();
-    if (out === "demo") { await pick(S.gp, S.stage); toast("Preview pass on. No payment taken in demo mode."); return; }
-    toast("Payment received. Unlocking…");
-    for (let i = 0; i < 12; i++) { await new Promise(r => setTimeout(r, 1500)); await pick(S.gp, S.stage); if (S.paid) return; }
-    toast("Still confirming: access appears as soon as the payment is verified.");
-  } catch (e) { toast(e.message || "Payment did not complete"); }
-}
-
 // ---------- render ----------
 function result() {
   const res = S.free.scorecard.result;
@@ -300,22 +252,17 @@ function render() {
     else main.append(briefing(), matrix(), lab());
   }
   main.append(hood());
-  const demo = api.live() ? null : h("div", { class: "demo-flag" }, "Demo · example data from public Qatar 2026 records · no payments · " +
-    (S.paid ? "preview pass on" : "free view"));
-  root.append(...[demo, topbar(), main, footer(), tabbar()].filter(Boolean));
+  root.append(topbar(), main, footer(), tabbar());
 }
 
 async function boot() {
   theme();
   try {
-    await api.init();
-    [S.index, S.scorecards, S.products] = await Promise.all([api.loadIndex(), api.loadScorecards(), api.loadProducts()]);
+    [S.index, S.scorecards] = await Promise.all([api.loadIndex(), api.loadScorecards()]);
     const params = new URLSearchParams(location.search);
-    if (params.get("pass") === "1" && !api.live()) api.setPreview(true);
     const g = S.index.gps.at(-1);
     await pick(params.get("gp") ?? g.gp_id, params.get("stage") ?? g.sessions.filter(s => s !== "race").at(-1));
     addEventListener("hashchange", render);
-    document.addEventListener("pw-auth", () => pick(S.gp, S.stage));
   } catch (e) { $("#app").replaceChildren(h("p", { class: "wrap" }, "Could not load the pit board. ", String(e.message ?? e))); }
 }
 boot();

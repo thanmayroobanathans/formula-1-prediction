@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { scenario, penalisedGrid } from "../web/src/whatif.js";
 
-const load = n => JSON.parse(readFileSync(new URL(`../web/data/example/2026-22/${n}.paid.json`, import.meta.url), "utf8"));
+const load = n => JSON.parse(readFileSync(new URL(`./fixtures/site-data/2026-22/${n}.paid.json`, import.meta.url), "utf8"));
 const snap = load("quali");
 const pub = snap.drivers;
 const sum = (rows, k) => rows.reduce((a, r) => a + r[k], 0);

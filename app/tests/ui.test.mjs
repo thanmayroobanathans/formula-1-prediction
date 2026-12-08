@@ -7,6 +7,7 @@ import { extname, join } from "node:path";
 import { createRequire } from "node:module";
 
 const WEB = new URL("../web/", import.meta.url).pathname;
+const FIX = new URL("./fixtures/site-data/", import.meta.url).pathname;
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json" };
 let pw = null;
 try { pw = createRequire(import.meta.url)("playwright"); } catch { /* not installed */ }
@@ -17,10 +18,15 @@ before(async () => {
   if (!pw) return;
   server = http.createServer((q, r) => {
     const path = q.url.split("?")[0];
-    if (path === "/config.js") {   // tests pin demo mode whatever the deployed config says
+    if (path === "/config.js") {   // tests pin the data folder and a support link
       r.writeHead(200, { "content-type": "text/javascript" }).end(
-        `export const CONFIG = { mode: "demo", dataBase: "data/example", supabaseUrl: "", supabaseAnonKey: "", razorpayKeyId: "", apiBase: "", replayUrl: "#" };`);
+        `export const CONFIG = { dataBase: "fixtures", supportUrl: "https://example.test/coffee", replayUrl: "#" };`);
       return;
+    }
+    if (path.startsWith("/fixtures/")) {
+      const g = join(FIX, path.slice("/fixtures/".length));
+      if (!g.startsWith(FIX) || !existsSync(g)) { r.writeHead(404).end(); return; }
+      r.writeHead(200, { "content-type": "application/json" }).end(readFileSync(g)); return;
     }
     const f = join(WEB, path === "/" ? "index.html" : path);
     if (!f.startsWith(WEB) || !existsSync(f)) { r.writeHead(404).end(); return; }
@@ -43,16 +49,30 @@ async function open(url, { w = 1200, scheme = "dark" } = {}) {
   return { page, errors, reqs, ctx };
 }
 
-test("free view: top 3, blurred placeholders, no gated JSON, no hidden driver data in the DOM", { skip }, async () => {
+test("everything is visible without signing in: full grid, briefing, no sign-in or payment UI", { skip }, async () => {
   const { page, errors, reqs, ctx } = await open("");
-  assert.equal(reqs.filter(u => u.includes(".paid.json")).length, 0, "free view requested gated JSON");
-  assert.equal(await page.locator("#matrix .drv-row").count(), 3);
-  assert.ok(await page.locator(".ghost").count() === 1);
-  const html = await page.content();
-  for (const code of ["PIA", "VER", "LEC", "HAM", "ALB"]) assert.ok(!new RegExp(`>${code}<`).test(html), `${code} leaked into the free DOM`);
-  assert.match(await page.locator(".unlock").innerText(), /₹99[\s\S]*Weekend Pass[\s\S]*₹799[\s\S]*Season Pass/i);
-  assert.equal(await page.locator(".bcard.locked").count() >= 2, true);
+  assert.ok(await page.locator("#matrix .drv-row").count() >= 20);
+  assert.ok(await page.locator(".bcard").count() >= 4);
+  const text = await page.locator("body").innerText();
+  assert.doesNotMatch(text, /unlock|sign in|log in|weekend pass|season pass|₹|razorpay|subscribe/i);
+  assert.equal(await page.locator("dialog").count(), 0);
+  for (const u of reqs) assert.ok(!/supabase|razorpay|\/api\//.test(u), `unexpected request ${u}`);
   assert.deepEqual(errors, []); await ctx.close();
+});
+test("support link: shown when configured, absent when not", { skip }, async () => {
+  const { page, ctx } = await open("");
+  const link = page.locator(".bar a.btn.primary");
+  assert.equal(await link.getAttribute("href"), "https://example.test/coffee");
+  assert.match(await link.innerText(), /support/i);
+  await ctx.close();
+  const c2 = await browser.newContext();
+  await c2.route("**/config.js", r => r.fulfill({ contentType: "text/javascript", body:
+    `export const CONFIG = { dataBase: "fixtures", supportUrl: "", replayUrl: "#" };` }));
+  const p2 = await c2.newPage();
+  await p2.goto(base); await p2.waitForSelector(".hero");
+  assert.equal(await p2.locator(".bar a.btn.primary").count(), 0);
+  assert.doesNotMatch(await p2.locator("footer").innerText(), /support the project/i);
+  await c2.close();
 });
 test("dark pitwall is the default; parchment toggle works", { skip }, async () => {
   const { page, ctx } = await open("");
@@ -61,10 +81,8 @@ test("dark pitwall is the default; parchment toggle works", { skip }, async () =
   assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), "rgb(244, 241, 234)");
   await ctx.close();
 });
-test("preview pass: full grid, full briefing, what-if reacts and is labelled assumed", { skip }, async () => {
-  const { page, errors, ctx } = await open("?pass=1");
-  assert.ok(await page.locator("#matrix .drv-row").count() >= 20);
-  assert.ok(await page.locator(".bcard").count() >= 4);
+test("strategy lab: what-if reacts and is labelled assumed", { skip }, async () => {
+  const { page, errors, ctx } = await open("");
   assert.match(await page.locator(".assumed").innerText(), /ASSUMED, NOT FITTED/);
   const before = await page.locator("#matrix .drv-row:first-child .win").innerText();
   await page.locator("#s-rain_pct").fill("100");
@@ -72,15 +90,6 @@ test("preview pass: full grid, full briefing, what-if reacts and is labelled ass
   assert.notEqual(before, await page.locator("#matrix .drv-row:first-child .win").innerText());
   assert.match(await page.locator("#briefing").innerText(), /TYRE STINT|TYRE DEGRADATION/i);
   assert.deepEqual(errors, []); await ctx.close();
-});
-test("checkout modal opens with both prices and a Google/preview step", { skip }, async () => {
-  const { page, ctx } = await open("");
-  await page.locator(".bar .btn.primary").click();
-  const dlg = page.locator("dialog#checkout");
-  assert.match(await dlg.innerText(), /₹99[\s\S]*₹799/);
-  await dlg.locator("button[data-product='weekend']").click();
-  await page.waitForSelector(".status.live");           // demo: preview pass on
-  await ctx.close();
 });
 test("receipts: honest cards, verified badge, no engineering noise on the front page", { skip }, async () => {
   const { page, ctx } = await open("#/receipts");
@@ -105,52 +114,24 @@ test("session switcher uses the pit-board labels", { skip }, async () => {
   await page.waitForSelector("text=Race result");
   await ctx.close();
 });
-test("phone width: no horizontal page scroll, gate and CTA visible", { skip }, async () => {
+test("phone width: no horizontal page scroll", { skip }, async () => {
   const { page, ctx } = await open("", { w: 390 });
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true);
-  assert.ok(await page.locator(".unlock .btn.primary").isVisible());
+  assert.ok(await page.locator(".tabs").isVisible());
   await ctx.close();
 });
-test("legal pages exist and are non-affiliated, non-betting", { skip }, async () => {
-  for (const p of ["terms", "privacy", "refunds", "disclaimer"]) assert.ok(existsSync(join(WEB, "legal", `${p}.html`)));
-  assert.match(readFileSync(join(WEB, "legal/disclaimer.html"), "utf8"), /not affiliated with/i);
+test("legal pages: terms, privacy, disclaimer with the f1db credit; no refund page", { skip }, async () => {
+  for (const p of ["terms", "privacy", "disclaimer"]) assert.ok(existsSync(join(WEB, "legal", `${p}.html`)));
+  assert.ok(!existsSync(join(WEB, "legal", "refunds.html")));
+  const d = readFileSync(join(WEB, "legal/disclaimer.html"), "utf8");
+  assert.match(d, /not affiliated with/i); assert.match(d, /CC BY 4\.0/);
 });
-
-test("live mode, signed out: Supabase is never asked for gated snapshots", { skip }, async () => {
-  const ctx = await browser.newContext({ viewport: { width: 1200, height: 900 } });
-  await ctx.route("**/config.js", r => r.fulfill({ contentType: "text/javascript", body:
-    `export const CONFIG = { mode: "live", dataBase: "data/example", supabaseUrl: "https://x.supabase.co", supabaseAnonKey: "anon", razorpayKeyId: "rzp_test", apiBase: "", replayUrl: "#" };` }));
-  await ctx.route("https://cdn.jsdelivr.net/**", r => r.fulfill({ contentType: "text/javascript", body: `
-    const base = ${JSON.stringify(base)};
-    const j = async p => (await fetch(base + "data/example/" + p)).json();
-    export function createClient() {
-      window.__tables = [];
-      const mk = table => { const q = { table, f: {} };
-        const b = { select() { return b; }, order() { return b; },
-          eq(k, v) { q.f[k] = v; return b; },
-          async single() { return b.run(true); }, async maybeSingle() { return b.run(true); },
-          then(ok, no) { return b.run(false).then(ok, no); },
-          async run(one) { window.__tables.push(table);
-            if (table === "gps") { const i = await j("index.json"); return { data: i.gps.map(g => ({ id: g.gp_id, season: g.season, round: g.round, name: g.name, race_start: g.race_date + "T13:00:00Z" })) }; }
-            if (table === "products") return { data: [{ id: "weekend", kind: "weekend", title: "Weekend Pass", price_paise: 9900 }, { id: "season-2026", kind: "season", season: 2026, title: "Season Pass", price_paise: 79900 }] };
-            if (table === "snapshot_free") {
-              if (q.f.session === "race" && !q.f.gp_id) return { data: [{ payload: (await j("scorecards.json")).scorecards[0] }] };
-              if (q.f.gp_id) return { data: { payload: await j(q.f.gp_id + "/" + q.f.session + ".free.json") } };
-              const i = await j("index.json"); return { data: i.gps.flatMap(g => g.sessions.map(s => ({ gp_id: g.gp_id, session: s }))) }; }
-            return { data: null }; } };
-        return b; };
-      return { auth: { getSession: async () => ({ data: { session: null } }), onAuthStateChange() {}, signInWithOAuth: async () => ({}) }, from: mk };
-    }` }));
-  const page = await ctx.newPage();
-  const reqs = [];
-  page.on("request", r => reqs.push(r.url()));
-  await page.goto(base);
-  await page.waitForSelector(".hero");
-  assert.ok(await page.locator(".unlock").isVisible());
-  assert.match(await page.locator(".bar").first().innerText(), /Sign in with Google/i);
-  const tables = await page.evaluate(() => window.__tables);
-  assert.ok(tables.includes("snapshot_free"));
-  assert.ok(!tables.includes("snapshot_paid"), "signed-out viewer queried the gated table");
-  assert.equal(reqs.filter(u => u.includes(".paid.json")).length, 0);
-  await ctx.close();
+test("the shipped site data is licence-clean and public", { skip }, async () => {
+  const idx = JSON.parse(readFileSync(join(WEB, "data/index.json"), "utf8"));
+  assert.ok(idx.gps.length >= 1);
+  for (const g of idx.gps) for (const s of g.sessions.filter(x => x !== "race")) {
+    const p = JSON.parse(readFileSync(join(WEB, "data", g.gp_id, `${s}.paid.json`), "utf8"));
+    assert.equal(p.licence.commercial_ok, true, `${g.gp_id}/${s} uses non-commercial sources`);
+  }
+  assert.ok(!existsSync(join(WEB, "data/example")), "example data from non-clean records must not be shipped");
 });
