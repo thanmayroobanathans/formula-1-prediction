@@ -42,7 +42,8 @@ Files are validated with zod (`src/schema.ts`); a missing or malformed file show
 
 ## Drop in the 3D car (`car.glb`)
 
-1. Put your licensed model at `site/public/models/car.glb` (nose along +x; it is auto-scaled to about 4.6 m).
+1. Put your licensed model at `site/public/models/car.glb` (nose along +x; it is auto-scaled to about 4.6 m)
+   and set `"carGlb": true` in `site/public/assets.json`.
 2. Compress it with Draco, for example `npx gltf-transform optimize in.glb public/models/car.glb --compress draco`
    (add `--texture-compress ktx2` for KTX2 textures; the loader needs the KTX2 transcoder if you use them).
 3. The loader hides meshes and strips textures whose names contain logo, decal, sticker, sponsor, livery,
@@ -55,7 +56,8 @@ The Draco decoder is copied into `public/draco/` automatically on `npm run dev/b
 
 Audio stays silent until **Ignite engine** is pressed. By default a Web Audio synth plays (sawtooth + square
 harmonics, tanh shaper, RPM-driven low-pass, turbo whistle 1.8-5.6 kHz, shift dips, downshift crackle).
-To use your own recording instead, add `site/public/audio/engine.ogg`: a steady, loop-friendly engine note
+To use your own recording instead, add `site/public/audio/engine.ogg` and set `"engineOgg": true` in
+`site/public/assets.json`. The recording should be a steady, loop-friendly engine note
 (about 6000 rpm). It is played granularly and pitched by the same RPM curve. The mute button is remembered in
 `localStorage`.
 

@@ -4,6 +4,7 @@ import { Reflector } from "three/addons/objects/Reflector.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { optionalAsset } from "./assets";
 import { buildPlaceholderCar, sanitiseModel } from "./car";
 
 export interface Garage {
@@ -166,6 +167,7 @@ export async function createGarage(host: HTMLElement, opts: GarageOptions): Prom
   let modelLoaded = false;
   void (async () => {
     try {
+      if (!(await optionalAsset("carGlb"))) return; // set true in public/assets.json once car.glb is added
       const res = await fetch(`${BASE}models/car.glb`);
       if (!res.ok) return;
       const buf = await res.arrayBuffer();

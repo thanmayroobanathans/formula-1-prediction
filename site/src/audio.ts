@@ -3,6 +3,8 @@
  * Default: Web Audio synth of a 1984 turbo four. If public/audio/engine.ogg exists it is
  * played back granularly, with grain pitch following the same RPM curve.
  */
+import { optionalAsset } from "./assets";
+
 const MUTE_KEY = "pitwall-muted";
 export const REV_SECONDS = 4.2;
 const IDLE = 1600;
@@ -77,6 +79,7 @@ export class EngineAudio {
     if (this.sample !== undefined) return this.sample;
     this.sample = null;
     try {
+      if (!(await optionalAsset("engineOgg"))) return null; // set true in public/assets.json once engine.ogg is added
       const res = await fetch(`${import.meta.env.BASE_URL}audio/engine.ogg`);
       const type = res.headers.get("content-type") ?? "";
       if (res.ok && !type.includes("text/html") && this.ctx) {
