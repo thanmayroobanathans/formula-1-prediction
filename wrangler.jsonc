@@ -1,7 +1,9 @@
 {
-  // Root-level copy so Cloudflare builds work whichever directory it builds from.
-  // Keep in sync with app/wrangler.jsonc. Static site only: no Worker code, no secrets.
+  // Cloudflare Workers Builds deploys the PITWALL Nightfall site (site/).
+  // `build.command` runs before every `wrangler deploy`, so no dashboard build command is needed.
+  // Static site only: no Worker code, no secrets. Keep in sync with app/wrangler.jsonc.
   "name": "pitwall-passes",
   "compatibility_date": "2025-01-01",
-  "assets": { "directory": "./app/web" }
+  "build": { "command": "cd site && npm ci && npm run build" },
+  "assets": { "directory": "./site/dist" }
 }

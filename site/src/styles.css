@@ -111,6 +111,7 @@ fieldset{margin:0;min-width:0}
 .card p{margin:0;font-size:14px;color:var(--muted)}
 
 footer{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;padding:34px 24px 40px;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+footer .legal-links{flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px 20px}footer .legal-links a{min-height:44px;display:inline-flex;align-items:center;color:var(--muted)}footer .legal-links a:hover{color:var(--amber)}
 footer .legal{flex-basis:100%;margin:6px 0 0;font:400 11px/1.6 var(--body);letter-spacing:0;text-transform:none;max-width:780px;color:#8d929b}
 
 /* scroll reveal (progressive: only hidden when JS tagged the page) */
