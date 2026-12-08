@@ -6,7 +6,7 @@ Each prediction record becomes TWO payloads, so gated data never has to be hidde
 
 - ``free``  : the teaser (top three, circuit brief, public methodology). Safe to publish anywhere.
 - ``paid``  : the full driver matrix, stage-to-stage shifts, takeaways, the what-if inputs.
-              Only ever written to the backend database (see ``fan_publish``), never to git.
+              Written to static JSON files for the public site (see the update-site-data workflow).
 
 A finished race adds a ``scorecard`` (free): what each forecast said against what happened.
 
@@ -454,6 +454,19 @@ def fetch_result(season: int, rnd: int) -> list[dict[str, Any]]:
              "status": r["status"]} for r in races[0]["Results"]]
 
 
+def fetch_result_f1db(season: int, rnd: int) -> list[dict[str, Any]]:
+    """Race result from f1db (CC BY 4.0, the licence-clean source): [{code, position, grid, status}].
+    [] until f1db has published the race."""
+    from ..sources.f1db_results import F1dbResults
+    out = []
+    for r in F1dbResults().get_results(season, rnd):
+        if r.get("Position") is None:
+            continue
+        out.append({"code": r.get("Driver"), "position": int(r["Position"]),
+                    "grid": int(r.get("GridPosition") or 0), "status": r.get("Status") or "Finished"})
+    return out
+
+
 def write_json(path: Path, data: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -483,7 +496,8 @@ def commercial_safe(payload: dict[str, Any]) -> dict[str, Any]:
 def build_all(records_dir: Path, out: Path, features_dir: Path | None = None,
               results_dir: Path | None = None, validation: Mapping[str, Any] | None = None,
               now: str | None = None, fetch: bool = False,
-              safe: bool = False, clean_only: bool = False) -> dict[str, Any]:
+              safe: bool = False, clean_only: bool = False,
+              f1db_results: bool = False) -> dict[str, Any]:
     groups: dict[str, list[dict[str, Any]]] = {}
     for rec in load_records(records_dir):
         if clean_only and rec.get("licence_mode") != "clean":
@@ -511,7 +525,7 @@ def build_all(records_dir: Path, out: Path, features_dir: Path | None = None,
             result = json.loads(rpath.read_text(encoding="utf-8"))
         elif fetch:
             season, rnd = (int(x) for x in gp.split("-"))
-            result = fetch_result(season, rnd) or None
+            result = (fetch_result_f1db(season, rnd) if f1db_results else fetch_result(season, rnd)) or None
         if result:
             card = build_scorecard(recs, result, now)
             write_json(out / gp / "race.free.json", card)
@@ -544,7 +558,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
     validation = None
     if args.clean_only:
-        args.fetch_results = False
+        args.fetch_results = True          # results come from f1db, never Jolpica
         validation = None
     elif args.validation_json:
         validation = json.loads(args.validation_json.read_text(encoding="utf-8"))
@@ -555,7 +569,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         except Exception:  # noqa: BLE001 - optional context only
             validation = None
     info = build_all(args.records, args.out, args.features_dir, args.results_dir, validation,
-                     fetch=args.fetch_results, safe=args.commercial_safe, clean_only=args.clean_only)
+                     fetch=args.fetch_results, safe=args.commercial_safe, clean_only=args.clean_only,
+                     f1db_results=args.clean_only)
     print(f"exported {info['gps']} Grand Prix, {info['scorecards']} scorecard(s) to {args.out}")
     return 0
 

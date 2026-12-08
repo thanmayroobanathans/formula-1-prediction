@@ -175,7 +175,6 @@ def test_build_all_writes_the_files(qatar, tmp_path):
     assert (out / "2026-22" / "quali.paid.json").exists()
 
 
-# ---------- publisher: the two gates ----------
 def _export(tmp_path):
     results = tmp_path / "results"
     results.mkdir(exist_ok=True)
@@ -183,66 +182,6 @@ def _export(tmp_path):
     out = tmp_path / "export"
     fe.build_all(_qatar_dir(tmp_path), out, None, results, None, "t")
     return out
-
-
-def _publisher():
-    from pitwall.predict import fan_publish
-    return fan_publish
-
-
-SCHEDULE = {"2026-22": "2026-11-29T16:00:00+00:00"}
-
-
-def test_publish_is_blocked_until_licences_are_cleared(tmp_path):
-    fp, sent = _publisher(), []
-    with pytest.raises(fp.PublishBlocked, match="open-meteo, openf1"):
-        fp.publish(_export(tmp_path), "https://x.supabase.co", "KEY", set(), SCHEDULE,
-                   post=lambda *a: sent.append(a))
-    assert sent == []                                   # fail closed: nothing was sent
-    with pytest.raises(fp.PublishBlocked, match="open-meteo"):
-        fp.publish(_export(tmp_path), "https://x.supabase.co", "KEY", {"openf1"}, SCHEDULE,
-                   post=lambda *a: sent.append(a))
-    assert sent == []
-
-
-def test_cleared_publish_sends_free_and_paid_to_separate_tables(tmp_path):
-    fp, sent = _publisher(), []
-    summary = fp.publish(_export(tmp_path), "https://x.supabase.co/", "SERVICE", {"openf1", "open-meteo", "jolpica"},
-                         SCHEDULE, post=lambda url, headers, rows: sent.append((url, headers, rows)))
-    assert summary == {"gps": 1, "free": 4, "paid": 3, "dry_run": False}
-    urls = [u for u, _, _ in sent]
-    assert urls == ["https://x.supabase.co/rest/v1/gps?on_conflict=id",
-                    "https://x.supabase.co/rest/v1/snapshot_free?on_conflict=gp_id,session",
-                    "https://x.supabase.co/rest/v1/snapshot_paid?on_conflict=gp_id,session"]
-    assert sent[0][2][0]["race_start"] == "2026-11-29T16:00:00+00:00"
-    assert sent[0][1]["Authorization"] == "Bearer SERVICE"
-    free_rows, paid_rows = sent[1][2], sent[2][2]
-    assert all("drivers" not in r["payload"] for r in free_rows)         # no matrix in the free table
-    assert all(r["payload"]["kind"] == "paid" for r in paid_rows)
-    assert {r["session"] for r in free_rows} == {"pre", "practice", "quali", "race"}
-
-
-def test_dry_run_sends_nothing_and_a_commercially_clean_snapshot_needs_no_clearance(tmp_path):
-    fp, sent = _publisher(), []
-    out = _export(tmp_path)
-    for path in out.rglob("*.json"):                    # pretend every source allows commercial use
-        data = json.loads(path.read_text())
-        if isinstance(data, dict) and "licence" in data:
-            data["licence"]["noncommercial_sources"] = []
-            path.write_text(json.dumps(data))
-    summary = fp.publish(out, "u", "k", set(), SCHEDULE, post=lambda *a: sent.append(a), dry_run=True)
-    assert summary["dry_run"] and sent == []
-
-
-def test_a_free_payload_with_the_matrix_is_refused(tmp_path):
-    fp = _publisher()
-    out = _export(tmp_path)
-    path = out / "2026-22" / "quali.free.json"
-    data = json.loads(path.read_text())
-    data["drivers"] = [{"code": "X"}]
-    path.write_text(json.dumps(data))
-    with pytest.raises(ValueError, match="must not carry"):
-        fp.publish(out, "u", "k", {"openf1", "open-meteo"}, SCHEDULE, post=lambda *a: None)
 
 
 def test_commercial_safe_strips_display_but_does_not_clear_the_licence(tmp_path):

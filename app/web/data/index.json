@@ -1,0 +1,16 @@
+{
+ "schema": "pitwall.fan-snapshot/1",
+ "gps": [
+  {
+   "gp_id": "2026-23",
+   "season": 2026,
+   "round": 23,
+   "name": "Abu Dhabi",
+   "race_date": "2026-12-06",
+   "sessions": [
+    "pre",
+    "race"
+   ]
+  }
+ ]
+}

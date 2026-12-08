@@ -1,60 +1,34 @@
-# Pitwall: consumer app (Weekend Pass / Season Pass)
+# Pitwall web app (free and open source)
 
-Dark Carbon Pitwall front-end, Supabase (Google sign-in, Postgres + row-level security), Razorpay via
-Cloudflare Pages Functions. **Commercial build approved by the owner; data-licence clearance is NOT
-granted.** The publisher refuses to publish until `PITWALL_LICENCE_CLEARED` lists every source in use
-(see `docs/licensing.md`). Until then run it in demo mode (bundled example data, local preview pass).
+A static site: no accounts, no payments, no database, no API functions, no secrets.
 
 ```
-pitwall predict ─records─▶ fan_export ─▶ free + paid snapshots ─▶ fan_publish (licence gate) ─▶ Supabase
-                                                                                                  │ RLS
- Browser (web/) ── Google sign-in ──▶ Supabase ◀── webhook ── Cloudflare Functions ◀── Razorpay ─┘
+predictions/*.json (licence-clean forecast records, made by the predict workflow)
+        └─ update-site-data workflow ─▶ app/web/data/*.json ─▶ Cloudflare (static assets) ─▶ browser
 ```
 
-| Piece | Where |
-|---|---|
-| UI routes: Pitwall (home), Strategy lab, The receipts, Race replay, checkout modal, legal pages | `web/` |
-| Snapshot contract `pitwall.fan-snapshot/1` (+ `--commercial-safe` display mode) | `schema/`, `pitwall/predict/fan_export.py` |
-| Licence-gated publisher | `pitwall/predict/fan_publish.py`, `.github/workflows/publish-snapshots.yml` |
-| DB, RLS, idempotent fulfilment, 26h reveal | `supabase/migrations/0001_init.sql` |
-| Payments (price from DB, signed webhook) | `functions/` |
-| Public Pages site (same dark theme, top-3 teaser, receipts) | `docs/` via `pitwall/predict/records.py` |
+- **Forecasts** are public JSON in `web/data/` (`index.json`, `<gp>/<session>.free.json`,
+  `.paid.json` = the full 20-driver grid, `scorecards.json`). The name `paid` is historical:
+  everything is free.
+- **Only licence-clean records** are exported (`licence_mode: "clean"`, data from f1db only,
+  CC BY 4.0). Race results for the receipts also come from f1db. See `docs/licensing.md`.
+- **Support**: set `supportUrl` in `web/config.js` to a Buy Me a Coffee / Ko-fi / UPI page.
+  Empty = no button. Support is a gift and unlocks nothing.
+- **Strategy lab**: rain / safety-car / grid-penalty what-if, computed in the browser
+  (`web/src/whatif.js`); the coefficients are assumed, and labelled so.
 
-## Funnel
-Home shows the next race, countdown, status pills, **top-3** and one briefing line. P4–P20 are blurred
-placeholders with no data behind them and a ₹99 / ₹799 gate. The free client never requests the full
-payload; `tests/ui.test.mjs` proves it (including live mode, signed out). Paid snapshots live only in
-Supabase `snapshot_paid`; RLS opens them for a matching pass, or to everyone 26 hours after race day
-(~2h race + 24h) as the public record.
+## Hosting (free)
 
-## Run
+Cloudflare Workers/Pages static assets from `app/web` (`wrangler.jsonc` in `app/` and in the
+repo root). Connect the GitHub repo to the `pitwall-passes` project: root directory `app`,
+build command empty, deploy command `npx wrangler deploy`. Every push to `main` redeploys.
+
+## Tests
+
 ```bash
-cd app && npm ci && npm test                    # RLS (PGlite), webhook, what-if, contrast, UI (needs playwright), site
-python3 -m http.server 8765 -d web              # demo: http://localhost:8765/  or  /?pass=1
-pytest tests/test_fan_export.py tests/test_site.py
+cd app && npm test        # Node + Playwright (needs chromium for the UI tests)
 ```
 
-## Go live (needs your accounts and cleared licences)
-1. Supabase: run `supabase/migrations/0001_init.sql`; enable Google provider; set real prices in `products`.
-2. Cloudflare Pages (root `app`, output `web`) with secrets `RAZORPAY_WEBHOOK_SECRET`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`.
-3. Razorpay webhook to `/api/razorpay-webhook`: `order.paid`, `payment.failed`, `refund.processed`.
-4. `web/config.js`: `mode: "live"`, Supabase URL + anon key, Razorpay key id.
-5. Repo: secrets `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`; variables `PITWALL_LICENCE_CLEARED`, `PUBLISH_SNAPSHOTS=true` only once licences are cleared.
-6. Pages: set `app_url` in `docs/_config.yml` (or `PITWALL_APP_URL`) to the deployed app.
-7. Fill operator name, address and contact in `web/legal/*.html`; get them reviewed.
-
-## Not yet true (read before launch)
-- `predictions/*.json` and `docs/data/briefing.json` in this repo are public and hold the full grid for upcoming races. Until the current weekend's records stop being committed (publish them to Supabase instead), a technical visitor can read what a pass sells. The Pages pages themselves are reveal-gated.
-- OpenF1 / Open-Meteo licences. `--commercial-safe` only strips the display; the probabilities still derive from those feeds.
-- Live Supabase, Razorpay and Cloudflare were not exercised (no accounts here).
-
-
-## Hosting decision: Cloudflare Pages (free, commercial use allowed)
-
-Vercel's free Hobby plan forbids commercial use, so a paid product must not run on it
-(the Vercel preview is for demos only). Cloudflare Pages' free tier allows commercial use
-and already runs `functions/`. Steps: create a free Cloudflare account, make a Pages project
-named `pitwall-passes` (or connect this repo: root `app`, output `web`), add the five
-secrets above in Pages > Settings > Variables, and either let Cloudflare build from Git or
-add repo secrets `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` so `deploy-app.yml` ships
-it. Supabase free tier and Razorpay (no monthly fee, per-payment fee) complete a ₹0 fixed-cost stack.
+Tests cover rendering on desktop and phone, the dark/parchment themes, the what-if maths,
+the support link, no sign-in/payment UI, no betting copy, and that the shipped data is
+licence-clean.
