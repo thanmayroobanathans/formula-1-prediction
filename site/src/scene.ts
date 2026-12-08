@@ -1,0 +1,311 @@
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { Reflector } from "three/addons/objects/Reflector.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { buildPlaceholderCar, sanitiseModel } from "./car";
+
+export interface Garage {
+  setScroll(p: number): void;
+  setRevSource(fn: () => number): void;
+  setLowPower(): void;
+  setVisible(v: boolean): void;
+  render(): void;
+  usingModel(): boolean;
+  dispose(): void;
+}
+export interface GarageOptions { reduced: boolean; onLowPower: () => void }
+
+const BG = 0x06070a;
+const BASE = import.meta.env.BASE_URL;
+
+function beamMaterial(color: number): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    uniforms: { uColor: { value: new THREE.Color(color) }, uHeight: { value: 34 } },
+    vertexShader: `varying vec3 vN; varying float vH; varying vec3 vV; uniform float uHeight;
+      void main(){ vN = normalize(normalMatrix*normal); vH = position.y/uHeight;
+        vec4 mv = modelViewMatrix*vec4(position,1.0); vV = normalize(-mv.xyz); gl_Position = projectionMatrix*mv; }`,
+    fragmentShader: `varying vec3 vN; varying float vH; varying vec3 vV; uniform vec3 uColor;
+      void main(){ float rim = abs(dot(normalize(vN), normalize(vV)));
+        float a = pow(rim,1.6) * pow(clamp(1.0-vH,0.0,1.0),1.4) * 0.62;
+        gl_FragColor = vec4(uColor*a, a); }`,
+  });
+}
+
+function makeRain(count: number): THREE.LineSegments {
+  const pos = new Float32Array(count * 6);
+  const tail = new Float32Array(count * 2);
+  for (let i = 0; i < count; i++) {
+    const x = (Math.random() - 0.5) * 60, y = Math.random() * 10, z = Math.random() * 18 - 12;
+    pos.set([x, y, z, x, y, z], i * 6);
+    tail[i * 2] = 0; tail[i * 2 + 1] = 1;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute("aTail", new THREE.BufferAttribute(tail, 1));
+  const mat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false,
+    uniforms: { uTime: { value: 0 } },
+    vertexShader: `attribute float aTail; uniform float uTime; varying float vA;
+      void main(){ vec3 p = position; float sp = 9.0 + fract(p.x*13.7)*4.0;
+        p.y = mod(p.y - uTime*sp, 10.0); p.x += (p.y)*0.06; p.y += aTail*0.55; vA = 0.05 + (1.0-aTail)*0.22;
+        gl_Position = projectionMatrix*modelViewMatrix*vec4(p,1.0); }`,
+    fragmentShader: `varying float vA; void main(){ gl_FragColor = vec4(0.72,0.8,0.9,vA); }`,
+  });
+  const rain = new THREE.LineSegments(geo, mat);
+  rain.frustumCulled = false;
+  return rain;
+}
+
+function makeSkyline(): THREE.Group {
+  const g = new THREE.Group();
+  const boxMat = new THREE.MeshBasicMaterial({ color: 0x0b0d12 });
+  const winPos: number[] = [], winCol: number[] = [];
+  const amber = new THREE.Color(0xf5a524), warm = new THREE.Color(0xffd9a0), cool = new THREE.Color(0xb7c7dd);
+  const rows = [{ z: -34, hMin: 3, hMax: 8 }, { z: -44, hMin: 6, hMax: 13 }, { z: -56, hMin: 9, hMax: 19 }];
+  for (const r of rows) {
+    let x = -150;
+    while (x < 150) {
+      const w = 2.5 + Math.random() * 4.5, h = r.hMin + Math.random() * (r.hMax - r.hMin);
+      const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, 3), boxMat);
+      b.position.set(x + w / 2, h / 2, r.z); g.add(b);
+      for (let wy = 1; wy < h - 0.5; wy += 1.1) for (let wx = -w / 2 + 0.6; wx < w / 2 - 0.3; wx += 0.9) {
+        if (Math.random() > 0.42) continue;
+        winPos.push(x + w / 2 + wx, wy, r.z + 1.55);
+        const c = [amber, warm, cool][Math.floor(Math.random() * 3)];
+        winCol.push(c.r, c.g, c.b);
+      }
+      x += w + 0.4 + Math.random() * 1.2;
+    }
+  }
+  // yacht lights on the harbour
+  for (let i = 0; i < 40; i++) {
+    winPos.push((Math.random() - 0.5) * 60, 0.3 + Math.random() * 0.8, -22 - Math.random() * 5);
+    winCol.push(1, 0.85, 0.6);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(winPos, 3));
+  geo.setAttribute("color", new THREE.Float32BufferAttribute(winCol, 3));
+  g.add(new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.34, vertexColors: true, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })));
+  return g;
+}
+
+function makeArmco(): THREE.Group {
+  const g = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial({ color: 0x3a3f48, metalness: 0.8, roughness: 0.4 });
+  for (const y of [0.42, 0.72]) {
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(70, 0.22, 0.05), mat);
+    rail.position.set(0, y, -4.2); g.add(rail);
+  }
+  const posts = new THREE.InstancedMesh(new THREE.BoxGeometry(0.08, 0.9, 0.08), mat, 36);
+  const m = new THREE.Matrix4();
+  for (let i = 0; i < 36; i++) { m.setPosition(-35 + i * 2, 0.45, -4.26); posts.setMatrixAt(i, m); }
+  g.add(posts);
+  return g;
+}
+
+export async function createGarage(host: HTMLElement, opts: GarageOptions): Promise<Garage> {
+  const reduced = opts.reduced;
+  const forceLow = new URLSearchParams(location.search).get("fx") === "low";
+  let lowPower = reduced || forceLow;
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setClearColor(BG);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  host.appendChild(renderer.domElement);
+  renderer.domElement.setAttribute("aria-hidden", "true");
+
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(BG, 0.021);
+  const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 200);
+  const narrow = () => host.clientWidth / Math.max(1, host.clientHeight) < 0.9;
+  const baseCam = () => (narrow() ? new THREE.Vector3(0.5, 1.2, 13.5) : new THREE.Vector3(0.4, 1.25, 8.2));
+  camera.position.copy(baseCam());
+  // push the car into the lower part of the frame so it sits under the headline, as in the design
+  const frame = () => {
+    const w = host.clientWidth, h = host.clientHeight;
+    camera.fov = narrow() ? 50 : 36;
+    const copy = host.parentElement?.querySelector<HTMLElement>(".hero-copy");
+    const copyBottom = copy ? copy.getBoundingClientRect().bottom - host.getBoundingClientRect().top : h * 0.6;
+    const frac = Math.min(0.88, (copyBottom + (h - copyBottom) * (narrow() ? 0.5 : 0.42)) / h);
+    camera.setViewOffset(w, h, 0, (0.5 - frac) * h, w, h);
+  };
+
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.target.set(0, 0.55, 0);
+  controls.enableDamping = true; controls.dampingFactor = 0.06;
+  controls.enablePan = false; controls.minDistance = 4.5; controls.maxDistance = 18;
+  controls.minPolarAngle = 0.95; controls.maxPolarAngle = 1.5;
+  controls.autoRotate = !reduced; controls.autoRotateSpeed = 0.5;
+  let idleTimer = 0;
+  controls.addEventListener("start", () => { controls.autoRotate = false; window.clearTimeout(idleTimer); });
+  controls.addEventListener("end", () => { if (reduced) return; idleTimer = window.setTimeout(() => { controls.autoRotate = true; }, 4500); });
+
+  // soft image-based light so metals are not pitch black (generated, no external HDR)
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.3;
+  pmrem.dispose();
+  // lights
+  scene.add(new THREE.HemisphereLight(0x8aa2c4, 0x14161c, 1.6));
+  const key = new THREE.SpotLight(0xf5a524, 900, 60, 0.6, 0.7); key.position.set(-8, 7, 5); key.target.position.set(0, 0.5, 0); scene.add(key, key.target);
+  const rim = new THREE.SpotLight(0xdfe8f5, 700, 60, 0.6, 0.7); rim.position.set(9, 6, -5); rim.target.position.set(0, 0.6, 0); scene.add(rim, rim.target);
+  const fill = new THREE.DirectionalLight(0xb9c6da, 1.1); fill.position.set(3, 4, 9); scene.add(fill);
+  const glow = new THREE.PointLight(0xff5a1f, 0, 6, 2); glow.position.set(-2.4, 0.5, 0); scene.add(glow);
+
+  // car: placeholder first, swap to /models/car.glb if present
+  const rig = new THREE.Group();
+  scene.add(rig);
+  const placeholder = buildPlaceholderCar();
+  let carRoot: THREE.Object3D = placeholder.group;
+  let exhaust: THREE.Mesh | null = placeholder.exhaust;
+  rig.add(carRoot);
+  let modelLoaded = false;
+  void (async () => {
+    try {
+      const res = await fetch(`${BASE}models/car.glb`);
+      if (!res.ok) return;
+      const buf = await res.arrayBuffer();
+      if (new TextDecoder().decode(buf.slice(0, 4)) !== "glTF") return; // dev server SPA fallback etc.
+      const draco = new DRACOLoader(); draco.setDecoderPath(`${BASE}draco/`);
+      const loader = new GLTFLoader(); loader.setDRACOLoader(draco);
+      const gltf = await loader.parseAsync(buf, `${BASE}models/`);
+      sanitiseModel(gltf.scene);
+      rig.remove(carRoot); carRoot = gltf.scene; exhaust = null; rig.add(carRoot); modelLoaded = true;
+      draco.dispose(); requestRender();
+    } catch (e) { console.warn("car.glb could not be loaded; using the placeholder car.", e); }
+  })();
+
+  // world
+  scene.add(makeSkyline(), makeArmco());
+  let mirror: Reflector | null = null;
+  const floorDim = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), new THREE.MeshBasicMaterial({ color: BG, transparent: true, opacity: 0.55 }));
+  floorDim.rotation.x = -Math.PI / 2; floorDim.position.y = 0.002;
+  const dryFloor = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), new THREE.MeshStandardMaterial({ color: 0x0c0e12, roughness: 0.35, metalness: 0.6 }));
+  dryFloor.rotation.x = -Math.PI / 2;
+  const mirrorScale = Math.min(window.devicePixelRatio || 1, 2) * 0.5;
+  const buildMirror = (): void => {
+    mirror = new Reflector(new THREE.PlaneGeometry(240, 240), {
+      color: 0x59606c, textureWidth: Math.max(256, Math.floor(host.clientWidth * mirrorScale)), textureHeight: Math.max(256, Math.floor(host.clientHeight * mirrorScale)), clipBias: 0.003,
+    });
+    mirror.rotation.x = -Math.PI / 2;
+    scene.add(mirror, floorDim);
+  };
+  if (lowPower) scene.add(dryFloor); else buildMirror();
+
+  // searchlight beams
+  const beams = new THREE.Group();
+  const mkBeam = (x: number, z: number, color: number, tilt: number): THREE.Mesh => {
+    const geo = new THREE.ConeGeometry(3.4, 34, 40, 1, true);
+    geo.rotateX(Math.PI); geo.translate(0, 17, 0);
+    const m = new THREE.Mesh(geo, beamMaterial(color));
+    m.position.set(x, 0, z); m.rotation.z = tilt; m.userData.tilt = tilt; return m;
+  };
+  const beamL = mkBeam(-7, -9, 0xf5a524, -0.22), beamR = mkBeam(7, -9, 0xdfe6f2, 0.22);
+  beams.add(beamL, beamR);
+  if (!lowPower) scene.add(beams);
+
+  // rain
+  const rainCount = narrow() ? 3200 : 7500;
+  const rain = makeRain(rainCount);
+  if (!lowPower) scene.add(rain);
+
+  // sizing
+  const resize = (): void => {
+    const w = host.clientWidth, h = host.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h; frame(); camera.updateProjectionMatrix();
+  };
+  resize();
+  const ro = new ResizeObserver(() => { resize(); requestRender(); });
+  ro.observe(host);
+
+  // scroll-driven camera: side profile -> low 3/4 front
+  let scrollP = 0;
+  let lastCamY = 0;
+  const applyScroll = (): void => {
+    rig.rotation.y = -0.75 * scrollP;
+    const wantY = -0.55 * scrollP;
+    const dy = wantY - lastCamY; lastCamY = wantY;
+    camera.position.y += dy; controls.target.y += dy * 0.6;
+  };
+
+  let revFn: () => number = () => 0;
+  let running = false, visible = true, raf = 0, last = performance.now();
+  const t00 = performance.now();
+  let frames = 0, acc = 0, watchStart = performance.now();
+  let watching = !reduced && new URLSearchParams(location.search).get("fx") !== "high"; // ?fx=high skips the FPS watchdog (testing)
+
+  const draw = (): void => {
+    const t = (performance.now() - t00) / 1000;
+    const rev = revFn();
+    (rain.material as THREE.ShaderMaterial).uniforms.uTime.value = t;
+    beamL.rotation.z = beamL.userData.tilt + Math.sin(t * 0.22) * 0.32;
+    beamR.rotation.z = beamR.userData.tilt + Math.sin(t * 0.19 + 2) * 0.32;
+    beamL.rotation.x = Math.cos(t * 0.17) * 0.12; beamR.rotation.x = Math.cos(t * 0.15 + 1) * 0.12;
+    // revving: shake + exhaust glow
+    const shake = rev * 0.012;
+    carRoot.position.x = (Math.random() - 0.5) * shake;
+    carRoot.position.z = (Math.random() - 0.5) * shake;
+    const flick = rev * (0.7 + Math.random() * 0.3);
+    glow.intensity = flick * 14;
+    if (exhaust) (exhaust.material as THREE.MeshStandardMaterial).emissiveIntensity = 1.4 + flick * 5;
+    applyScroll();
+    controls.update();
+    renderer.render(scene, camera);
+  };
+
+  const loop = (now: number): void => {
+    raf = requestAnimationFrame(loop);
+    const dt = now - last; last = now;
+    draw();
+    if (watching && now - watchStart > 700) {
+      frames++; acc += dt;
+      if (acc >= 2000) {
+        const fps = (frames * 1000) / acc;
+        watching = false;
+        if (fps < 40) { setLowPower(); opts.onLowPower(); }
+        frames = 0; acc = 0;
+      }
+    }
+  };
+  const start = (): void => { if (!running && visible && !lowPower) { running = true; last = performance.now(); raf = requestAnimationFrame(loop); } };
+  const stop = (): void => { running = false; cancelAnimationFrame(raf); };
+
+  let pending = false;
+  function requestRender(): void {
+    if (!lowPower) return; // loop handles it
+    if (pending) return; pending = true;
+    requestAnimationFrame(() => { pending = false; draw(); });
+  }
+  controls.addEventListener("change", requestRender);
+
+  function setLowPower(): void {
+    if (lowPower && !running) return;
+    lowPower = true; stop();
+    scene.remove(rain, beams);
+    if (mirror) { scene.remove(mirror); mirror.getRenderTarget().dispose(); mirror = null; }
+    scene.add(dryFloor);
+    controls.autoRotate = false; controls.enableDamping = false;
+    requestRender();
+  }
+
+  if (lowPower) requestRender(); else start();
+  // keep static frame correct after glb swap / scroll
+  const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) { start(); requestRender(); } else stop(); }, { threshold: 0 });
+  io.observe(host);
+
+  return {
+    setScroll(p) { scrollP = Math.max(0, Math.min(1, p)); requestRender(); },
+    setRevSource(fn) { revFn = fn; },
+    setLowPower,
+    setVisible(v) { visible = v; v ? start() : stop(); },
+    render: requestRender,
+    usingModel: () => modelLoaded,
+    dispose() { stop(); ro.disconnect(); io.disconnect(); controls.dispose(); renderer.dispose(); renderer.domElement.remove(); },
+  };
+}

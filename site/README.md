@@ -1,0 +1,68 @@
+# PITWALL · Nightfall Edition (website)
+
+Static, zero-cost site: Vite + TypeScript + Three.js + GSAP. No backend, no paid APIs.
+Predictions are plain JSON files written by the engine's GitHub Actions workflow.
+
+```bash
+cd site
+npm install
+npm run dev        # http://localhost:5173
+npm test           # simulator + schema unit tests
+npm run build      # -> site/dist (static, relative paths, works under /<repo>/)
+```
+
+## Deploy (GitHub Pages)
+
+`.github/workflows/pages.yml` builds `site/` and deploys on every push to `main` that touches `site/`,
+and again after the `update-site-data` workflow refreshes the JSON.
+
+One-time setup: **Settings > Pages > Build and deployment > Source: GitHub Actions.**
+GitHub Pages on a *private* repo needs a paid GitHub plan; on a free plan the repo must be public.
+
+## Data
+
+| File | Written by | Used by |
+| --- | --- | --- |
+| `public/data/predictions/latest.json` | `python -m pitwall.predict.site_export` (step in `update-site-data`) | The Furnace |
+| `public/data/dossiers/<raceId>.json` | same | Race Dossier |
+| `public/data/dossiers/monaco-1984.json` | hand-written demo | Race Dossier demo tab |
+
+`latest.json`:
+
+```json
+{ "raceId": "2026-23", "raceName": "Abu Dhabi Grand Prix", "generatedAt": "...", "sims": 12000,
+  "drivers": [{ "code": "VER", "name": "Max Verstappen", "team": "Red Bull", "winProb": 0.407,
+                "podiumProb": 0.774, "bookmakerOdds": 3.1, "modelOdds": 2.45, "edge": 0.041 }],
+  "pdfUrl": "https://..." }
+```
+
+`bookmakerOdds`, `modelOdds`, `edge`, `strategy`, `safetyCarProb` and `pdfUrl` are optional. The
+licence-clean engine has no bookmaker feed, so the edge column stays empty until odds are added.
+Files are validated with zod (`src/schema.ts`); a missing or malformed file shows an empty state.
+
+## Drop in the 3D car (`car.glb`)
+
+1. Put your licensed model at `site/public/models/car.glb` (nose along +x; it is auto-scaled to about 4.6 m).
+2. Compress it with Draco, for example `npx gltf-transform optimize in.glb public/models/car.glb --compress draco`
+   (add `--texture-compress ktx2` for KTX2 textures; the loader needs the KTX2 transcoder if you use them).
+3. The loader hides meshes and strips textures whose names contain logo, decal, sticker, sponsor, livery,
+   brand, badge or text. Still check the model by eye: team liveries and helmet designs are trademarks.
+
+Until `car.glb` exists the site uses a primitive-built 1984 car (no halo, exposed helmet, flat floor, tall rear wing).
+The Draco decoder is copied into `public/draco/` automatically on `npm run dev/build`.
+
+## Engine audio (`engine.ogg`, optional)
+
+Audio stays silent until **Ignite engine** is pressed. By default a Web Audio synth plays (sawtooth + square
+harmonics, tanh shaper, RPM-driven low-pass, turbo whistle 1.8-5.6 kHz, shift dips, downshift crackle).
+To use your own recording instead, add `site/public/audio/engine.ogg`: a steady, loop-friendly engine note
+(about 6000 rpm). It is played granularly and pitched by the same RPM curve. The mute button is remembered in
+`localStorage`.
+
+## Performance and accessibility
+
+- The 3D scene is a lazy chunk loaded after first paint; the pixel ratio is capped at 2.
+- Low power mode (rain, mirror reflections and beams off, static render) turns on for
+  `prefers-reduced-motion` or when average FPS is under 40 for 2 s.
+- Testing helpers: `?fx=high` skips the FPS watchdog, `?fx=low` forces low power.
+- Keyboard navigable, skip link, labelled icon buttons, text description on the 3D canvas, 44 px touch targets.

@@ -29,11 +29,13 @@ jobs:
         run: |
           rm -rf app/web/data
           python -m pitwall.predict.fan_export build --records predictions --out app/web/data --clean-only
+      - name: Build the PITWALL website data (latest.json + dossier)
+        run: python -m pitwall.predict.site_export --pdf-url "https://github.com/${{ github.repository }}/releases"
       - name: Commit if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add app/web/data
+          git add app/web/data site/public/data
           if git diff --cached --quiet; then echo "No change."; exit 0; fi
           git commit -m "Update site data"
           git pull --rebase origin main
