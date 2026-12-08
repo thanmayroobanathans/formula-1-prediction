@@ -13,11 +13,12 @@ gsap.registerPlugin(ScrollTrigger);
 const $ = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+// Card copy is the approved design copy, kept word for word for visitors.
 const CARDS: [string, string][] = [
-  ["3D Garage", "A fluid, orbitable 3D car on wet tarmac: rain, fog, reflections and scroll-driven camera moves. Compressed Draco models keep it smooth on phones."],
-  ["Engine Audio", "Press Ignite: a synthesised turbo four revs through the gears, with turbo whistle and downshift crackle. Sound is off until you ask for it."],
-  ["The Furnace", "The prediction core: Monte Carlo win probabilities. Probabilities heat from steel-blue to molten orange, with embers rising as confidence climbs."],
-  ["Race Dossier", "Every Grand Prix gets a case file: track, weather window, grid to predicted finish, safety-car risk and a LaTeX PDF preview generated on GitHub."],
+  ["3D Garage", "A fluid, orbitable 3D car on wet tarmac: rain, fog, reflections, scroll-driven camera moves. Three.js with compressed models so it stays smooth on phones."],
+  ["Engine Audio", "Press Ignite: a synthesised V6 turbo-hybrid revs through the gears, with turbo whistle and downshift crackle. Sound is off until you ask for it."],
+  ["The Furnace", "The prediction core: neural network plus quant models. Probabilities heat from steel-blue to molten orange, with embers rising as confidence climbs."],
+  ["Race Dossier", "Every Grand Prix gets a case file: track, weather window, tyre strategy, safety-car risk, and a LaTeX PDF preview generated on GitHub."],
   ["Strategy Simulator", "Monte Carlo race strategy in the browser: pick stops and compounds, watch thousands of race traces fan out like searchlights."],
   ["Beat the Bookie", "Model odds sit beside bookmaker odds, and the edge glows amber. Post-race, the engine grades itself in public."],
   ["Driver Files", "Each driver is a dossier: form, pace trends, tyre management and the real-world factors the engine is tracking."],
@@ -66,7 +67,7 @@ async function bootGarage(): Promise<void> {
     });
     garage.setRevSource(() => { const t = audio.elapsed(); return t >= 0 ? revLevel(t) : 0; });
     if (reduced) note.textContent = "Reduced motion · static render, drag to look around";
-    else note.textContent = "1984 turbo-era silhouette · swaps for the licensed 3D model when car.glb is supplied";
+    else note.textContent = "1984 turbo-era silhouette · swaps for the licensed 3D TG184 model in the live build";
     ScrollTrigger.create({
       trigger: ".hero", start: "top top", end: "bottom top", scrub: true,
       onUpdate: (self) => garage?.setScroll(self.progress),

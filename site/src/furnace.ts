@@ -57,12 +57,16 @@ export function renderFurnace(latest: Latest | null, reason?: string): void {
 
   const top = drivers[0];
   const bestEdge = hasEdge ? drivers.reduce((a, b) => ((b.edge ?? -9) > (a.edge ?? -9) ? b : a)) : null;
+  // labels are the design copy: "sims / Monte Carlo runs", "model / Neural net + quant", "edge / vs bookmaker odds"
   stats.innerHTML = `
-    <div class="stat"><dd>${latest.sims ? latest.sims.toLocaleString("en") : "Monte Carlo"}</dd><dt>${latest.sims ? "Monte Carlo runs" : "simulated races"}</dt></div>
-    <div class="stat"><dd>${escapeHtml(top.code)} ${(top.winProb * 100).toFixed(0)}%</dd><dt>${escapeHtml(latest.modelLabel ?? "Model favourite")}</dt></div>
-    <div class="stat"><dd>${bestEdge && bestEdge.edge !== undefined ? `${bestEdge.code} ${bestEdge.edge >= 0 ? "+" : ""}${(bestEdge.edge * 100).toFixed(1)}` : "n/a"}</dd><dt>${bestEdge ? "edge vs bookmaker odds" : "no bookmaker odds in this feed"}</dt></div>`;
+    <div class="stat"><dd>${latest.sims ? `${latest.sims.toLocaleString("en")} sims` : "[N] sims"}</dd><dt>Monte Carlo runs</dt></div>
+    <div class="stat"><dd>${escapeHtml(modelCode(latest.modelLabel))}</dd><dt>Neural net + quant</dt></div>
+    <div class="stat"><dd>${bestEdge && bestEdge.edge !== undefined ? `${bestEdge.code} ${bestEdge.edge >= 0 ? "+" : ""}${(bestEdge.edge * 100).toFixed(1)}` : "EDGE n/a"}</dd><dt>vs bookmaker odds</dt></div>`;
   setIntensity(top.winProb);
 }
+
+/** "Car and driver strength, sharper at the front (M1)" -> "M1"; falls back to MODEL. */
+const modelCode = (label?: string): string => label?.match(/\(([A-Z]\d+)\)/)?.[1] ?? "MODEL";
 
 const escapeHtml = (s: string): string => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
