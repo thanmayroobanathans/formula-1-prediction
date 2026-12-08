@@ -1,6 +1,7 @@
 {
-  // Static site only: no Worker code, no secrets. Served from web/.
+  // Copy for a Cloudflare build rooted at app/. Deploys the PITWALL Nightfall site (../site).
   "name": "pitwall-passes",
   "compatibility_date": "2025-01-01",
-  "assets": { "directory": "./web" }
+  "build": { "command": "cd ../site && npm ci && npm run build" },
+  "assets": { "directory": "../site/dist" }
 }

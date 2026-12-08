@@ -49,7 +49,11 @@
       <span>LAP 31 · <b class="hot">RED FLAG</b></span>
     </p>
   </div>
-  <p class="stage-note" id="stage-note">1984 turbo-era silhouette · swaps for a licensed 3D model when one is supplied</p>
+  <div class="showroom" role="group" aria-label="Choose a car for the garage">
+    <div class="car-tabs" id="car-tabs"></div>
+    <p class="car-spec" id="car-spec" aria-live="polite"></p>
+  </div>
+  <p class="stage-note" id="stage-note">1984 turbo-era silhouette · swaps for the licensed 3D TG184 model in the live build</p>
 </section>
 
 <section class="furnace" id="furnace" aria-labelledby="h-furnace">
@@ -110,6 +114,7 @@
 <footer>
   <span>PITWALL · NIGHTFALL EDITION</span>
   <span>RUNS ON GITHUB ACTIONS + PAGES · ZERO COST</span>
+  <nav class="legal-links" aria-label="Legal"><a href="legal/terms.html">Terms</a><a href="legal/privacy.html">Privacy</a><a href="legal/disclaimer.html">Non-affiliation &amp; credits</a></nav>
   <p class="legal">Statistical forecasts for information only. Not betting advice. Not affiliated with Formula 1 or any team; the car shown is a generic illustration. Race data: F1DB (CC BY 4.0).</p>
 </footer>
 <script type="module" src="/src/main.ts"></script>

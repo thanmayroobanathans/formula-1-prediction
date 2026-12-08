@@ -28,7 +28,7 @@ function paint(d: Dossier | null, latest: Latest | null, note: string): void {
   const grid = $("case");
   if (!d) { grid.innerHTML = `<div><h3>Case file</h3><p>No dossier is available yet.</p></div>`; return; }
   $("h-dossier").textContent = `Race Dossier: ${d.title}`;
-  const cells: [string, string][] = [["Car / track", d.car], ["Weather", d.weather], ["Grid → finish", d.gridToFinish], [d.demo ? "Red flag" : "Safety car / risk", d.safetyCar]];
+  const cells: [string, string][] = [[d.demo ? "Car" : "Car / track", d.car], ["Weather", d.weather], ["Grid → finish", d.gridToFinish], [d.demo ? "Red flag" : "Safety car / risk", d.safetyCar]];
   grid.innerHTML = cells.map(([k, v]) => `<div><h3>${esc(k)}</h3><p>${esc(v)}</p></div>`).join("");
   $("dossier-note").textContent = [d.strategy ? `Strategy: ${d.strategy}` : "", d.notes ?? "", note].filter(Boolean).join(" ");
   const pdf = $("pdf-btn") as HTMLAnchorElement;
