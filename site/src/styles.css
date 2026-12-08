@@ -7,6 +7,7 @@
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:64px}
+html.lenis{scroll-behavior:auto}
 body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.55 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
 a{color:inherit}
 h1,h2,h3{font-family:var(--head);font-weight:400;letter-spacing:.01em;line-height:.98;margin:0;text-transform:uppercase}
@@ -48,6 +49,24 @@ h1{font-size:clamp(44px,min(8.2vw,12.5vh),112px);text-shadow:0 2px 30px #000}
 .strip{display:flex;flex-wrap:wrap;gap:6px 28px;justify-content:center;margin:26px 0 0;font-size:10.5px;letter-spacing:.14em;color:var(--muted)}
 .strip b{color:var(--amber);font-weight:500}.strip .hot{color:var(--ember)}
 .stage-note{position:absolute;left:0;right:0;bottom:12px;z-index:1;margin:0;text-align:center;font:400 10px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:#7c818b;pointer-events:none;padding:0 16px}
+
+.showroom{position:absolute;left:0;right:0;bottom:40px;z-index:2;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 16px;pointer-events:none}
+.car-tabs{display:flex;gap:6px;padding:5px;border:1px solid var(--b2);background:#0C0E12b8;backdrop-filter:blur(10px);border-radius:999px;pointer-events:auto}
+.car-tab{min-height:44px;padding:0 16px;border:0;border-radius:999px;background:transparent;color:var(--muted);font:400 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:background .25s,color .25s}
+.car-tab span{font:400 18px/1 var(--head);letter-spacing:.06em;color:var(--text)}
+.car-tab:hover{color:var(--text)}
+.car-tab[aria-pressed=true]{background:#F5A5241f;color:var(--amber);box-shadow:inset 0 0 0 1px #F5A52466}
+.car-tab[aria-pressed=true] span{color:var(--amber)}
+.car-spec{margin:0;font:400 10.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);text-align:center;text-shadow:0 1px 8px #000}
+
+@media (min-width:981px){
+  .showroom{left:auto;right:24px;bottom:28px;align-items:flex-end;padding:0}
+  .car-tabs{flex-direction:column;border-radius:16px;padding:6px}
+  .car-tab{justify-content:space-between;width:232px;border-radius:12px}
+  .car-spec{text-align:right;max-width:300px}
+  .stage-note{text-align:left;padding-left:24px}
+}
+@media (max-width:980px){ .hero{padding-bottom:380px} }
 
 /* sections */
 section{padding:96px 24px;border-bottom:1px solid var(--b1)}
@@ -127,10 +146,10 @@ footer .legal{flex-basis:100%;margin:6px 0 0;font:400 11px/1.6 var(--body);lette
 }
 @media (max-width:560px){
   .top{padding:0 12px}.hero,section{padding-left:16px;padding-right:16px}
-  .hero{padding-top:84px;padding-bottom:180px}section{padding-top:72px;padding-bottom:72px}
+  .hero{padding-top:84px;padding-bottom:300px}section{padding-top:72px;padding-bottom:72px}
   .cards{grid-template-columns:1fr}.case{grid-template-columns:1fr}
   .case>div{border-right:0;border-bottom:1px solid var(--b1)}.case>div:last-child{border-bottom:0}
-  .btn.small{padding:0 10px}.strip{flex-direction:column;gap:6px}
+  .btn.small{padding:0 10px}.car-tab{padding:0 10px;font-size:0}.car-tab span{font-size:18px}.showroom{bottom:58px}.strip{flex-direction:column;gap:6px}
   footer{padding-left:16px;padding-right:16px}
 }
 @media (prefers-reduced-motion:reduce){

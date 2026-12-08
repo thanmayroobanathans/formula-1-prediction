@@ -40,10 +40,23 @@ GitHub Pages on a *private* repo needs a paid GitHub plan; on a free plan the re
 licence-clean engine has no bookmaker feed, so the edge column stays empty until odds are added.
 Files are validated with zod (`src/schema.ts`); a missing or malformed file shows an empty state.
 
+## The garage (3D cars and the place)
+
+- `src/carkit.ts` builds three original cars from code: **1984 Turbo**, **1998 V10** and **2026 Ground Effect**
+  (halo, covered wheels). Bodywork is lofted from smooth cross-sections; wings are real airfoil profiles;
+  tyres are lathe-turned; liveries are original designs painted on a canvas texture. No real liveries,
+  logos or helmet designs. The switcher in the hero drives the old car out and rolls the next one in,
+  and the engine synth changes voice (turbo four, V10, V6 turbo-hybrid).
+- `src/env.ts` builds the place: wet asphalt with puddles over a mirror, red-white kerbs, street lamps,
+  harbour yachts, plus the skyline, armco, searchlights and rain in `src/scene.ts`.
+- Built to the cinema-skill house rules: lit backdrop and haze instead of black, key/rim/fill plus practical
+  lights in frame, thin bright edges instead of flat glow, the camera always drifting slowly.
+- Scrolling is smoothed with Lenis (off when the visitor prefers reduced motion).
+
 ## Drop in the 3D car (`car.glb`)
 
 1. Put your licensed model at `site/public/models/car.glb` (nose along +x; it is auto-scaled to about 4.6 m)
-   and set `"carGlb": true` in `site/public/assets.json`.
+   and set `"carGlb": true` in `site/public/assets.json`. It replaces the procedural 1984 car.
 2. Compress it with Draco, for example `npx gltf-transform optimize in.glb public/models/car.glb --compress draco`
    (add `--texture-compress ktx2` for KTX2 textures; the loader needs the KTX2 transcoder if you use them).
 3. The loader hides meshes and strips textures whose names contain logo, decal, sticker, sponsor, livery,

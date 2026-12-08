@@ -54,7 +54,13 @@ function saveMuted(m: boolean): void {
   try { localStorage.setItem(MUTE_KEY, m ? "1" : "0"); } catch { /* storage blocked */ }
 }
 
+export interface EngineVoice { cylinders: number; redline: number; turbo: boolean }
+
 export class EngineAudio {
+  private voice: EngineVoice = { cylinders: 4, redline: REDLINE, turbo: true };
+  /** Pick the engine character (firing order, redline, turbo whistle) for the selected car. */
+  setVoice(v: EngineVoice): void { this.voice = v; }
+  private rpm(t: number): number { return IDLE + revLevel(t) * (this.voice.redline - IDLE); }
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
   private sample: AudioBuffer | null | undefined; // undefined = not tried yet
@@ -112,8 +118,8 @@ export class EngineAudio {
   private playSynth(t0: number): void {
     const ctx = this.ctx!;
     const N = 420;
-    // 4-cyl four-stroke fires twice per revolution
-    const fire = makeCurve(N, (t) => (rpmAt(t) / 60) * 2);
+    // a four-stroke fires cylinders/2 times per revolution (turbo four: 2, V6: 3, V10: 5)
+    const fire = makeCurve(N, (t) => (this.rpm(t) / 60) * (this.voice.cylinders / 2));
     const saw = ctx.createOscillator(); saw.type = "sawtooth";
     const sq = ctx.createOscillator(); sq.type = "square";
     const sub = ctx.createOscillator(); sub.type = "sawtooth";
@@ -137,7 +143,8 @@ export class EngineAudio {
     const whistle = ctx.createOscillator(); whistle.type = "sine";
     whistle.frequency.setValueCurveAtTime(makeCurve(N, (t) => 1800 + ((rpmAt(t) - IDLE) / (REDLINE - IDLE)) * 3800), t0, REV_SECONDS);
     const gW = ctx.createGain();
-    gW.gain.setValueCurveAtTime(makeCurve(N, (t) => 0.002 + 0.045 * Math.pow(revLevel(t), 2.2)), t0, REV_SECONDS);
+    const whistleGain = this.voice.turbo ? 0.045 : 0;
+    gW.gain.setValueCurveAtTime(makeCurve(N, (t) => 0.0001 + whistleGain * Math.pow(revLevel(t), 2.2)), t0, REV_SECONDS);
     whistle.connect(gW).connect(env);
     for (const o of [saw, sq, sub, whistle]) { o.start(t0); o.stop(t0 + REV_SECONDS + 0.05); }
   }
@@ -163,7 +170,7 @@ export class EngineAudio {
         if (rel > REV_SECONDS) { window.clearInterval(this.grainTimer); return; }
         const src = ctx.createBufferSource();
         src.buffer = buf;
-        src.playbackRate.value = Math.max(0.3, rpmAt(rel) / REF_RPM);
+        src.playbackRate.value = Math.max(0.3, this.rpm(rel) / REF_RPM);
         const g = ctx.createGain();
         g.gain.setValueCurveAtTime(win, next, grain);
         src.connect(g).connect(out);

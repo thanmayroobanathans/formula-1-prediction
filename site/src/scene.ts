@@ -5,13 +5,16 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { optionalAsset } from "./assets";
-import { buildPlaceholderCar, sanitiseModel } from "./car";
+import { sanitiseModel } from "./car";
+import { buildCar, type CarId, type CarRig } from "./carkit";
+import { makeKerbs, makeLamps, makeYachts, wetAsphalt } from "./env";
 
 export interface Garage {
   setScroll(p: number): void;
   setRevSource(fn: () => number): void;
   setLowPower(): void;
   setVisible(v: boolean): void;
+  setCar(id: CarId): void;
   render(): void;
   usingModel(): boolean;
   dispose(): void;
@@ -131,8 +134,16 @@ export async function createGarage(host: HTMLElement, opts: GarageOptions): Prom
     camera.fov = narrow() ? 50 : 36;
     const copy = host.parentElement?.querySelector<HTMLElement>(".hero-copy");
     const copyBottom = copy ? copy.getBoundingClientRect().bottom - host.getBoundingClientRect().top : h * 0.6;
-    const frac = Math.min(0.88, (copyBottom + (h - copyBottom) * (narrow() ? 0.5 : 0.42)) / h);
-    camera.setViewOffset(w, h, 0, (0.5 - frac) * h, w, h);
+    // keep clear of the car switcher when it sits centred under the car (tablet / phone layout)
+    const ui = host.parentElement?.querySelector<HTMLElement>(".showroom");
+    let floor = h, xoff = 0;
+    if (ui) {
+      const r = ui.getBoundingClientRect(), hr = host.getBoundingClientRect();
+      if (r.left - hr.left < w * 0.4) floor = r.top - hr.top - 10;
+      else xoff = Math.min(w * 0.08, Math.max(0, r.width - (w - r.left + hr.left) * 0) * 0.45); // switcher on the right: nudge the car left
+    }
+    const frac = Math.min(0.88, (copyBottom + (floor - copyBottom) * (narrow() ? 0.52 : 0.45)) / h);
+    camera.setViewOffset(w, h, xoff, (0.5 - frac) * h, w, h);
   };
 
   const controls = new OrbitControls(camera, renderer.domElement);
@@ -157,13 +168,19 @@ export async function createGarage(host: HTMLElement, opts: GarageOptions): Prom
   const fill = new THREE.DirectionalLight(0xb9c6da, 1.1); fill.position.set(3, 4, 9); scene.add(fill);
   const glow = new THREE.PointLight(0xff5a1f, 0, 6, 2); glow.position.set(-2.4, 0.5, 0); scene.add(glow);
 
-  // car: placeholder first, swap to /models/car.glb if present
+  // cars: three original procedural cars in a showroom rig; /models/car.glb (if listed) replaces the 1984 car
   const rig = new THREE.Group();
   scene.add(rig);
-  const placeholder = buildPlaceholderCar();
-  let carRoot: THREE.Object3D = placeholder.group;
-  let exhaust: THREE.Mesh | null = placeholder.exhaust;
-  rig.add(carRoot);
+  const built = new Map<CarId, CarRig>();
+  const getCar = (id: CarId): CarRig => {
+    let c = built.get(id);
+    if (!c) { c = buildCar(id); built.set(id, c); }
+    return c;
+  };
+  let current: CarRig = getCar("1984");
+  rig.add(current.group);
+  let incoming: CarRig | null = null, outgoing: CarRig | null = null, swapStart = 0;
+  const SWAP_OUT = 0.85, SWAP_IN = 1.25, DRIVE = 16;
   let modelLoaded = false;
   void (async () => {
     try {
@@ -171,20 +188,36 @@ export async function createGarage(host: HTMLElement, opts: GarageOptions): Prom
       const res = await fetch(`${BASE}models/car.glb`);
       if (!res.ok) return;
       const buf = await res.arrayBuffer();
-      if (new TextDecoder().decode(buf.slice(0, 4)) !== "glTF") return; // dev server SPA fallback etc.
+      if (new TextDecoder().decode(buf.slice(0, 4)) !== "glTF") return;
       const draco = new DRACOLoader(); draco.setDecoderPath(`${BASE}draco/`);
       const loader = new GLTFLoader(); loader.setDRACOLoader(draco);
       const gltf = await loader.parseAsync(buf, `${BASE}models/`);
       sanitiseModel(gltf.scene);
-      rig.remove(carRoot); carRoot = gltf.scene; exhaust = null; rig.add(carRoot); modelLoaded = true;
+      const g = new THREE.Group(); g.add(gltf.scene);
+      const licensed: CarRig = { group: g, wheels: [], glows: [], info: getCar("1984").info };
+      if (current.info.id === "1984" && !incoming) { rig.remove(current.group); current = licensed; rig.add(g); }
+      built.set("1984", licensed); modelLoaded = true;
       draco.dispose(); requestRender();
-    } catch (e) { console.warn("car.glb could not be loaded; using the placeholder car.", e); }
+    } catch (e) { console.warn("car.glb could not be loaded; using the procedural car.", e); }
   })();
 
+  function setCar(id: CarId): void {
+    if (id === (incoming ?? current).info.id) return;
+    const next = getCar(id);
+    if (lowPower || reduced) {
+      rig.remove(current.group); current = next; next.group.position.set(0, 0, 0); rig.add(next.group); requestRender(); return;
+    }
+    if (incoming) { rig.remove(current.group); current = incoming; }
+    outgoing = current; incoming = next; swapStart = performance.now();
+    next.group.position.set(-DRIVE, 0, 0); rig.add(next.group);
+  }
+  const spin = (c: CarRig, dx: number): void => { for (const w of c.wheels) w.obj.rotation.z -= dx / w.r; };
+  const easeIn = (t: number): number => t * t * t, easeOut = (t: number): number => 1 - (1 - t) ** 3;
+
   // world
-  scene.add(makeSkyline(), makeArmco());
+  scene.add(makeSkyline(), makeArmco(), makeKerbs(), makeLamps(), makeYachts());
   let mirror: Reflector | null = null;
-  const floorDim = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), new THREE.MeshBasicMaterial({ color: BG, transparent: true, opacity: 0.55 }));
+  const floorDim = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), wetAsphalt()); // puddles let the mirror through
   floorDim.rotation.x = -Math.PI / 2; floorDim.position.y = 0.002;
   const dryFloor = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), new THREE.MeshStandardMaterial({ color: 0x0c0e12, roughness: 0.35, metalness: 0.6 }));
   dryFloor.rotation.x = -Math.PI / 2;
@@ -249,13 +282,26 @@ export async function createGarage(host: HTMLElement, opts: GarageOptions): Prom
     beamL.rotation.z = beamL.userData.tilt + Math.sin(t * 0.22) * 0.32;
     beamR.rotation.z = beamR.userData.tilt + Math.sin(t * 0.19 + 2) * 0.32;
     beamL.rotation.x = Math.cos(t * 0.17) * 0.12; beamR.rotation.x = Math.cos(t * 0.15 + 1) * 0.12;
-    // revving: shake + exhaust glow
+    // showroom swap: the old car drives out forward, the next one rolls in and settles
+    if (incoming && outgoing) {
+      const e = (performance.now() - swapStart) / 1000;
+      const px = outgoing.group.position.x;
+      outgoing.group.position.x = DRIVE * easeIn(Math.min(1, e / SWAP_OUT));
+      spin(outgoing, outgoing.group.position.x - px);
+      const k = Math.max(0, Math.min(1, (e - SWAP_OUT * 0.55) / SWAP_IN));
+      const nx = incoming.group.position.x;
+      incoming.group.position.x = -DRIVE * (1 - easeOut(k));
+      spin(incoming, incoming.group.position.x - nx);
+      if (e >= SWAP_OUT) rig.remove(outgoing.group);
+      if (k >= 1) { rig.remove(outgoing.group); outgoing.group.position.x = 0; current = incoming; incoming = outgoing = null; }
+    }
+    // revving: shake + exhaust and brake glow
     const shake = rev * 0.012;
-    carRoot.position.x = (Math.random() - 0.5) * shake;
-    carRoot.position.z = (Math.random() - 0.5) * shake;
+    current.group.position.y = (Math.random() - 0.5) * shake * 0.5;
+    current.group.position.z = (Math.random() - 0.5) * shake;
     const flick = rev * (0.7 + Math.random() * 0.3);
     glow.intensity = flick * 14;
-    if (exhaust) (exhaust.material as THREE.MeshStandardMaterial).emissiveIntensity = 1.4 + flick * 5;
+    for (const m of current.glows) m.emissiveIntensity = (m.userData.base as number ?? 0.3) + flick * 5;
     applyScroll();
     controls.update();
     renderer.render(scene, camera);
@@ -307,6 +353,7 @@ export async function createGarage(host: HTMLElement, opts: GarageOptions): Prom
     setLowPower,
     setVisible(v) { visible = v; v ? start() : stop(); },
     render: requestRender,
+    setCar,
     usingModel: () => modelLoaded,
     dispose() { stop(); ro.disconnect(); io.disconnect(); controls.dispose(); renderer.dispose(); renderer.domElement.remove(); },
   };

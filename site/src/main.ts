@@ -1,5 +1,6 @@
 import "./styles.css";
 import gsap from "gsap";
+import Lenis from "lenis";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { EngineAudio, loadMuted, revLevel } from "./audio";
 import { loadLatest } from "./data";
@@ -7,9 +8,19 @@ import { renderDossier } from "./dossier";
 import { renderFurnace, startEmbers } from "./furnace";
 import { initSimulator } from "./simui";
 import type { Garage } from "./scene";
+import { CARS, type CarId } from "./carkit";
 
 document.documentElement.classList.add("js");
 gsap.registerPlugin(ScrollTrigger);
+
+/* ---------- fluid scrolling (off for reduced motion) ---------- */
+if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9, anchors: { offset: -64 } });
+  lenis.on("scroll", ScrollTrigger.update);
+  gsap.ticker.add((t) => lenis.raf(t * 1000));
+  gsap.ticker.lagSmoothing(0);
+  document.documentElement.classList.add("lenis");
+}
 const $ = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -51,6 +62,25 @@ async function ignite(): Promise<void> {
 }
 $("ignite").addEventListener("click", () => void ignite());
 $("ignite-top").addEventListener("click", () => void ignite());
+
+/* ---------- showroom: three original cars ---------- */
+let carId: CarId = "1984";
+function paintShowroom(): void {
+  const tabs = $("car-tabs");
+  tabs.innerHTML = CARS.map((c) => `<button type="button" class="car-tab" data-car="${c.id}" aria-pressed="${c.id === carId}"><span>${c.id}</span>${c.name.replace(/^\d+ /, "")}</button>`).join("");
+  const c = CARS.find((x) => x.id === carId)!;
+  $("car-spec").textContent = `${c.engine} · ${c.signature}`;
+}
+paintShowroom();
+$("car-tabs").addEventListener("click", (e) => {
+  const b = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-car]");
+  if (!b) return;
+  carId = b.dataset.car as CarId;
+  const c = CARS.find((x) => x.id === carId)!;
+  audio.setVoice({ cylinders: c.cylinders, redline: c.redline, turbo: c.id !== "1998" });
+  garage?.setCar(carId);
+  paintShowroom();
+});
 
 /* ---------- 3D garage, lazy ---------- */
 function webglOk(): boolean {
