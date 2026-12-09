@@ -7,22 +7,8 @@ import * as THREE from "three";
  * Nose points along +x, ground is y = 0, units are metres.
  */
 
-export type CarId = "1984" | "1998" | "2026";
-
-export interface CarInfo {
-  id: CarId;
-  name: string;
-  engine: string;
-  signature: string;
-  cylinders: number; // drives the engine synth (firing frequency)
-  redline: number;
-}
-
-export const CARS: CarInfo[] = [
-  { id: "1984", name: "1984 Turbo", engine: "1.5 L turbo four", signature: "Flat floor · tall rear wing · no halo", cylinders: 4, redline: 11000 },
-  { id: "1998", name: "1998 V10", engine: "3.0 L V10", signature: "Raised nose · grooved tyres · narrow track", cylinders: 10, redline: 17000 },
-  { id: "2026", name: "2026 Ground Effect", engine: "1.6 L V6 turbo-hybrid", signature: "Halo · venturi floor · active aero", cylinders: 6, redline: 13000 },
-];
+import { CARS, type CarId, type CarInfo } from "./cars";
+export { CARS, type CarId, type CarInfo };
 
 export interface CarRig {
   group: THREE.Group;
@@ -220,6 +206,7 @@ interface Mats {
   rubber: THREE.MeshStandardMaterial; grooved: THREE.MeshStandardMaterial; rim: THREE.MeshStandardMaterial;
   cover: THREE.MeshStandardMaterial; nut: THREE.MeshStandardMaterial; ember: THREE.MeshStandardMaterial;
   helmet: THREE.MeshPhysicalMaterial; visor: THREE.MeshPhysicalMaterial; wingPaint: THREE.MeshPhysicalMaterial;
+  wingCarbon: THREE.MeshPhysicalMaterial; rimLight: THREE.MeshStandardMaterial;
 }
 
 function groovedTexture(): THREE.CanvasTexture {
@@ -229,12 +216,31 @@ function groovedTexture(): THREE.CanvasTexture {
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
 }
 
+/** Dark 2x2 twill weave used as a bump map so the rear wing reads as carbon fibre. */
+let weave: THREE.CanvasTexture | null = null;
+function carbonWeave(): THREE.CanvasTexture {
+  if (weave) return weave;
+  const c = document.createElement("canvas"); c.width = c.height = 64;
+  const g = c.getContext("2d")!;
+  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
+    const on = (x + y) % 4 < 2;
+    const grad = g.createLinearGradient(x * 8, y * 8, x * 8 + (on ? 8 : 0), y * 8 + (on ? 0 : 8));
+    grad.addColorStop(0, "#202020"); grad.addColorStop(0.5, "#9a9a9a"); grad.addColorStop(1, "#202020");
+    g.fillStyle = grad; g.fillRect(x * 8, y * 8, 8, 8);
+  }
+  weave = new THREE.CanvasTexture(c); weave.wrapS = weave.wrapT = THREE.RepeatWrapping; weave.repeat.set(6, 6);
+  return weave;
+}
+
 function materials(l: Livery): Mats {
   const tex = liveryTexture(l);
   return {
     paint: new THREE.MeshPhysicalMaterial({ map: tex, roughness: l.matte ? 0.55 : 0.32, metalness: l.matte ? 0.1 : 0.25, clearcoat: l.matte ? 0.1 : 1, clearcoatRoughness: 0.12 }),
     wingPaint: new THREE.MeshPhysicalMaterial({ color: new THREE.Color(l.base).multiplyScalar(0.85), roughness: 0.4, metalness: 0.2, clearcoat: 0.6 }),
     carbon: new THREE.MeshStandardMaterial({ color: 0x15171b, roughness: 0.45, metalness: 0.35 }),
+    // rear wing: dark clearcoated carbon (#14171C) so it reads as carbon, never a painted slab
+    wingCarbon: new THREE.MeshPhysicalMaterial({ color: 0x14171c, roughness: 0.75, metalness: 0, bumpMap: carbonWeave(), bumpScale: 0.6, clearcoat: 0.6, clearcoatRoughness: 0.04, envMapIntensity: 0.2, specularIntensity: 0.25 }),
+    rimLight: new THREE.MeshStandardMaterial({ color: 0x2a1a04, emissive: 0xf5a524, emissiveIntensity: 2.2, roughness: 0.4 }),
     dark: new THREE.MeshStandardMaterial({ color: 0x08090b, roughness: 0.7, metalness: 0.2 }),
     rubber: new THREE.MeshStandardMaterial({ color: 0x0c0d0f, roughness: 0.88 }),
     grooved: new THREE.MeshStandardMaterial({ map: groovedTexture(), roughness: 0.9 }),
@@ -287,7 +293,7 @@ const SPECS: Record<CarId, Spec> = {
     front: { R: 0.32, W: 0.3, z: 0.74 }, rear: { R: 0.37, W: 0.5, z: 0.7 }, rimRatio: 0.6,
     floor: { x0: -1.55, x1: 0.8, half: 0.64, y: 0.07 },
     fw: { x: 2.25, y: 0.14, span: 1.72, chords: [0.42], aoa: [0.1], plate: [0.5, 0.22] },
-    rw: { x: -1.86, y: 1.0, span: 1.12, chords: [0.5, 0.3], aoa: [0.12, 0.42], plate: [0.78, 0.56] },
+    rw: { x: -1.86, y: 1.0, span: 1.12, chords: [0.5, 0.3], aoa: [0.12, 0.42], plate: [0.66, 0.5] },
     helmet: { x: -0.02, y: 0.7 }, cockpit: { x: 0.05, y: 0.6, len: 0.5, wid: 0.24 },
     exhaust: { x: -1.98, y: 0.33, z: [0.13, -0.13] },
   },
@@ -410,13 +416,23 @@ export function buildCar(id: CarId): CarRig {
   const wingSet = (w: Spec["fw"], rear: boolean): void => {
     let x = w.x, y = w.y;
     w.chords.forEach((c, i) => {
-      const el = add(new THREE.Mesh(wingGeo(c, w.span), i === 0 && !rear ? m.wingPaint : m.carbon));
+      const mat = rear ? m.wingCarbon : i === 0 ? m.wingPaint : m.carbon;
+      const el = add(new THREE.Mesh(wingGeo(c, w.span), mat));
       el.position.set(x, y, 0); el.rotation.z = -w.aoa[i];
       x -= c * 0.78; y += c * 0.28 * (rear ? 1 : 0.8);
     });
     for (const s of [1, -1]) {
-      const pl = add(new THREE.Mesh(roundedPlate(w.plate[0], w.plate[1], 0.05, 0.016), m.wingPaint));
-      pl.position.set(w.x - w.plate[0] / 2 + 0.06, w.y + (rear ? 0.02 : w.plate[1] / 2 - 0.05), s * w.span / 2);
+      const px = w.x - w.plate[0] / 2 + 0.06, py = w.y + (rear ? 0.02 : w.plate[1] / 2 - 0.05);
+      const pl = add(new THREE.Mesh(roundedPlate(w.plate[0], w.plate[1], 0.05, 0.016), rear ? m.wingCarbon : m.wingPaint));
+      pl.position.set(px, py, s * w.span / 2);
+      if (rear) {
+        // amber rim-light along the top and trailing edges of each endplate (outer face)
+        const z = s * (w.span / 2 + 0.019); // just outside the bevelled endplate face
+        const top = add(new THREE.Mesh(new THREE.BoxGeometry(w.plate[0] - 0.06, 0.022, 0.006), m.rimLight));
+        top.position.set(px, py + w.plate[1] / 2 - 0.014, z);
+        const back = add(new THREE.Mesh(new THREE.BoxGeometry(0.022, w.plate[1] - 0.06, 0.006), m.rimLight));
+        back.position.set(px - w.plate[0] / 2 + 0.014, py, z);
+      }
     }
   };
   wingSet(sp.fw, false); wingSet(sp.rw, true);
@@ -425,8 +441,17 @@ export function buildCar(id: CarId): CarRig {
   if (sp.hungWing) {
     for (const s of [1, -1]) add(tube(new THREE.Vector3(sp.fw.x - 0.25, noseTip.bot - 0.05, s * 0.07), new THREE.Vector3(sp.fw.x - 0.2, sp.fw.y + 0.02, s * 0.12), 0.012, m.carbon));
   }
-  // rear wing pylons
-  for (const s of [1, -1]) add(tube(new THREE.Vector3(sp.rw.x + 0.25, 0.42, s * 0.08), new THREE.Vector3(sp.rw.x - 0.1, sp.rw.y - 0.02, s * 0.1), 0.014, m.carbon));
+  // gearbox casing behind the rear axle, and two flat carbon pillars from it to the main plane
+  const gbFront = sp.axleR + 0.12, gbBack = sp.axleR - 0.38;
+  const gearbox = add(new THREE.Mesh(new THREE.BoxGeometry(gbFront - gbBack, 0.2, 0.24), m.dark));
+  gearbox.position.set((gbFront + gbBack) / 2, 0.34, 0);
+  for (const s of [1, -1]) {
+    const a = new THREE.Vector2(gbBack + 0.12, 0.42), b = new THREE.Vector2(sp.rw.x - 0.06, sp.rw.y - 0.03);
+    const d = b.clone().sub(a);
+    const pillar = add(new THREE.Mesh(new THREE.BoxGeometry(0.13, d.length(), 0.018), m.wingCarbon));
+    pillar.position.set((a.x + b.x) / 2, (a.y + b.y) / 2, s * 0.09);
+    pillar.rotation.z = Math.atan2(-d.x, d.y);
+  }
 
   // wheels + suspension wishbones
   const wheels: CarRig["wheels"] = [];

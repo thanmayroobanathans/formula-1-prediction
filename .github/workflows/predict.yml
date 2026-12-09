@@ -74,10 +74,13 @@ jobs:
           YEAR: ${{ steps.what.outputs.year }}
           EVENT: ${{ steps.what.outputs.event }}
           TAG: ${{ inputs.tag }}
-          # Set the repository variable LICENCE_CLEAN=true for the paid product: f1db only
-          # (CC BY 4.0), no Jolpica / OpenF1 / Open-Meteo. 'quali' also reads this weekend's
-          # grid from weekend/ (licence-checked, see weekend/README.md) until f1db has it.
-          CLEAN: ${{ vars.LICENCE_CLEAN }}
+          # DATA_MODE (repository variable): 'open' (default, the free site: every openly
+          # licensed source incl. CC BY-NC) or 'commercial' (the paid product: f1db only,
+          # CC BY 4.0, no Jolpica / OpenF1 / Open-Meteo; 'quali' also reads this weekend's grid
+          # from weekend/ through the pitwall-ingest commercial-only filter). The older
+          # LICENCE_CLEAN=true still selects the commercial path.
+          DATA_MODE: ${{ vars.DATA_MODE || (vars.LICENCE_CLEAN == 'true' && 'commercial') || 'open' }}
+          CLEAN: ${{ (vars.DATA_MODE == 'commercial' || vars.LICENCE_CLEAN == 'true') && 'true' || '' }}
         run: |
           pitwall-f1 predict "$YEAR" "$EVENT" --moment "$MOMENT" --within-days 4 \
             --skip-if-unavailable --skip-if-exists ${TAG:+--tag "$TAG"} \

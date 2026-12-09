@@ -21,7 +21,7 @@ from .errors import DataNotAvailableError, PitwallError
 
 EXIT_OK, EXIT_ERROR, EXIT_UNAVAILABLE = 0, 1, 3
 MOMENT_CHOICES = ["pre", "practice", "quali"]
-MODEL_CHOICES = ["B0 grid slot", "B1 logistic", "B2 LightGBM", "M1 strength",
+MODEL_CHOICES = ["B0 grid slot", "B1 logistic", "B2 LightGBM", "B3 XGBoost", "B4 CatBoost", "M1 strength",
                  "M1-pure strength", "M2-full", "M3 simulator",
                  "B1 stagewise", "M1 stagewise", "M4 Bayesian", "M4 stagewise", "U1 unified"]
 FAST_MODELS = ["B0 grid slot", "B1 logistic", "M1 strength"]
@@ -238,8 +238,10 @@ def _too_far(sources: Any, year: int, event: str, days: int | None) -> str:
 
 
 def _clean_kw(args: argparse.Namespace) -> dict[str, bool]:
-    """{'clean': True} only when --licence-clean was given (keeps test fakes working)."""
-    return {"clean": True} if getattr(args, "licence_clean", False) else {}
+    """{'clean': True} when --licence-clean was given or DATA_MODE=commercial (keeps test
+    fakes working in the default open mode)."""
+    from .data_mode import is_commercial
+    return {"clean": True} if getattr(args, "licence_clean", False) or is_commercial() else {}
 
 
 def _source_flags(parser: argparse.ArgumentParser) -> None:

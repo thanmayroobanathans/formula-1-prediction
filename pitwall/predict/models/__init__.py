@@ -8,6 +8,7 @@ from .base import (
     OUTPUT_COLUMNS, POSITION_PREFIX, PROB_COLUMNS, RaceModel, check_consistency, fit_scale,
     position_matrix, predict_from_scores, sinkhorn,
 )
+from .gbm_alt import CatBoostRanker, XGBoostRanker
 from .grid import GridSlotBaseline
 from .lgbm import LightGBMRanker
 from .logistic import LogisticModel
@@ -20,7 +21,7 @@ from .unified import UnifiedModel, unified_model
 
 __all__ = ["OUTPUT_COLUMNS", "POSITION_PREFIX", "PROB_COLUMNS", "RaceModel",
            "check_consistency", "fit_scale", "position_matrix", "predict_from_scores",
-           "sinkhorn", "GridSlotBaseline", "LightGBMRanker", "LogisticModel", "NeuralRanker",
+           "sinkhorn", "GridSlotBaseline", "LightGBMRanker", "XGBoostRanker", "CatBoostRanker", "LogisticModel", "NeuralRanker",
            "ScoreSource", "as_score_source", "RaceSimulator", "SimParams", "StrengthModel",
            "StagewiseModel", "BayesianModel", "BayesFitError", "UnifiedModel",
            "unified_model"]

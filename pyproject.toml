@@ -38,6 +38,8 @@ dev = [
 ]
 # Race prediction (v2).
 ml = ["pyarrow>=14", "scikit-learn>=1.4", "lightgbm>=4.3", "jinja2>=3.1"]
+# Model bake-off (B3 XGBoost, B4 CatBoost, Optuna tuning).
+bakeoff = ["xgboost>=2.0", "catboost>=1.2", "optuna>=3.5"]
 # LaTeX race report (Phase 13). Also needs LuaLaTeX: a TeX distribution (TeX Live, MiKTeX).
 report = ["jinja2>=3.1"]
 # M2 neural network. On Linux install the CPU-only wheel FIRST (much smaller):

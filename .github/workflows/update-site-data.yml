@@ -1,6 +1,8 @@
-# Rebuilds the public site data (app/web/data) from the licence-clean forecast records and
-# commits it to main; Cloudflare then redeploys the static site. Only f1db-based records are
-# exported (see app/docs/licensing.md). Nothing here needs a secret.
+# Rebuilds the public site data (app/web/data, site/public/data) from the forecast records and
+# commits it to main; Pages and Cloudflare then redeploy. DATA_MODE (repository variable,
+# default 'open') picks the sources: 'open' exports every record (the free, non-commercial
+# site); 'commercial' exports only licence-clean, f1db-based records (app/docs/licensing.md).
+# Nothing here needs a secret.
 name: update-site-data
 on:
   workflow_run:
@@ -25,10 +27,12 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -e ".[dev]"
-      - name: Build the site data (f1db only)
+      - name: Build the site data (DATA_MODE=commercial exports licence-clean records only)
+        env:
+          DATA_MODE: ${{ vars.DATA_MODE || 'open' }}
         run: |
           rm -rf app/web/data
-          python -m pitwall.predict.fan_export build --records predictions --out app/web/data --clean-only
+          python -m pitwall.predict.fan_export build --records predictions --out app/web/data
       - name: Build the PITWALL website data (latest.json + dossier)
         run: python -m pitwall.predict.site_export --pdf-url "https://github.com/${{ github.repository }}/releases"
       - name: Commit if changed

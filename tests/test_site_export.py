@@ -35,3 +35,15 @@ def test_latest_matches_the_site_schema_shape(tmp_path):
 def test_no_snapshot_is_not_an_error(tmp_path):
     (tmp_path / "index.json").write_text(json.dumps({"gps": []}))
     assert site_export.main(["--src", str(tmp_path), "--out", str(tmp_path / "o")]) == 0
+
+
+def test_weather_text_uses_the_forecast_or_says_dry():
+    from pitwall.predict.site_export import NO_WEATHER, weather_text
+    assert weather_text({}) == NO_WEATHER
+    assert weather_text({"_brief": {"rain_mm": None}}) == NO_WEATHER
+    meteo = {"licence": {"sources": [{"id": "f1db"}, {"id": "open-meteo"}]}}
+    assert weather_text({**meteo, "_brief": {"rain_mm": 0.2, "air_temp_c": 24.4}}) == \
+        "Forecast 0.2 mm rain, air 24°C · model treats it as a dry race."
+    assert "wet-race risk" in weather_text({**meteo, "circuit_brief": {"rain_mm": 6}})
+    clean = {"licence": {"sources": [{"id": "f1db"}]}, "_brief": {"rain_mm": 0.0, "air_temp_c": 0.0}}
+    assert weather_text(clean) == NO_WEATHER

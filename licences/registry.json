@@ -1,0 +1,345 @@
+{
+ "$comment": "Every data source, library, model and asset PITWALL uses. DATA_MODE=open (the free site) may use all of them; DATA_MODE=commercial (the paid edition) may use only entries with commercial=true, and the build/engine refuse the rest. site/public/legal/disclaimer.html is generated from this file by site/scripts/gen-credits.mjs; do not edit that page by hand.",
+ "entries": [
+  {
+   "id": "f1db",
+   "kind": "data",
+   "name": "F1DB",
+   "url": "https://github.com/f1db/f1db",
+   "licence": "CC BY 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "attribution": "Race calendar, results and qualifying history: F1DB, CC BY 4.0. F1DB does not endorse these forecasts.",
+   "commercial": true,
+   "usedBy": [
+    "engine",
+    "site"
+   ]
+  },
+  {
+   "id": "jolpica",
+   "kind": "data",
+   "name": "Jolpica-F1 API (Ergast successor)",
+   "url": "https://github.com/jolpica/jolpica-f1",
+   "licence": "CC BY-NC-SA 4.0 (API terms: non-commercial use without an agreement)",
+   "licenceUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+   "attribution": "Latest results, grids and schedule: Jolpica-F1, CC BY-NC-SA 4.0.",
+   "commercial": false,
+   "usedBy": [
+    "engine"
+   ]
+  },
+  {
+   "id": "openf1",
+   "kind": "data",
+   "name": "OpenF1 (historical tier)",
+   "url": "https://openf1.org",
+   "licence": "CC BY-NC-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+   "attribution": "Practice pace, tyre stints, race control and track weather: OpenF1, CC BY-NC-SA 4.0.",
+   "commercial": false,
+   "usedBy": [
+    "engine"
+   ]
+  },
+  {
+   "id": "fastf1",
+   "kind": "data",
+   "name": "FastF1 (library MIT; timing data from the F1 live-timing feed)",
+   "url": "https://github.com/theOehrly/Fast-F1",
+   "licence": "Library MIT; underlying timing data unofficial, non-commercial use only",
+   "licenceUrl": "https://github.com/theOehrly/Fast-F1/blob/master/LICENSE",
+   "attribution": "Lap timing via FastF1 (MIT).",
+   "commercial": false,
+   "usedBy": [
+    "engine"
+   ],
+   "status": "Optional. The live-timing host refuses anonymous requests from CI runners (HTTP 401), so OpenF1 covers lap data today."
+  },
+  {
+   "id": "open-meteo",
+   "kind": "data",
+   "name": "Open-Meteo (forecast and historical weather)",
+   "url": "https://open-meteo.com",
+   "licence": "Data CC BY 4.0; free API for non-commercial use",
+   "licenceUrl": "https://open-meteo.com/en/license",
+   "attribution": "Weather data by Open-Meteo.com, CC BY 4.0.",
+   "commercial": false,
+   "usedBy": [
+    "engine"
+   ]
+  },
+  {
+   "id": "markets",
+   "kind": "data",
+   "name": "Bookmaker prices (typed in by hand)",
+   "url": "https://github.com/thanmayroobanathans/formula-1-prediction/tree/main/data/markets",
+   "licence": "Personal comparison only; prices belong to the bookmakers",
+   "licenceUrl": "",
+   "attribution": "Market prices are typed in by hand for model comparison; no bookmaker is affiliated or endorsed.",
+   "commercial": false,
+   "usedBy": [
+    "engine"
+   ]
+  },
+  {
+   "id": "pitwall-engine",
+   "kind": "model",
+   "name": "pitwall-f1 forecasting engine",
+   "url": "https://github.com/thanmayroobanathans/formula-1-prediction",
+   "licence": "MIT",
+   "licenceUrl": "https://opensource.org/license/mit",
+   "attribution": "Forecasts: pitwall-f1, open source (MIT).",
+   "commercial": true,
+   "usedBy": [
+    "engine",
+    "site"
+   ]
+  },
+  {
+   "id": "lightgbm",
+   "kind": "library",
+   "name": "LightGBM",
+   "url": "https://github.com/microsoft/LightGBM",
+   "licence": "MIT",
+   "licenceUrl": "https://github.com/microsoft/LightGBM/blob/master/LICENSE",
+   "attribution": "LightGBM (MIT).",
+   "commercial": true,
+   "usedBy": [
+    "engine"
+   ]
+  },
+  {
+   "id": "xgboost",
+   "kind": "library",
+   "name": "XGBoost",
+   "url": "https://github.com/dmlc/xgboost",
+   "licence": "Apache-2.0",
+   "licenceUrl": "https://github.com/dmlc/xgboost/blob/master/LICENSE",
+   "attribution": "XGBoost (Apache-2.0).",
+   "commercial": true,
+   "usedBy": [
+    "engine"
+   ]
+  },
+  {
+   "id": "catboost",
+   "kind": "library",
+   "name": "CatBoost",
+   "url": "https://github.com/catboost/catboost",
+   "licence": "Apache-2.0",
+   "licenceUrl": "https://github.com/catboost/catboost/blob/master/LICENSE",
+   "attribution": "CatBoost (Apache-2.0).",
+   "commercial": true,
+   "usedBy": [
+    "engine"
+   ]
+  },
+  {
+   "id": "optuna",
+   "kind": "library",
+   "name": "Optuna",
+   "url": "https://github.com/optuna/optuna",
+   "licence": "MIT",
+   "licenceUrl": "https://github.com/optuna/optuna/blob/master/LICENSE",
+   "attribution": "Optuna (MIT).",
+   "commercial": true,
+   "usedBy": [
+    "engine"
+   ]
+  },
+  {
+   "id": "pytorch",
+   "kind": "library",
+   "name": "PyTorch",
+   "url": "https://github.com/pytorch/pytorch",
+   "licence": "BSD-3-Clause",
+   "licenceUrl": "https://github.com/pytorch/pytorch/blob/main/LICENSE",
+   "attribution": "PyTorch (BSD-3-Clause).",
+   "commercial": true,
+   "usedBy": [
+    "engine"
+   ]
+  },
+  {
+   "id": "scientific-python",
+   "kind": "library",
+   "name": "NumPy, pandas, SciPy, scikit-learn",
+   "url": "https://scientific-python.org",
+   "licence": "BSD-3-Clause",
+   "licenceUrl": "https://opensource.org/license/bsd-3-clause",
+   "attribution": "NumPy, pandas, SciPy and scikit-learn (BSD-3-Clause).",
+   "commercial": true,
+   "usedBy": [
+    "engine"
+   ]
+  },
+  {
+   "id": "three",
+   "kind": "library",
+   "name": "three.js (incl. Draco decoder, Apache-2.0)",
+   "url": "https://github.com/mrdoob/three.js",
+   "licence": "MIT",
+   "licenceUrl": "https://github.com/mrdoob/three.js/blob/dev/LICENSE",
+   "attribution": "3D rendering: three.js (MIT); Draco decoder (Apache-2.0).",
+   "commercial": true,
+   "usedBy": [
+    "site"
+   ]
+  },
+  {
+   "id": "gsap",
+   "kind": "library",
+   "name": "GSAP and ScrollTrigger",
+   "url": "https://gsap.com",
+   "licence": "GSAP Standard 'No Charge' License",
+   "licenceUrl": "https://gsap.com/standard-license",
+   "attribution": "Animation: GSAP (free Standard License).",
+   "commercial": true,
+   "usedBy": [
+    "site"
+   ]
+  },
+  {
+   "id": "lenis",
+   "kind": "library",
+   "name": "Lenis",
+   "url": "https://github.com/darkroomengineering/lenis",
+   "licence": "MIT",
+   "licenceUrl": "https://github.com/darkroomengineering/lenis/blob/main/LICENSE",
+   "attribution": "Smooth scrolling: Lenis (MIT).",
+   "commercial": true,
+   "usedBy": [
+    "site"
+   ]
+  },
+  {
+   "id": "zod",
+   "kind": "library",
+   "name": "Zod",
+   "url": "https://github.com/colinhacks/zod",
+   "licence": "MIT",
+   "licenceUrl": "https://github.com/colinhacks/zod/blob/main/LICENSE",
+   "attribution": "Data validation: Zod (MIT).",
+   "commercial": true,
+   "usedBy": [
+    "site"
+   ]
+  },
+  {
+   "id": "vite",
+   "kind": "library",
+   "name": "Vite and TypeScript",
+   "url": "https://vite.dev",
+   "licence": "MIT / Apache-2.0",
+   "licenceUrl": "https://github.com/vitejs/vite/blob/main/LICENSE",
+   "attribution": "Build: Vite (MIT), TypeScript (Apache-2.0).",
+   "commercial": true,
+   "usedBy": [
+    "site"
+   ]
+  },
+  {
+   "id": "font-bebas",
+   "kind": "font",
+   "name": "Bebas Neue (Google Fonts)",
+   "url": "https://fonts.google.com/specimen/Bebas+Neue",
+   "licence": "SIL OFL 1.1",
+   "licenceUrl": "https://openfontlicense.org",
+   "attribution": "Bebas Neue by Dharma Type (OFL).",
+   "commercial": true,
+   "usedBy": [
+    "site"
+   ]
+  },
+  {
+   "id": "font-inter",
+   "kind": "font",
+   "name": "Inter (Google Fonts)",
+   "url": "https://fonts.google.com/specimen/Inter",
+   "licence": "SIL OFL 1.1",
+   "licenceUrl": "https://openfontlicense.org",
+   "attribution": "Inter by Rasmus Andersson (OFL).",
+   "commercial": true,
+   "usedBy": [
+    "site"
+   ]
+  },
+  {
+   "id": "font-jetbrains",
+   "kind": "font",
+   "name": "JetBrains Mono (Google Fonts)",
+   "url": "https://fonts.google.com/specimen/JetBrains+Mono",
+   "licence": "SIL OFL 1.1",
+   "licenceUrl": "https://openfontlicense.org",
+   "attribution": "JetBrains Mono by JetBrains (OFL).",
+   "commercial": true,
+   "usedBy": [
+    "site"
+   ]
+  },
+  {
+   "id": "ph-shanghai-bund",
+   "kind": "asset",
+   "name": "Shanghai Bund HDRI (Poly Haven)",
+   "url": "https://polyhaven.com/a/shanghai_bund",
+   "licence": "CC0 1.0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": "Night-city lighting and reflections: Shanghai Bund HDRI by Greg Zaal, Poly Haven (CC0), downscaled to 512x256.",
+   "commercial": true,
+   "usedBy": [
+    "site"
+   ],
+   "files": [
+    "site/public/env/shanghai_bund_512.hdr"
+   ]
+  },
+  {
+   "id": "ph-asphalt-track",
+   "kind": "asset",
+   "name": "Asphalt Track textures (Poly Haven)",
+   "url": "https://polyhaven.com/a/asphalt_track",
+   "licence": "CC0 1.0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": "Road surface: Asphalt Track by Dimitrios Savva, Poly Haven (CC0), 512 px colour, normal and roughness maps.",
+   "commercial": true,
+   "usedBy": [
+    "site"
+   ],
+   "files": [
+    "site/public/textures/asphalt_track_diff_512.jpg",
+    "site/public/textures/asphalt_track_nor_gl_512.jpg",
+    "site/public/textures/asphalt_track_rough_512.jpg"
+   ]
+  },
+  {
+   "id": "audio-fw18",
+   "kind": "asset",
+   "name": "Williams-Renault FW18 (1996) recording, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Williams-Renault_FW18_(1996).ogg",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "attribution": "1998 V10 engine sound: “Williams-Renault FW18 (1996)” by Edvvc, CC BY-SA 3.0, via Wikimedia Commons; trimmed to 2.5 s, mono, loudness-normalised (the clip is shared under the same licence).",
+   "commercial": true,
+   "usedBy": [
+    "site"
+   ],
+   "files": [
+    "site/public/audio/engine-1998.ogg"
+   ]
+  },
+  {
+   "id": "procedural-cars",
+   "kind": "asset",
+   "name": "PITWALL garage cars (1984, 1998, 2026)",
+   "url": "https://github.com/thanmayroobanathans/formula-1-prediction/blob/main/site/src/carkit.ts",
+   "licence": "MIT (original procedural models)",
+   "licenceUrl": "https://opensource.org/license/mit",
+   "attribution": "Original procedural era-inspired cars; no team liveries, logos or scanned designs.",
+   "commercial": true,
+   "usedBy": [
+    "site"
+   ],
+   "status": "Kept over downloadable models: openly licensed F1 models on Sketchfab need a signed-in token to download and carry team liveries and trademarks, which the non-affiliation policy rules out."
+  }
+ ]
+}

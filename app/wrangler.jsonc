@@ -2,6 +2,6 @@
   // Copy for a Cloudflare build rooted at app/. Deploys the PITWALL Nightfall site (../site).
   "name": "pitwall-passes",
   "compatibility_date": "2025-01-01",
-  "build": { "command": "cd ../site && npm ci && npm run build" },
+  "build": { "command": "cd ../site && npm ci && DATA_MODE=open npm run build" },
   "assets": { "directory": "../site/dist" }
 }
