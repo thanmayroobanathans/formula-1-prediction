@@ -84,8 +84,18 @@ the synth plays instead. The sound pans as the camera orbits. Credits are in
 
 ## Performance and accessibility
 
-- The 3D scene is a lazy chunk loaded after first paint; the pixel ratio is capped at 2.
-- Low power mode (rain, mirror reflections and beams off, static render) turns on for
-  `prefers-reduced-motion` or when average FPS stays under 30 for 3 s.
-- Testing helpers: `?fx=high` skips the FPS watchdog, `?fx=low` forces low power.
+- Renderer: three.js `WebGPURenderer`, which uses WebGPU where available and falls back to
+  WebGL2 automatically (`#stage[data-backend]` says which). Post-processing is a TSL chain:
+  lens raindrops + motion blur (camera moves), depth of field, bloom, chromatic aberration (fast
+  scroll only), film grain and a vignette. Phones run a lighter chain (no DOF or aberration, 4 blur
+  taps, pixel ratio 1.5). The wet road is a planar reflector rather than screen-space
+  reflections: exact for a flat road and cheaper.
+- The 3D scene is a lazy chunk loaded after first paint; the first bundle has no three.js.
+- Adaptive quality: under 50 fps for 3 s drops the post chain; low power mode (rain, reflections
+  and beams off, static render) only after 3 s under 30 fps, or for `prefers-reduced-motion`
+  (which also turns off the scroll camera choreography, post FX and pointer effects).
+- Testing helpers: `?fx=high` skips the FPS watchdog, `?fx=low` forces low power,
+  `?gpu=webgl` forces the WebGL2 backend.
+- Textures are 512 px JPEG and the HDRI 512x256 RGBE; KTX2/Basis compression was not used
+  because the `toktx` encoder is not available in the build environment.
 - Keyboard navigable, skip link, labelled icon buttons, text description on the 3D canvas, 44 px touch targets.

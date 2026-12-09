@@ -384,13 +384,14 @@ export async function createGarage(host: HTMLElement, opts: GarageOptions): Prom
     pipeline.outputNode = node.mul(mix(float(0.72), float(1), vig));
   };
   if (!lowPower) buildPipeline();
+  host.dataset.post = pipeline ? "on" : "off";
   const prevCam = new THREE.Vector3().copy(camera.position);
   let scrollVel = 0, pointerX = 0, pointerY = 0, envRot = 0, lastPan = 2;
 
   let revFn: () => number = () => 0;
   let running = false, visible = true, raf = 0, last = performance.now();
   const t00 = performance.now();
-  let frames = 0, acc = 0, slowSeconds = 0, watchStart = performance.now();
+  let frames = 0, acc = 0, slowSeconds = 0, midSeconds = 0, watchStart = performance.now();
   let watching = !reduced && new URLSearchParams(location.search).get("fx") !== "high"; // ?fx=high skips the FPS watchdog (testing)
 
   const draw = (): void => {
@@ -443,12 +444,15 @@ export async function createGarage(host: HTMLElement, opts: GarageOptions): Prom
     raf = requestAnimationFrame(loop);
     const dt = now - last; last = now;
     draw();
-    // low-power fallback only when the frame rate stays under 30 fps for 3 s in a row
+    // adaptive quality: under 50 fps for 3 s drops the post chain (rain and reflections stay);
+    // the low-power fallback comes only when it stays under 30 fps for 3 s in a row
     if (watching && now - watchStart > 700 && dt < 1000) {
       frames++; acc += dt;
       if (acc >= 1000) {
         const fps = (frames * 1000) / acc;
+        midSeconds = fps < 50 ? midSeconds + 1 : 0;
         slowSeconds = fps < 30 ? slowSeconds + 1 : 0;
+        if (pipeline && midSeconds >= 3) { pipeline.dispose(); pipeline = null; midSeconds = 0; host.dataset.post = "off"; }
         if (slowSeconds >= 3) { watching = false; setLowPower(); opts.onLowPower(); }
         frames = 0; acc = 0;
       }
