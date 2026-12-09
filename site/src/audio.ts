@@ -177,7 +177,9 @@ export class EngineAudio {
   /** Granular playback of a supplied recording; grain rate follows RPM. */
   private playGranular(buf: AudioBuffer, t0: number): void {
     const ctx = this.ctx!;
-    const REF_RPM = 6000; // assume the recording is a steady ~6000 rpm note
+    // the clips are cut at full song (near the top of the rev range): play them back at
+    // 0.55x at idle up to 1.3x at the redline so the pitch follows the RPM curve
+    const REF_RPM = 0.8 * this.voice.redline;
     const grain = 0.09;
     const out = ctx.createGain();
     out.gain.setValueAtTime(0.0001, t0);
@@ -195,7 +197,7 @@ export class EngineAudio {
         if (rel > REV_SECONDS) { window.clearInterval(this.grainTimer); return; }
         const src = ctx.createBufferSource();
         src.buffer = buf;
-        src.playbackRate.value = Math.max(0.3, this.rpm(rel) / REF_RPM);
+        src.playbackRate.value = Math.min(1.3, Math.max(0.55, this.rpm(rel) / REF_RPM));
         const g = ctx.createGain();
         g.gain.setValueCurveAtTime(win, next, grain);
         src.connect(g).connect(out);

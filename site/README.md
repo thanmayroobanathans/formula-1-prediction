@@ -65,19 +65,27 @@ Files are validated with zod (`src/schema.ts`); a missing or malformed file show
 Until `car.glb` exists the site uses a primitive-built 1984 car (no halo, exposed helmet, flat floor, tall rear wing).
 The Draco decoder is copied into `public/draco/` automatically on `npm run dev/build`.
 
-## Engine audio (`engine.ogg`, optional)
+## Engine audio (per era)
 
-Audio stays silent until **Ignite engine** is pressed. By default a Web Audio synth plays (sawtooth + square
-harmonics, tanh shaper, RPM-driven low-pass, turbo whistle 1.8-5.6 kHz, shift dips, downshift crackle).
-To use your own recording instead, add `site/public/audio/engine.ogg` and set `"engineOgg": true` in
-`site/public/assets.json`. The recording should be a steady, loop-friendly engine note
-(about 6000 rpm). It is played granularly and pitched by the same RPM curve. The mute button is remembered in
-`localStorage`.
+Audio stays silent until **Ignite engine** is pressed; the mute button is remembered in `localStorage`.
+Each car has its own voice and Engine Spec card 02 follows the selected car:
+
+| Car | Sound |
+|---|---|
+| 1984 | 1.5 L turbo four: recording of the Toleman-Hart TG183B (Hart 415T turbo four) by Edvvc, CC BY-SA 3.0, Wikimedia Commons; plus synthesised wastegate chatter and turbo whistle |
+| 1998 | 3.0 L V10: recording of the Williams-Renault FW18 (1996, V10) by Edvvc, CC BY-SA 3.0, Wikimedia Commons |
+| 2026 | 1.6 L V6 turbo-hybrid: Web Audio synth (no openly licensed V6 hybrid recording exists on Commons) with MGU-K whine |
+
+Recordings are 2.5 s clips of the loudest passage, mono, loudness-normalised, Vorbis
+(`public/audio/engine-<era>.ogg`), listed in `public/assets.json` and played granularly with the
+grain rate following the rev curve. When a file is missing or the browser cannot decode Ogg Vorbis,
+the synth plays instead. The sound pans as the camera orbits. Credits are in
+`licences/registry.json`.
 
 ## Performance and accessibility
 
 - The 3D scene is a lazy chunk loaded after first paint; the pixel ratio is capped at 2.
 - Low power mode (rain, mirror reflections and beams off, static render) turns on for
-  `prefers-reduced-motion` or when average FPS is under 40 for 2 s.
+  `prefers-reduced-motion` or when average FPS stays under 30 for 3 s.
 - Testing helpers: `?fx=high` skips the FPS watchdog, `?fx=low` forces low power.
 - Keyboard navigable, skip link, labelled icon buttons, text description on the 3D canvas, 44 px touch targets.
