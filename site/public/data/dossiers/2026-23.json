@@ -1,11 +1,11 @@
 {
  "raceId": "2026-23",
- "title": "Abu Dhabi, 2026-12-06",
+ "title": "Abu Dhabi Grand Prix, 2026-12-06",
  "car": "Yas Marina \u00b7 round 23, 2026",
- "weather": "Not in the forecast feed \u00b7 model assumes a dry race.",
- "gridToFinish": "Best expected finish: VER (P3.1) \u00b7 grid not set yet, pre-weekend strength only",
- "safetyCar": "Highest retirement risk STR 31% vs field 12%",
- "strategy": "Podium picks: VER (77%), ANT (56%), NOR (48%).",
+ "weather": "Forecast 0.0 mm rain, air 25\u00b0C \u00b7 model treats it as a dry race.",
+ "gridToFinish": "Best expected finish: HAD (P4.5) \u00b7 grid not set yet, pre-weekend strength only",
+ "safetyCar": "Highest retirement risk PER 43% vs field 15%",
+ "strategy": "Podium picks: HAD (73%), ANT (63%), RUS (48%).",
  "notes": "Statistical forecast for information only. Not betting advice. Not affiliated with Formula 1.",
  "pdfUrl": "https://github.com/thanmayroobanathans/formula-1-prediction/releases"
 }

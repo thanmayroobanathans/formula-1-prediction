@@ -3,7 +3,7 @@
  "kind": "free",
  "snapshot_id": "2026-23-pre",
  "revision": 1,
- "generated_at": "2026-12-08T17:29:03+00:00",
+ "generated_at": "2026-12-09T21:00:51+00:00",
  "gp": {
   "id": "2026-23",
   "season": 2026,
@@ -78,7 +78,89 @@
   "benchmark": "B0 = rank drivers by grid slot (after qualifying) or recent form (before)",
   "validation": {
    "metric": "win log loss, lower is better; WF = walk-forward 2024-25; CV = cross-validated median 2018-25",
-   "rows": []
+   "rows": [
+    {
+     "model": "B0 grid slot",
+     "wf_2024_25": 0.1472,
+     "wf_2025": 0.1394,
+     "cpcv_median": 0.1355,
+     "cpcv_p5": 0.1345,
+     "cpcv_p95": 0.1363,
+     "podium_cpcv_median": 0.2915
+    },
+    {
+     "model": "B1 logistic",
+     "wf_2024_25": 0.1437,
+     "wf_2025": 0.1415,
+     "cpcv_median": 0.1292,
+     "cpcv_p5": 0.1285,
+     "cpcv_p95": 0.1302,
+     "podium_cpcv_median": 0.2714
+    },
+    {
+     "model": "B2 LightGBM",
+     "wf_2024_25": 0.1502,
+     "wf_2025": 0.1469,
+     "cpcv_median": 0.1499,
+     "cpcv_p5": 0.1445,
+     "cpcv_p95": 0.151,
+     "podium_cpcv_median": 0.3113
+    },
+    {
+     "model": "M1 strength",
+     "wf_2024_25": 0.1437,
+     "wf_2025": 0.141,
+     "cpcv_median": 0.1294,
+     "cpcv_p5": 0.1278,
+     "cpcv_p95": 0.1324,
+     "podium_cpcv_median": 0.274
+    },
+    {
+     "model": "M1-pure strength",
+     "wf_2024_25": 0.1673,
+     "wf_2025": 0.163,
+     "cpcv_median": null,
+     "cpcv_p5": null,
+     "cpcv_p95": null,
+     "podium_cpcv_median": null
+    },
+    {
+     "model": "M3 simulator",
+     "wf_2024_25": 0.1681,
+     "wf_2025": 0.1634,
+     "cpcv_median": null,
+     "cpcv_p5": null,
+     "cpcv_p95": null,
+     "podium_cpcv_median": null
+    },
+    {
+     "model": "B1 stagewise",
+     "wf_2024_25": 0.1382,
+     "wf_2025": 0.133,
+     "cpcv_median": 0.1166,
+     "cpcv_p5": 0.1163,
+     "cpcv_p95": 0.1172,
+     "podium_cpcv_median": 0.2594
+    },
+    {
+     "model": "M1 stagewise",
+     "wf_2024_25": 0.1343,
+     "wf_2025": 0.1272,
+     "cpcv_median": 0.1157,
+     "cpcv_p5": 0.1149,
+     "cpcv_p95": 0.1176,
+     "podium_cpcv_median": 0.2585
+    },
+    {
+     "model": "M4 Bayesian",
+     "wf_2024_25": 0.15,
+     "wf_2025": 0.1489,
+     "cpcv_median": 0.1687,
+     "cpcv_p5": 0.1654,
+     "cpcv_p95": 0.1716,
+     "podium_cpcv_median": 0.3521
+    }
+   ]
   },
   "intervals": {
    "method": "Monte Carlo sampling error only",

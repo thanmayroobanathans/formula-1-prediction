@@ -1,0 +1,259 @@
+{
+ "schema": "pitwall.fan-snapshot/1",
+ "kind": "free",
+ "snapshot_id": "2026-23-quali",
+ "revision": 1,
+ "generated_at": "2026-12-09T21:00:51+00:00",
+ "gp": {
+  "id": "2026-23",
+  "season": 2026,
+  "round": 23,
+  "name": "Abu Dhabi Grand Prix",
+  "circuit": "Yas Marina",
+  "race_date": "2026-12-06"
+ },
+ "session": "quali",
+ "status": "POST-QUALI",
+ "made_at": "2026-12-06T02:53:55+00:00",
+ "disclaimer": "Statistical forecast for information only. Not betting advice. Not affiliated with Formula 1.",
+ "model_label": "Grid-slot baseline (B0)",
+ "top3": [
+  {
+   "rank": 1,
+   "code": "HAD",
+   "name": "Isack Hadjar",
+   "team": "Red Bull",
+   "win": 0.4842
+  },
+  {
+   "rank": 2,
+   "code": "ANT",
+   "name": "Kimi Antonelli",
+   "team": "Mercedes",
+   "win": 0.201338
+  },
+  {
+   "rank": 3,
+   "code": "RUS",
+   "name": "George Russell",
+   "team": "Mercedes",
+   "win": 0.092989
+  }
+ ],
+ "circuit_brief": {
+  "name": "Yas Marina",
+  "archetype": [
+   "high-downforce"
+  ],
+  "avg_places_moved": 2.5863,
+  "neutralisation_rate": 0.4913,
+  "neutralisation_note": "Safety car, VSC or red flag, share of races since 2023 (OpenF1)",
+  "rain_mm": 0.0,
+  "air_temp_c": 25.1,
+  "track_temp_c": 27.8622
+ },
+ "teaser": {
+  "kind": "grid",
+  "text": "GRID: No grid penalties parsed: check the official grid."
+ },
+ "locked": {
+  "hidden_drivers": 19,
+  "briefing_items": 4,
+  "includes": [
+   "win",
+   "podium",
+   "points",
+   "dnf",
+   "exp_pos",
+   "stage_shifts",
+   "takeaways",
+   "what_if"
+  ]
+ },
+ "hood": {
+  "model_label": "Grid-slot baseline (B0)",
+  "models": [
+   "B0 grid slot"
+  ],
+  "benchmark": "B0 = rank drivers by grid slot (after qualifying) or recent form (before)",
+  "validation": {
+   "metric": "win log loss, lower is better; WF = walk-forward 2024-25; CV = cross-validated median 2018-25",
+   "rows": [
+    {
+     "model": "B0 grid slot",
+     "wf_2024_25": 0.1111,
+     "wf_2025": 0.096,
+     "cpcv_median": 0.119,
+     "cpcv_p5": 0.1185,
+     "cpcv_p95": 0.1191,
+     "podium_cpcv_median": 0.2397
+    },
+    {
+     "model": "B1 logistic",
+     "wf_2024_25": 0.1297,
+     "wf_2025": 0.1234,
+     "cpcv_median": 0.1204,
+     "cpcv_p5": 0.1183,
+     "cpcv_p95": 0.1209,
+     "podium_cpcv_median": 0.239
+    },
+    {
+     "model": "B2 LightGBM",
+     "wf_2024_25": 0.1281,
+     "wf_2025": 0.1172,
+     "cpcv_median": 0.1271,
+     "cpcv_p5": 0.1242,
+     "cpcv_p95": 0.1284,
+     "podium_cpcv_median": 0.2692
+    },
+    {
+     "model": "M1 strength",
+     "wf_2024_25": 0.1298,
+     "wf_2025": 0.1233,
+     "cpcv_median": 0.1195,
+     "cpcv_p5": 0.1177,
+     "cpcv_p95": 0.1217,
+     "podium_cpcv_median": 0.2407
+    },
+    {
+     "model": "M1-pure strength",
+     "wf_2024_25": 0.1671,
+     "wf_2025": 0.1625,
+     "cpcv_median": null,
+     "cpcv_p5": null,
+     "cpcv_p95": null,
+     "podium_cpcv_median": null
+    },
+    {
+     "model": "M3 simulator",
+     "wf_2024_25": 0.1375,
+     "wf_2025": 0.1326,
+     "cpcv_median": null,
+     "cpcv_p5": null,
+     "cpcv_p95": null,
+     "podium_cpcv_median": null
+    },
+    {
+     "model": "B1 stagewise",
+     "wf_2024_25": 0.1171,
+     "wf_2025": 0.1004,
+     "cpcv_median": 0.1018,
+     "cpcv_p5": 0.1015,
+     "cpcv_p95": 0.1024,
+     "podium_cpcv_median": 0.2204
+    },
+    {
+     "model": "M1 stagewise",
+     "wf_2024_25": 0.1163,
+     "wf_2025": 0.0993,
+     "cpcv_median": 0.1017,
+     "cpcv_p5": 0.101,
+     "cpcv_p95": 0.1026,
+     "podium_cpcv_median": 0.2215
+    },
+    {
+     "model": "M4 Bayesian",
+     "wf_2024_25": 0.1487,
+     "wf_2025": 0.1468,
+     "cpcv_median": 0.1627,
+     "cpcv_p5": 0.1604,
+     "cpcv_p95": 0.1655,
+     "podium_cpcv_median": 0.3401
+    },
+    {
+     "model": "POOL-linear B0+B1",
+     "wf_2024_25": 0.1181,
+     "wf_2025": 0.1055,
+     "cpcv_median": 0.1144,
+     "cpcv_p5": 0.1136,
+     "cpcv_p95": 0.1152,
+     "podium_cpcv_median": 0.2323
+    },
+    {
+     "model": "POOL-log B0+B1",
+     "wf_2024_25": 0.1173,
+     "wf_2025": 0.1047,
+     "cpcv_median": 0.114,
+     "cpcv_p5": 0.1129,
+     "cpcv_p95": 0.1146,
+     "podium_cpcv_median": 0.2301
+    },
+    {
+     "model": "POOL-linear B0+M1",
+     "wf_2024_25": 0.118,
+     "wf_2025": 0.1054,
+     "cpcv_median": 0.1143,
+     "cpcv_p5": 0.113,
+     "cpcv_p95": 0.1149,
+     "podium_cpcv_median": 0.2326
+    },
+    {
+     "model": "POOL-log B0+M1",
+     "wf_2024_25": 0.1172,
+     "wf_2025": 0.1046,
+     "cpcv_median": 0.1138,
+     "cpcv_p5": 0.1124,
+     "cpcv_p95": 0.1144,
+     "podium_cpcv_median": 0.2308
+    }
+   ]
+  },
+  "intervals": {
+   "method": "Monte Carlo sampling error only",
+   "n_sims": 20000,
+   "model_uncertainty": "NOT ESTIMATED"
+  },
+  "limits": [
+   "Intervals shown are Monte Carlo sampling error only. Model uncertainty is not estimated.",
+   "A forecast is a probability, not a prediction of one result: 30% fails 7 times in 10.",
+   "Tyre degradation is not yet produced by the pipeline, so no takeaway claims it."
+  ],
+  "inputs_available": {
+   "has_openf1": true,
+   "has_practice_pace": true,
+   "has_forecast": true,
+   "has_track_temp": true,
+   "has_qualifying": true,
+   "topped_up_races": false
+  }
+ },
+ "licence": {
+  "sources": [
+   {
+    "id": "f1db",
+    "name": "f1db",
+    "licence": "CC BY 4.0",
+    "commercial": "yes",
+    "note": "attribution required"
+   },
+   {
+    "id": "jolpica",
+    "name": "Jolpica-F1",
+    "licence": "CC BY-NC-SA 4.0 (API terms: non-commercial use only without an agreement)",
+    "commercial": "no",
+    "note": "results, laps"
+   },
+   {
+    "id": "openf1",
+    "name": "OpenF1",
+    "licence": "CC BY-NC-SA 4.0",
+    "commercial": "no",
+    "note": "practice pace, track temperature, safety-car history"
+   },
+   {
+    "id": "open-meteo",
+    "name": "Open-Meteo",
+    "licence": "free tier: non-commercial only",
+    "commercial": "no",
+    "note": "weather forecast"
+   }
+  ],
+  "noncommercial_sources": [
+   "jolpica",
+   "openf1",
+   "open-meteo"
+  ],
+  "check_sources": [],
+  "commercial_ok": false
+ }
+}

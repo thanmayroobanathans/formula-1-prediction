@@ -1,162 +1,162 @@
 {
  "raceId": "2026-23",
  "raceName": "Abu Dhabi Grand Prix",
- "generatedAt": "2026-12-08T17:29:03+00:00",
- "modelLabel": "Car and driver strength, sharper at the front (M1)",
+ "generatedAt": "2026-12-09T21:00:51+00:00",
+ "modelLabel": "Grid-slot baseline (B0)",
  "drivers": [
   {
-   "code": "VER",
-   "name": "Max Verstappen",
+   "code": "HAD",
+   "name": "Isack Hadjar",
    "team": "Red Bull",
-   "winProb": 0.407451,
-   "podiumProb": 0.774249
+   "winProb": 0.4842,
+   "podiumProb": 0.727906
   },
   {
    "code": "ANT",
    "name": "Kimi Antonelli",
    "team": "Mercedes",
-   "winProb": 0.188571,
-   "podiumProb": 0.562865
-  },
-  {
-   "code": "NOR",
-   "name": "Lando Norris",
-   "team": "McLaren",
-   "winProb": 0.138849,
-   "podiumProb": 0.478062
+   "winProb": 0.201338,
+   "podiumProb": 0.625166
   },
   {
    "code": "RUS",
    "name": "George Russell",
    "team": "Mercedes",
-   "winProb": 0.123807,
-   "podiumProb": 0.447729
+   "winProb": 0.092989,
+   "podiumProb": 0.477845
   },
   {
-   "code": "LEC",
-   "name": "Charles Leclerc",
-   "team": "Ferrari",
-   "winProb": 0.056294,
-   "podiumProb": 0.256834
+   "code": "VER",
+   "name": "Max Verstappen",
+   "team": "Red Bull",
+   "winProb": 0.035754,
+   "podiumProb": 0.33536
   },
   {
    "code": "HAM",
    "name": "Lewis Hamilton",
    "team": "Ferrari",
-   "winProb": 0.042102,
-   "podiumProb": 0.198666
-  },
-  {
-   "code": "PIA",
-   "name": "Oscar Piastri",
-   "team": "McLaren",
-   "winProb": 0.025811,
-   "podiumProb": 0.138149
-  },
-  {
-   "code": "HAD",
-   "name": "Isack Hadjar",
-   "team": "Red Bull",
-   "winProb": 0.00872,
-   "podiumProb": 0.062191
+   "winProb": 0.02727,
+   "podiumProb": 0.118249
   },
   {
    "code": "LAW",
    "name": "Liam Lawson",
    "team": "Racing Bulls",
-   "winProb": 0.001874,
-   "podiumProb": 0.014717
+   "winProb": 0.018257,
+   "podiumProb": 0.041084
   },
   {
-   "code": "HUL",
-   "name": "Nico Hulkenberg",
-   "team": "Audi",
-   "winProb": 0.001224,
-   "podiumProb": 0.00912
-  },
-  {
-   "code": "SAI",
-   "name": "Carlos Sainz Jr",
-   "team": "Williams",
-   "winProb": 0.001024,
-   "podiumProb": 0.006222
-  },
-  {
-   "code": "GAS",
-   "name": "Pierre Gasly",
-   "team": "Alpine",
-   "winProb": 0.000875,
-   "podiumProb": 0.010119
-  },
-  {
-   "code": "LIN",
-   "name": "Arvid Lindblad",
-   "team": "Racing Bulls",
-   "winProb": 0.000875,
-   "podiumProb": 0.008121
-  },
-  {
-   "code": "BOR",
-   "name": "Gabriel Bortoleto",
-   "team": "Audi",
-   "winProb": 0.000475,
-   "podiumProb": 0.00997
-  },
-  {
-   "code": "STR",
-   "name": "Lance Stroll",
-   "team": "Aston Martin",
-   "winProb": 0.000425,
-   "podiumProb": 0.002724
-  },
-  {
-   "code": "COL",
-   "name": "Franco Colapinto",
-   "team": "Alpine",
-   "winProb": 0.000375,
-   "podiumProb": 0.004323
-  },
-  {
-   "code": "BEA",
-   "name": "Oliver Bearman",
-   "team": "Haas",
-   "winProb": 0.000375,
-   "podiumProb": 0.003623
-  },
-  {
-   "code": "ALO",
-   "name": "Fernando Alonso",
-   "team": "Aston Martin",
-   "winProb": 0.000325,
-   "podiumProb": 0.003923
-  },
-  {
-   "code": "ALB",
-   "name": "Alexander Albon",
-   "team": "Williams",
-   "winProb": 0.000225,
-   "podiumProb": 0.005222
-  },
-  {
-   "code": "CAM",
-   "name": "Rafael Camara",
-   "team": "Haas",
-   "winProb": 0.000125,
-   "podiumProb": 0.001624
-  },
-  {
-   "code": "BOT",
-   "name": "Valtteri Bottas",
-   "team": "Cadillac",
-   "winProb": 0.000125,
-   "podiumProb": 0.000825
+   "code": "PIA",
+   "name": "Oscar Piastri",
+   "team": "McLaren",
+   "winProb": 0.017916,
+   "podiumProb": 0.170277
   },
   {
    "code": "PER",
    "name": "Sergio Perez",
    "team": "Cadillac",
-   "winProb": 7.5e-05,
-   "podiumProb": 0.000725
+   "winProb": 0.016388,
+   "podiumProb": 0.049132
+  },
+  {
+   "code": "BOT",
+   "name": "Valtteri Bottas",
+   "team": "Cadillac",
+   "winProb": 0.016363,
+   "podiumProb": 0.065309
+  },
+  {
+   "code": "BEA",
+   "name": "Oliver Bearman",
+   "team": "Haas",
+   "winProb": 0.009094,
+   "podiumProb": 0.031889
+  },
+  {
+   "code": "LEC",
+   "name": "Charles Leclerc",
+   "team": "Ferrari",
+   "winProb": 0.009018,
+   "podiumProb": 0.036098
+  },
+  {
+   "code": "NOR",
+   "name": "Lando Norris",
+   "team": "McLaren",
+   "winProb": 0.009004,
+   "podiumProb": 0.076548
+  },
+  {
+   "code": "ALB",
+   "name": "Alexander Albon",
+   "team": "Williams",
+   "winProb": 0.008997,
+   "podiumProb": 0.022505
+  },
+  {
+   "code": "COL",
+   "name": "Franco Colapinto",
+   "team": "Alpine",
+   "winProb": 0.008974,
+   "podiumProb": 0.02245
+  },
+  {
+   "code": "LIN",
+   "name": "Arvid Lindblad",
+   "team": "Racing Bulls",
+   "winProb": 0.008912,
+   "podiumProb": 0.026773
+  },
+  {
+   "code": "ALO",
+   "name": "Fernando Alonso",
+   "team": "Aston Martin",
+   "winProb": 0.008789,
+   "podiumProb": 0.030819
+  },
+  {
+   "code": "HUL",
+   "name": "Nico Hulkenberg",
+   "team": "Audi",
+   "winProb": 0.004527,
+   "podiumProb": 0.02722
+  },
+  {
+   "code": "GAS",
+   "name": "Pierre Gasly",
+   "team": "Alpine",
+   "winProb": 0.004512,
+   "podiumProb": 0.031557
+  },
+  {
+   "code": "SAI",
+   "name": "Carlos Sainz Jr",
+   "team": "Williams",
+   "winProb": 0.004496,
+   "podiumProb": 0.017945
+  },
+  {
+   "code": "BOR",
+   "name": "Gabriel Bortoleto",
+   "team": "Audi",
+   "winProb": 0.004443,
+   "podiumProb": 0.017784
+  },
+  {
+   "code": "CAM",
+   "name": "Rafael Camara",
+   "team": "Haas",
+   "winProb": 0.004391,
+   "podiumProb": 0.017524
+  },
+  {
+   "code": "STR",
+   "name": "Lance Stroll",
+   "team": "Aston Martin",
+   "winProb": 0.004369,
+   "podiumProb": 0.030559
   }
  ],
  "sims": 12000,

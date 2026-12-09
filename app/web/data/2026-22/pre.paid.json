@@ -1,0 +1,617 @@
+{
+ "schema": "pitwall.fan-snapshot/1",
+ "kind": "paid",
+ "snapshot_id": "2026-22-pre",
+ "revision": 1,
+ "generated_at": "2026-12-09T21:00:51+00:00",
+ "gp": {
+  "id": "2026-22",
+  "season": 2026,
+  "round": 22,
+  "name": "Qatar Grand Prix",
+  "circuit": "Lusail",
+  "race_date": "2026-11-29"
+ },
+ "session": "pre",
+ "status": "PRE-WEEKEND",
+ "made_at": "2026-11-25T01:40:29+00:00",
+ "disclaimer": "Statistical forecast for information only. Not betting advice. Not affiliated with Formula 1.",
+ "model_label": "Linear ranking model (B1) + Car and driver strength (M1)",
+ "stages": [
+  "pre"
+ ],
+ "drivers": [
+  {
+   "code": "VER",
+   "name": "Max Verstappen",
+   "team": "Red Bull",
+   "win": 0.267378,
+   "podium": 0.647344,
+   "points": 0.93601,
+   "dnf": 0.061525,
+   "exp_pos": 3.8905,
+   "win_mc95": 0.00613,
+   "delta_prev": null,
+   "delta_b0": -0.10934,
+   "grid": null,
+   "stages": {
+    "pre": 0.267378
+   }
+  },
+  {
+   "code": "ANT",
+   "name": "Kimi Antonelli",
+   "team": "Mercedes",
+   "win": 0.196892,
+   "podium": 0.544925,
+   "points": 0.934886,
+   "dnf": 0.06011,
+   "exp_pos": 4.388,
+   "win_mc95": 0.00551,
+   "delta_prev": null,
+   "delta_b0": 0.04822,
+   "grid": null,
+   "stages": {
+    "pre": 0.196892
+   }
+  },
+  {
+   "code": "NOR",
+   "name": "Lando Norris",
+   "team": "McLaren",
+   "win": 0.128579,
+   "podium": 0.394333,
+   "points": 0.91862,
+   "dnf": 0.069213,
+   "exp_pos": 5.3462,
+   "win_mc95": 0.00464,
+   "delta_prev": null,
+   "delta_b0": 0.01613,
+   "grid": null,
+   "stages": {
+    "pre": 0.128579
+   }
+  },
+  {
+   "code": "RUS",
+   "name": "George Russell",
+   "team": "Mercedes",
+   "win": 0.087202,
+   "podium": 0.290315,
+   "points": 0.879791,
+   "dnf": 0.079593,
+   "exp_pos": 6.337,
+   "win_mc95": 0.00391,
+   "delta_prev": null,
+   "delta_b0": 0.07352,
+   "grid": null,
+   "stages": {
+    "pre": 0.087202
+   }
+  },
+  {
+   "code": "LEC",
+   "name": "Charles Leclerc",
+   "team": "Ferrari",
+   "win": 0.078657,
+   "podium": 0.262231,
+   "points": 0.868772,
+   "dnf": 0.077976,
+   "exp_pos": 6.6148,
+   "win_mc95": 0.00373,
+   "delta_prev": null,
+   "delta_b0": -0.01609,
+   "grid": null,
+   "stages": {
+    "pre": 0.078657
+   }
+  },
+  {
+   "code": "PIA",
+   "name": "Oscar Piastri",
+   "team": "McLaren",
+   "win": 0.060092,
+   "podium": 0.205337,
+   "points": 0.835116,
+   "dnf": 0.076751,
+   "exp_pos": 7.2268,
+   "win_mc95": 0.00329,
+   "delta_prev": null,
+   "delta_b0": 0.024,
+   "grid": null,
+   "stages": {
+    "pre": 0.060092
+   }
+  },
+  {
+   "code": "HAM",
+   "name": "Lewis Hamilton",
+   "team": "Ferrari",
+   "win": 0.056044,
+   "podium": 0.194643,
+   "points": 0.810479,
+   "dnf": 0.093823,
+   "exp_pos": 7.5583,
+   "win_mc95": 0.00319,
+   "delta_prev": null,
+   "delta_b0": -0.02849,
+   "grid": null,
+   "stages": {
+    "pre": 0.056044
+   }
+  },
+  {
+   "code": "HAD",
+   "name": "Isack Hadjar",
+   "team": "Red Bull",
+   "win": 0.025386,
+   "podium": 0.094673,
+   "points": 0.613113,
+   "dnf": 0.114011,
+   "exp_pos": 9.7952,
+   "win_mc95": 0.00218,
+   "delta_prev": null,
+   "delta_b0": 0.0118,
+   "grid": null,
+   "stages": {
+    "pre": 0.025386
+   }
+  },
+  {
+   "code": "LAW",
+   "name": "Liam Lawson",
+   "team": "Racing Bulls",
+   "win": 0.017141,
+   "podium": 0.060367,
+   "points": 0.452776,
+   "dnf": 0.118236,
+   "exp_pos": 11.3085,
+   "win_mc95": 0.0018,
+   "delta_prev": null,
+   "delta_b0": 0.00341,
+   "grid": null,
+   "stages": {
+    "pre": 0.017141
+   }
+  },
+  {
+   "code": "GAS",
+   "name": "Pierre Gasly",
+   "team": "Alpine",
+   "win": 0.012068,
+   "podium": 0.045925,
+   "points": 0.361176,
+   "dnf": 0.155292,
+   "exp_pos": 12.4076,
+   "win_mc95": 0.00151,
+   "delta_prev": null,
+   "delta_b0": 0.00289,
+   "grid": null,
+   "stages": {
+    "pre": 0.012068
+   }
+  },
+  {
+   "code": "LIN",
+   "name": "Arvid Lindblad",
+   "team": "Racing Bulls",
+   "win": 0.00912,
+   "podium": 0.032382,
+   "points": 0.288741,
+   "dnf": 0.145338,
+   "exp_pos": 13.2041,
+   "win_mc95": 0.00132,
+   "delta_prev": null,
+   "delta_b0": 0.00035,
+   "grid": null,
+   "stages": {
+    "pre": 0.00912
+   }
+  },
+  {
+   "code": "SAI",
+   "name": "Carlos Sainz Jr",
+   "team": "Williams",
+   "win": 0.00887,
+   "podium": 0.034381,
+   "points": 0.302858,
+   "dnf": 0.180113,
+   "exp_pos": 13.2106,
+   "win_mc95": 0.0013,
+   "delta_prev": null,
+   "delta_b0": 0.00437,
+   "grid": null,
+   "stages": {
+    "pre": 0.00887
+   }
+  },
+  {
+   "code": "BOR",
+   "name": "Gabriel Bortoleto",
+   "team": "Audi",
+   "win": 0.00887,
+   "podium": 0.028734,
+   "points": 0.269152,
+   "dnf": 0.164104,
+   "exp_pos": 13.5546,
+   "win_mc95": 0.0013,
+   "delta_prev": null,
+   "delta_b0": -9e-05,
+   "grid": null,
+   "stages": {
+    "pre": 0.00887
+   }
+  },
+  {
+   "code": "ALB",
+   "name": "Alexander Albon",
+   "team": "Williams",
+   "win": 0.007146,
+   "podium": 0.022513,
+   "points": 0.20841,
+   "dnf": 0.169636,
+   "exp_pos": 14.3955,
+   "win_mc95": 0.00117,
+   "delta_prev": null,
+   "delta_b0": 0.0027,
+   "grid": null,
+   "stages": {
+    "pre": 0.007146
+   }
+  },
+  {
+   "code": "HUL",
+   "name": "Nico Hulkenberg",
+   "team": "Audi",
+   "win": 0.006971,
+   "podium": 0.025011,
+   "points": 0.238419,
+   "dnf": 0.180126,
+   "exp_pos": 14.0297,
+   "win_mc95": 0.00115,
+   "delta_prev": null,
+   "delta_b0": -0.00209,
+   "grid": null,
+   "stages": {
+    "pre": 0.006971
+   }
+  },
+  {
+   "code": "COL",
+   "name": "Franco Colapinto",
+   "team": "Alpine",
+   "win": 0.006496,
+   "podium": 0.025211,
+   "points": 0.22715,
+   "dnf": 0.165343,
+   "exp_pos": 14.0846,
+   "win_mc95": 0.00111,
+   "delta_prev": null,
+   "delta_b0": 0.00194,
+   "grid": null,
+   "stages": {
+    "pre": 0.006496
+   }
+  },
+  {
+   "code": "ALO",
+   "name": "Fernando Alonso",
+   "team": "Aston Martin",
+   "win": 0.005797,
+   "podium": 0.024512,
+   "points": 0.224701,
+   "dnf": 0.31947,
+   "exp_pos": 14.7745,
+   "win_mc95": 0.00105,
+   "delta_prev": null,
+   "delta_b0": -0.0032,
+   "grid": null,
+   "stages": {
+    "pre": 0.005797
+   }
+  },
+  {
+   "code": "STR",
+   "name": "Lance Stroll",
+   "team": "Aston Martin",
+   "win": 0.005497,
+   "podium": 0.022013,
+   "points": 0.193219,
+   "dnf": 0.31045,
+   "exp_pos": 15.241,
+   "win_mc95": 0.00102,
+   "delta_prev": null,
+   "delta_b0": -0.01198,
+   "grid": null,
+   "stages": {
+    "pre": 0.005497
+   }
+  },
+  {
+   "code": "BEA",
+   "name": "Oliver Bearman",
+   "team": "Haas",
+   "win": 0.004373,
+   "podium": 0.016391,
+   "points": 0.157638,
+   "dnf": 0.1894,
+   "exp_pos": 15.3,
+   "win_mc95": 0.00091,
+   "delta_prev": null,
+   "delta_b0": -3e-05,
+   "grid": null,
+   "stages": {
+    "pre": 0.004373
+   }
+  },
+  {
+   "code": "CAM",
+   "name": "Rafael Camara",
+   "team": "Haas",
+   "win": 0.002549,
+   "podium": 0.010069,
+   "points": 0.10027,
+   "dnf": 0.222025,
+   "exp_pos": 16.5565,
+   "win_mc95": 0.0007,
+   "delta_prev": null,
+   "delta_b0": -0.00191,
+   "grid": null,
+   "stages": {
+    "pre": 0.002549
+   }
+  },
+  {
+   "code": "BOT",
+   "name": "Valtteri Bottas",
+   "team": "Cadillac",
+   "win": 0.002499,
+   "podium": 0.009645,
+   "points": 0.090925,
+   "dnf": 0.207879,
+   "exp_pos": 16.8072,
+   "win_mc95": 0.00069,
+   "delta_prev": null,
+   "delta_b0": -0.01404,
+   "grid": null,
+   "stages": {
+    "pre": 0.002499
+   }
+  },
+  {
+   "code": "PER",
+   "name": "Sergio Perez",
+   "team": "Cadillac",
+   "win": 0.002374,
+   "podium": 0.009045,
+   "points": 0.087777,
+   "dnf": 0.240409,
+   "exp_pos": 16.969,
+   "win_mc95": 0.00067,
+   "delta_prev": null,
+   "delta_b0": -0.00206,
+   "grid": null,
+   "stages": {
+    "pre": 0.002374
+   }
+  }
+ ],
+ "takeaways": [
+  {
+   "kind": "weather",
+   "text": "WEATHER: 0.0 mm rain forecast, air 23°C. Safety car, VSC or red flag in 89% of races here (2023+)."
+  },
+  {
+   "kind": "risk",
+   "text": "RETIREMENT RISK: highest ALO 32%, field average 15%."
+  }
+ ],
+ "coverage": {
+  "missing": [
+   "tyre_degradation"
+  ]
+ },
+ "checks": {
+  "drivers": 22,
+  "sum_win": 1.0,
+  "sum_podium": 3.0,
+  "sum_top10": 10.0,
+  "nan_count": 0,
+  "ok": true
+ },
+ "whatif": {
+  "method": "Plackett-Luce surrogate; changes are applied to the published numbers",
+  "neutral": {
+   "rain_pct": 0,
+   "sc_pct": 89
+  },
+  "assumptions": {
+   "wet_sharpness": 0.6,
+   "sc_sharpness": 0.5,
+   "wet_dnf_add": 0.03,
+   "sc_dnf_add": 0.05,
+   "calibration": "ASSUMED, NOT FITTED"
+  },
+  "drivers": [
+   {
+    "code": "VER",
+    "score": -1.31909,
+    "dnf": 0.061525,
+    "grid": null
+   },
+   {
+    "code": "ANT",
+    "score": -1.6251,
+    "dnf": 0.06011,
+    "grid": null
+   },
+   {
+    "code": "NOR",
+    "score": -2.05121,
+    "dnf": 0.069213,
+    "grid": null
+   },
+   {
+    "code": "RUS",
+    "score": -2.43953,
+    "dnf": 0.079593,
+    "grid": null
+   },
+   {
+    "code": "LEC",
+    "score": -2.54266,
+    "dnf": 0.077976,
+    "grid": null
+   },
+   {
+    "code": "PIA",
+    "score": -2.81188,
+    "dnf": 0.076751,
+    "grid": null
+   },
+   {
+    "code": "HAM",
+    "score": -2.88162,
+    "dnf": 0.093823,
+    "grid": null
+   },
+   {
+    "code": "HAD",
+    "score": -3.67356,
+    "dnf": 0.114011,
+    "grid": null
+   },
+   {
+    "code": "LAW",
+    "score": -4.06628,
+    "dnf": 0.118236,
+    "grid": null
+   },
+   {
+    "code": "GAS",
+    "score": -4.4172,
+    "dnf": 0.155292,
+    "grid": null
+   },
+   {
+    "code": "LIN",
+    "score": -4.69729,
+    "dnf": 0.145338,
+    "grid": null
+   },
+   {
+    "code": "SAI",
+    "score": -4.72508,
+    "dnf": 0.180113,
+    "grid": null
+   },
+   {
+    "code": "BOR",
+    "score": -4.72508,
+    "dnf": 0.164104,
+    "grid": null
+   },
+   {
+    "code": "HUL",
+    "score": -4.966,
+    "dnf": 0.180126,
+    "grid": null
+   },
+   {
+    "code": "COL",
+    "score": -5.03657,
+    "dnf": 0.165343,
+    "grid": null
+   },
+   {
+    "code": "ALB",
+    "score": -4.9412,
+    "dnf": 0.169636,
+    "grid": null
+   },
+   {
+    "code": "ALO",
+    "score": -5.15041,
+    "dnf": 0.31947,
+    "grid": null
+   },
+   {
+    "code": "STR",
+    "score": -5.20355,
+    "dnf": 0.31045,
+    "grid": null
+   },
+   {
+    "code": "BEA",
+    "score": -5.43231,
+    "dnf": 0.1894,
+    "grid": null
+   },
+   {
+    "code": "CAM",
+    "score": -5.97205,
+    "dnf": 0.222025,
+    "grid": null
+   },
+   {
+    "code": "BOT",
+    "score": -5.99186,
+    "dnf": 0.207879,
+    "grid": null
+   },
+   {
+    "code": "PER",
+    "score": -6.04318,
+    "dnf": 0.240409,
+    "grid": null
+   }
+  ],
+  "slot_prior": null,
+  "grid_penalty_available": false,
+  "n_sims": 12000,
+  "seed": 20260101
+ },
+ "licence": {
+  "sources": [
+   {
+    "id": "f1db",
+    "name": "f1db",
+    "licence": "CC BY 4.0",
+    "commercial": "yes",
+    "note": "attribution required"
+   },
+   {
+    "id": "jolpica",
+    "name": "Jolpica-F1",
+    "licence": "CC BY-NC-SA 4.0 (API terms: non-commercial use only without an agreement)",
+    "commercial": "no",
+    "note": "results, laps"
+   },
+   {
+    "id": "openf1",
+    "name": "OpenF1",
+    "licence": "CC BY-NC-SA 4.0",
+    "commercial": "no",
+    "note": "practice pace, track temperature, safety-car history"
+   },
+   {
+    "id": "open-meteo",
+    "name": "Open-Meteo",
+    "licence": "free tier: non-commercial only",
+    "commercial": "no",
+    "note": "weather forecast"
+   }
+  ],
+  "noncommercial_sources": [
+   "jolpica",
+   "openf1",
+   "open-meteo"
+  ],
+  "check_sources": [],
+  "commercial_ok": false
+ },
+ "integrity": {
+  "record_sha256": "2424a59e5a64a386b74bb11eb789f37b2c80bd0d3957ca9720abc463576ecfa0",
+  "note": "SHA-256 of the forecast record; compare with the record published after the race"
+ }
+}
