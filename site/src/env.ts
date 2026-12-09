@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { glowPoints } from "./glowpoints";
 
 /** The "place": wet Monaco street at night. Practical lights in frame justify the lighting (cinema-skill rule). */
 
@@ -12,7 +13,20 @@ function glowTexture(): THREE.CanvasTexture {
 }
 
 /** Alpha map for the asphalt layer above the mirror: mostly asphalt, with puddles that let the reflection through. */
-export function wetAsphalt(): THREE.MeshBasicMaterial {
+/** Poly Haven "Asphalt Track" (CC0, Dimitrios Savva), 512 px, loaded lazily into the floor. */
+export function asphaltMaps(): { map: THREE.Texture; normalMap: THREE.Texture; roughnessMap: THREE.Texture } {
+  const base = `${import.meta.env.BASE_URL}textures/asphalt_track_`;
+  const load = (name: string, srgb = false): THREE.Texture => {
+    const t = new THREE.TextureLoader().load(`${base}${name}_512.jpg`);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(60, 60); t.anisotropy = 4;
+    if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  };
+  return { map: load("diff", true), normalMap: load("nor_gl"), roughnessMap: load("rough") };
+}
+
+/** Dark asphalt over the mirror; puddles (alpha holes) let the reflection through. */
+export function wetAsphalt(): THREE.MeshStandardMaterial {
   const S = 512;
   const c = document.createElement("canvas"); c.width = c.height = S;
   const g = c.getContext("2d")!;
@@ -29,7 +43,7 @@ export function wetAsphalt(): THREE.MeshBasicMaterial {
   }
   const tex = new THREE.CanvasTexture(c);
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(20, 20);
-  return new THREE.MeshBasicMaterial({ color: 0x07080b, alphaMap: tex, transparent: true, depthWrite: false });
+  return new THREE.MeshStandardMaterial({ color: 0x2a2d33, roughness: 0.85, metalness: 0, alphaMap: tex, transparent: true, depthWrite: false, ...asphaltMaps() });
 }
 
 export function makeKerbs(): THREE.InstancedMesh {
@@ -67,7 +81,6 @@ export function makeYachts(): THREE.Group {
     if (Math.random() < 0.6) { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 6 + Math.random() * 5, 6), mast); m.position.set(x, 4, z); g.add(m); }
     for (let k = 0; k < 6; k++) lights.push(x - L / 2 + Math.random() * L, 0.95 + Math.random() * 0.3, z + 0.92);
   }
-  const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(lights, 3));
-  g.add(new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xffd9a0, size: 0.25, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false })));
+  g.add(glowPoints(lights, null, 0.25, 0xffd9a0));
   return g;
 }

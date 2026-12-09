@@ -17,6 +17,8 @@ gsap.registerPlugin(ScrollTrigger);
 if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
   const lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9, anchors: { offset: -64 } });
   lenis.on("scroll", ScrollTrigger.update);
+  // px/s for the garage's fast-scroll chromatic aberration (Lenis velocity is px per frame)
+  lenis.on("scroll", (l: Lenis) => garage?.setScrollVelocity(l.velocity * 60));
   gsap.ticker.add((t) => lenis.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
   document.documentElement.classList.add("lenis");
@@ -89,18 +91,27 @@ $("car-tabs").addEventListener("click", (e) => {
 });
 
 /* ---------- 3D garage, lazy ---------- */
-function webglOk(): boolean {
-  try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch { return false; }
+/** WebGPURenderer needs WebGPU or, as its fallback, WebGL2. */
+function gpuOk(): boolean {
+  if ("gpu" in navigator) return true;
+  try { return !!document.createElement("canvas").getContext("webgl2"); } catch { return false; }
 }
 async function bootGarage(): Promise<void> {
   const stage = $("stage"), note = $("stage-note");
-  if (!webglOk()) { note.textContent = "3D scene unavailable on this device · showing the static layout"; return; }
+  if (!gpuOk()) { note.textContent = "3D scene unavailable on this device · showing the static layout"; return; }
   try {
     const { createGarage } = await import("./scene");
     garage = await createGarage(stage, {
       reduced,
       onLowPower: () => { note.textContent = "Low power mode · rain, reflections and beams off to keep things smooth"; },
+      onPan: (p) => audio.setPan(p),
     });
+    // paint reflections follow the pointer over the hero
+    if (!reduced) {
+      $("garage").addEventListener("pointermove", (e) => {
+        garage?.setPointer((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1);
+      }, { passive: true });
+    }
     garage.setRevSource(() => { const t = audio.elapsed(); return t >= 0 ? revLevel(t) : 0; });
     if (reduced) note.textContent = "Reduced motion · static render, drag to look around";
     ScrollTrigger.create({

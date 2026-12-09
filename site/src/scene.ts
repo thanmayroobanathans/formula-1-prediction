@@ -1,16 +1,43 @@
-import * as THREE from "three";
+/**
+ * The garage: WebGPURenderer (automatic WebGL2 fallback) with a TSL post-processing chain:
+ * lens rain + motion blur on camera moves -> depth of field -> bloom -> chromatic aberration
+ * (fast scroll only) -> film grain. The wet road is a planar reflector (exact for a flat road,
+ * cheaper and steadier than screen-space reflections). Reduced motion and low power skip the
+ * post chain and the scroll choreography.
+ */
+import * as THREE from "three/webgpu";
+import {
+  Fn, abs, clamp, dot, float, floor, fract, hash, length, mix, mod, mrt, normalView, output, pass,
+  positionLocal, positionViewDirection, pow, reflector, screenUV, smoothstep, time, uniform,
+  vec2, vec3, velocity, attribute, color as tslColor, Loop, int,
+} from "three/tsl";
+import { bloom } from "three/addons/tsl/display/BloomNode.js";
+import { dof } from "three/addons/tsl/display/DepthOfFieldNode.js";
+import { chromaticAberration } from "three/addons/tsl/display/ChromaticAberrationNode.js";
+import { film } from "three/addons/tsl/display/FilmNode.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { Reflector } from "three/addons/objects/Reflector.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
+import { glowPoints } from "./glowpoints";
+
+/** TSL node values. The bundled typings cannot follow vec3/vec4 changes through the post
+ *  chain (bloom, dof and friends return vec4 nodes we read .rgb from), so the chain is typed loosely. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type TNode = any;
 import { optionalAsset } from "./assets";
 import { sanitiseModel } from "./car";
 import { buildCar, type CarId, type CarRig } from "./carkit";
-import { makeKerbs, makeLamps, makeYachts, wetAsphalt } from "./env";
+import { asphaltMaps, makeKerbs, makeLamps, makeYachts, wetAsphalt } from "./env";
 
 export interface Garage {
   setScroll(p: number): void;
+  /** Page scroll speed in px/s (drives chromatic aberration on fast scroll). */
+  setScrollVelocity(v: number): void;
+  /** Pointer position over the hero, -1..1 on each axis (paint reflections follow it). */
+  setPointer(x: number, y: number): void;
+  /** "webgpu" or "webgl2": which backend is drawing. */
+  backend(): string;
   setRevSource(fn: () => number): void;
   setLowPower(): void;
   setVisible(v: boolean): void;
@@ -19,23 +46,25 @@ export interface Garage {
   usingModel(): boolean;
   dispose(): void;
 }
-export interface GarageOptions { reduced: boolean; onLowPower: () => void }
+export interface GarageOptions {
+  reduced: boolean;
+  onLowPower: () => void;
+  /** -1 (left) .. 1 (right): where the car sits as the camera orbits, for audio panning. */
+  onPan?: (pan: number) => void;
+}
 
 const BG = 0x06070a;
 const BASE = import.meta.env.BASE_URL;
 
-function beamMaterial(color: number): THREE.ShaderMaterial {
-  return new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-    uniforms: { uColor: { value: new THREE.Color(color) }, uHeight: { value: 34 } },
-    vertexShader: `varying vec3 vN; varying float vH; varying vec3 vV; uniform float uHeight;
-      void main(){ vN = normalize(normalMatrix*normal); vH = position.y/uHeight;
-        vec4 mv = modelViewMatrix*vec4(position,1.0); vV = normalize(-mv.xyz); gl_Position = projectionMatrix*mv; }`,
-    fragmentShader: `varying vec3 vN; varying float vH; varying vec3 vV; uniform vec3 uColor;
-      void main(){ float rim = abs(dot(normalize(vN), normalize(vV)));
-        float a = pow(rim,1.6) * pow(clamp(1.0-vH,0.0,1.0),1.4) * 0.62;
-        gl_FragColor = vec4(uColor*a, a); }`,
-  });
+function beamMaterial(c: number): THREE.MeshBasicNodeMaterial {
+  const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+  m.fog = false;
+  const rim = abs(dot(normalView, positionViewDirection));
+  const h = clamp(positionLocal.y.div(34), 0, 1);
+  const a = pow(rim, 1.6).mul(pow(h.oneMinus(), 1.4)).mul(0.45);
+  m.colorNode = tslColor(c).mul(a);
+  m.opacityNode = a;
+  return m;
 }
 
 function makeRain(count: number): THREE.LineSegments {
@@ -49,19 +78,42 @@ function makeRain(count: number): THREE.LineSegments {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
   geo.setAttribute("aTail", new THREE.BufferAttribute(tail, 1));
-  const mat = new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false,
-    uniforms: { uTime: { value: 0 } },
-    vertexShader: `attribute float aTail; uniform float uTime; varying float vA;
-      void main(){ vec3 p = position; float sp = 9.0 + fract(p.x*13.7)*4.0;
-        p.y = mod(p.y - uTime*sp, 10.0); p.x += (p.y)*0.06; p.y += aTail*0.55; vA = 0.05 + (1.0-aTail)*0.22;
-        gl_Position = projectionMatrix*modelViewMatrix*vec4(p,1.0); }`,
-    fragmentShader: `varying float vA; void main(){ gl_FragColor = vec4(0.72,0.8,0.9,vA); }`,
-  });
+  const mat = new THREE.LineBasicNodeMaterial({ transparent: true, depthWrite: false });
+  mat.fog = false;
+  const aTail = attribute<"float">("aTail", "float");
+  mat.positionNode = Fn(() => {
+    const p = positionLocal;
+    const sp = float(9).add(fract(p.x.mul(13.7)).mul(4));
+    const y = mod(p.y.sub(time.mul(sp)), 10);
+    return vec3(p.x.add(y.mul(0.06)), y.add(aTail.mul(0.55)), p.z);
+  })();
+  mat.colorNode = vec3(0.72, 0.8, 0.9);
+  mat.opacityNode = float(0.03).add(aTail.oneMinus().mul(0.13));
   const rain = new THREE.LineSegments(geo, mat);
   rain.frustumCulled = false;
   return rain;
 }
+
+/** Raindrops on the lens: a jittered grid of droplets that refract (offset) the image
+ *  behind them, slide down slowly and are replaced over time. Returns a uv offset. */
+const lensRain: TNode = Fn(([uvIn, aspect, amount]: TNode[]) => {
+  const offset = vec2(0, 0).toVar();
+  for (const [cells, speed, seed] of [[9, 0.035, 1.7], [15, 0.06, 4.3]] as const) {
+    const grid = vec2(uvIn.x.mul(aspect), uvIn.y).mul(cells);
+    const slide = vec2(0, time.mul(speed).mul(cells));
+    const g = grid.add(slide);
+    const id = floor(g);
+    const f = fract(g).sub(0.5);
+    const r = hash(id.x.add(id.y.mul(57)).add(seed));
+    const life = fract(time.mul(0.07).add(r.mul(7)));
+    const centre = vec2(hash(id.x.mul(3.1).add(id.y).add(seed)).sub(0.5).mul(0.6), hash(id.y.mul(2.3).add(id.x).add(seed)).sub(0.5).mul(0.6));
+    const d = f.sub(centre);
+    const radius = float(0.16).mul(r.mul(0.7).add(0.3)).mul(smoothstep(0, 0.15, life)).mul(smoothstep(1, 0.7, life));
+    const inside = smoothstep(radius, radius.mul(0.7), length(d)).mul(r.greaterThan(0.55).select(1, 0));
+    offset.addAssign(d.mul(inside).mul(-0.06).div(cells));
+  }
+  return offset.mul(amount);
+});
 
 function makeSkyline(): THREE.Group {
   const g = new THREE.Group();
@@ -89,10 +141,7 @@ function makeSkyline(): THREE.Group {
     winPos.push((Math.random() - 0.5) * 60, 0.3 + Math.random() * 0.8, -22 - Math.random() * 5);
     winCol.push(1, 0.85, 0.6);
   }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute("position", new THREE.Float32BufferAttribute(winPos, 3));
-  geo.setAttribute("color", new THREE.Float32BufferAttribute(winCol, 3));
-  g.add(new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.34, vertexColors: true, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })));
+  g.add(glowPoints(winPos, winCol, 0.34));
   return g;
 }
 
@@ -110,25 +159,33 @@ function makeArmco(): THREE.Group {
   return g;
 }
 
+const narrowScreen = (): boolean => window.matchMedia("(max-width: 700px)").matches;
+
 export async function createGarage(host: HTMLElement, opts: GarageOptions): Promise<Garage> {
   const reduced = opts.reduced;
   const forceLow = new URLSearchParams(location.search).get("fx") === "low";
   let lowPower = reduced || forceLow;
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  const forceWebGL = new URLSearchParams(location.search).get("gpu") === "webgl";
+  const renderer = new THREE.WebGPURenderer({ antialias: true, powerPreference: "high-performance", forceWebGL });
+  await renderer.init();
+  const backendName = (renderer.backend as { isWebGPUBackend?: boolean }).isWebGPUBackend ? "webgpu" : "webgl2";
+  host.dataset.backend = backendName;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, narrowScreen() ? 1.5 : 2));
   renderer.setClearColor(BG);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
   host.appendChild(renderer.domElement);
   renderer.domElement.setAttribute("aria-hidden", "true");
 
+  // post-processing inputs (set every frame / on resize)
+  const mbAmount = uniform(0), caAmount = uniform(0), rainAmount = uniform(1), focus = uniform(8.2);
+  const aspectU = uniform(1);
   const scene = new THREE.Scene();
   scene.fog = new THREE.FogExp2(BG, 0.021);
   const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 200);
   const narrow = () => host.clientWidth / Math.max(1, host.clientHeight) < 0.9;
   const baseCam = () => (narrow() ? new THREE.Vector3(0.5, 1.2, 13.5) : new THREE.Vector3(0.4, 1.25, 8.2));
   camera.position.copy(baseCam());
-  let lastCamY = 0; // vertical camera offset applied by the scroll choreography
   // push the car into the lower part of the frame so it sits under the headline, as in the design
   const frame = () => {
     const w = host.clientWidth, h = host.clientHeight;
@@ -155,7 +212,6 @@ export async function createGarage(host: HTMLElement, opts: GarageOptions): Prom
     const dist = Math.min(baseDist * 1.7, Math.max(baseDist, need));
     const dir = base.sub(controls.target).normalize();
     camera.position.copy(controls.target).addScaledVector(dir, dist);
-    camera.position.y += lastCamY;
   };
 
   const controls = new OrbitControls(camera, renderer.domElement);
@@ -168,11 +224,15 @@ export async function createGarage(host: HTMLElement, opts: GarageOptions): Prom
   controls.addEventListener("start", () => { controls.autoRotate = false; window.clearTimeout(idleTimer); });
   controls.addEventListener("end", () => { if (reduced) return; idleTimer = window.setTimeout(() => { controls.autoRotate = true; }, 4500); });
 
-  // soft image-based light so metals are not pitch black (generated, no external HDR)
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.3;
-  pmrem.dispose();
+  // image-based light: the Poly Haven "Shanghai Bund" night-city HDRI (CC0), 512x256
+  const ENV_ROT = 1.2;
+  new HDRLoader().load(`${BASE}env/shanghai_bund_512.hdr`, (hdr) => {
+    hdr.mapping = THREE.EquirectangularReflectionMapping;
+    scene.environment = hdr;
+    scene.environmentIntensity = 0.55;
+    scene.environmentRotation.y = ENV_ROT;
+    requestRender();
+  });
   // lights
   scene.add(new THREE.HemisphereLight(0x8aa2c4, 0x14161c, 1.6));
   const key = new THREE.SpotLight(0xf5a524, 900, 60, 0.6, 0.7); key.position.set(-8, 7, 5); key.target.position.set(0, 0.5, 0); scene.add(key, key.target);
@@ -228,18 +288,20 @@ export async function createGarage(host: HTMLElement, opts: GarageOptions): Prom
 
   // world
   scene.add(makeSkyline(), makeArmco(), makeKerbs(), makeLamps(), makeYachts());
-  let mirror: Reflector | null = null;
+  let mirror: THREE.Mesh | null = null;
+  let reflection: ReturnType<typeof reflector> | null = null;
   const floorDim = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), wetAsphalt()); // puddles let the mirror through
   floorDim.rotation.x = -Math.PI / 2; floorDim.position.y = 0.002;
-  const dryFloor = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), new THREE.MeshStandardMaterial({ color: 0x0c0e12, roughness: 0.35, metalness: 0.6 }));
+  const dryFloor = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), new THREE.MeshStandardMaterial({ color: 0x101216, roughness: 0.75, metalness: 0.05, envMapIntensity: 0.1, ...asphaltMaps() }));
   dryFloor.rotation.x = -Math.PI / 2;
-  const mirrorScale = Math.min(window.devicePixelRatio || 1, 2) * 0.5;
   const buildMirror = (): void => {
-    mirror = new Reflector(new THREE.PlaneGeometry(240, 240), {
-      color: 0x59606c, textureWidth: Math.max(256, Math.floor(host.clientWidth * mirrorScale)), textureHeight: Math.max(256, Math.floor(host.clientHeight * mirrorScale)), clipBias: 0.003,
-    });
+    reflection = reflector({ resolutionScale: narrowScreen() ? 0.35 : 0.5 });
+    reflection.target.rotateX(-Math.PI / 2);
+    const mat = new THREE.MeshBasicNodeMaterial();
+    mat.colorNode = reflection.rgb.mul(tslColor(0x59606c));
+    mirror = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), mat);
     mirror.rotation.x = -Math.PI / 2;
-    scene.add(mirror, floorDim);
+    scene.add(reflection.target, mirror, floorDim);
   };
   if (lowPower) scene.add(dryFloor); else buildMirror();
 
@@ -266,30 +328,72 @@ export async function createGarage(host: HTMLElement, opts: GarageOptions): Prom
     if (!w || !h) return;
     renderer.setSize(w, h, false);
     camera.aspect = w / h; frame(); camera.updateProjectionMatrix();
+    aspectU.value = w / h;
   };
   resize();
   const ro = new ResizeObserver(() => { resize(); requestRender(); });
   ro.observe(host);
 
-  // scroll-driven camera: side profile -> low 3/4 front
-  let scrollP = 0;
+  // scroll choreography (hero progress 0..1): side profile -> low 3/4 front (0..0.45) ->
+  // rising overhead as the page hands over to the Furnace (0.45..1). Off for reduced motion.
+  let scrollP = 0, userPhi = controls.getPolarAngle();
+  const sph = new THREE.Spherical(), offset = new THREE.Vector3();
+  const smooth = (t: number): number => t * t * (3 - 2 * t);
   const applyScroll = (): void => {
-    rig.rotation.y = -0.75 * scrollP;
-    const wantY = -0.55 * scrollP;
-    const dy = wantY - lastCamY; lastCamY = wantY;
-    camera.position.y += dy; controls.target.y += dy * 0.6;
+    if (reduced) return;
+    if (scrollP <= 0.001) { userPhi = controls.getPolarAngle(); controls.minPolarAngle = 0.95; rig.rotation.y = 0; return; }
+    const a = smooth(Math.min(1, scrollP / 0.45)), b = smooth(Math.max(0, (scrollP - 0.45) / 0.55));
+    rig.rotation.y = -0.75 * a;
+    const phi = b > 0 ? 1.42 + (0.24 - 1.42) * b : userPhi + (1.42 - userPhi) * a;
+    controls.minPolarAngle = Math.min(0.95, phi);
+    offset.copy(camera.position).sub(controls.target);
+    sph.setFromVector3(offset); sph.phi = phi;
+    camera.position.copy(controls.target).add(offset.setFromSpherical(sph));
   };
+
+  // ---------- post-processing (TSL) ----------
+  const desktop = !narrowScreen();
+  let pipeline: THREE.RenderPipeline | null = null;
+  const buildPipeline = (): void => {
+    const scenePass = pass(scene, camera);
+    scenePass.setMRT(mrt({ output, velocity }));
+    const beauty = scenePass.getTextureNode("output");
+    const vel = scenePass.getTextureNode("velocity");
+    // lens rain refraction + motion blur along the camera's motion vectors, one pass
+    const lensAndBlur = Fn(() => {
+      const uvR = screenUV.add(lensRain(screenUV, aspectU, rainAmount)).toVar();
+      const v = vel.sample(uvR).xy.mul(mbAmount);
+      const acc = vec3(0).toVar();
+      const N = desktop ? 8 : 4;
+      Loop({ start: int(0), end: int(N) }, ({ i }) => {
+        const t = float(i).div(N - 1).sub(0.5);
+        acc.addAssign(beauty.sample(uvR.sub(v.mul(t))).rgb);
+      });
+      return acc.div(N);
+    })();
+    let node: TNode = lensAndBlur;
+    if (desktop) node = (dof(node, scenePass.getViewZNode(), focus, float(7), float(0.9)) as TNode).rgb;
+    node = node.add(bloom(node, 0.28, 0.3, 0.86).rgb);
+    if (desktop) node = (chromaticAberration(node, caAmount, vec2(0.5, 0.5), float(1.05)) as TNode).rgb;
+    node = (film(node, float(0.18)) as TNode).rgb;
+    // gentle vignette
+    const vig = smoothstep(float(0.95), float(0.25), length(screenUV.sub(0.5)));
+    pipeline = new THREE.RenderPipeline(renderer);
+    pipeline.outputNode = node.mul(mix(float(0.72), float(1), vig));
+  };
+  if (!lowPower) buildPipeline();
+  const prevCam = new THREE.Vector3().copy(camera.position);
+  let scrollVel = 0, pointerX = 0, pointerY = 0, envRot = 0, lastPan = 2;
 
   let revFn: () => number = () => 0;
   let running = false, visible = true, raf = 0, last = performance.now();
   const t00 = performance.now();
-  let frames = 0, acc = 0, watchStart = performance.now();
+  let frames = 0, acc = 0, slowSeconds = 0, watchStart = performance.now();
   let watching = !reduced && new URLSearchParams(location.search).get("fx") !== "high"; // ?fx=high skips the FPS watchdog (testing)
 
   const draw = (): void => {
     const t = (performance.now() - t00) / 1000;
     const rev = revFn();
-    (rain.material as THREE.ShaderMaterial).uniforms.uTime.value = t;
     beamL.rotation.z = beamL.userData.tilt + Math.sin(t * 0.22) * 0.32;
     beamR.rotation.z = beamR.userData.tilt + Math.sin(t * 0.19 + 2) * 0.32;
     beamL.rotation.x = Math.cos(t * 0.17) * 0.12; beamR.rotation.x = Math.cos(t * 0.15 + 1) * 0.12;
@@ -315,19 +419,35 @@ export async function createGarage(host: HTMLElement, opts: GarageOptions): Prom
     for (const m of current.glows) m.emissiveIntensity = (m.userData.base as number ?? 0.3) + flick * 5;
     applyScroll();
     controls.update();
-    renderer.render(scene, camera);
+    // paint reflections follow the pointer (the HDRI turns a little under the car)
+    envRot += (pointerX * 0.5 - envRot) * 0.06;
+    scene.environmentRotation.y = 1.2 + envRot;
+    key.position.x = -8 + pointerX * 3; key.position.y = 7 - pointerY * 1.5;
+    // camera speed -> motion blur; page scroll speed -> chromatic aberration
+    const speed = camera.position.distanceTo(prevCam); prevCam.copy(camera.position);
+    mbAmount.value += (Math.min(1, speed * 6) - mbAmount.value) * 0.25;
+    caAmount.value += (Math.min(1.4, Math.max(0, (Math.abs(scrollVel) - 1400) / 1600)) - caAmount.value) * 0.2;
+    scrollVel *= 0.9;
+    focus.value = camera.position.distanceTo(controls.target);
+    // stereo pan: the car is to the camera's left or right as it orbits
+    if (opts.onPan) {
+      const pan = Math.sin(controls.getAzimuthalAngle()) * -0.6;
+      if (Math.abs(pan - lastPan) > 0.02) { lastPan = pan; opts.onPan(pan); }
+    }
+    if (pipeline && !lowPower) pipeline.render(); else renderer.render(scene, camera);
   };
 
   const loop = (now: number): void => {
     raf = requestAnimationFrame(loop);
     const dt = now - last; last = now;
     draw();
-    if (watching && now - watchStart > 700) {
+    // low-power fallback only when the frame rate stays under 30 fps for 3 s in a row
+    if (watching && now - watchStart > 700 && dt < 1000) {
       frames++; acc += dt;
-      if (acc >= 2000) {
+      if (acc >= 1000) {
         const fps = (frames * 1000) / acc;
-        watching = false;
-        if (fps < 40) { setLowPower(); opts.onLowPower(); }
+        slowSeconds = fps < 30 ? slowSeconds + 1 : 0;
+        if (slowSeconds >= 3) { watching = false; setLowPower(); opts.onLowPower(); }
         frames = 0; acc = 0;
       }
     }
@@ -347,7 +467,8 @@ export async function createGarage(host: HTMLElement, opts: GarageOptions): Prom
     if (lowPower && !running) return;
     lowPower = true; stop();
     scene.remove(rain, beams);
-    if (mirror) { scene.remove(mirror); mirror.getRenderTarget().dispose(); mirror = null; }
+    if (mirror) { scene.remove(mirror, floorDim); if (reflection) scene.remove(reflection.target); reflection?.dispose(); mirror = null; reflection = null; }
+    pipeline?.dispose(); pipeline = null;
     scene.add(dryFloor);
     controls.autoRotate = false; controls.enableDamping = false;
     requestRender();
@@ -360,12 +481,15 @@ export async function createGarage(host: HTMLElement, opts: GarageOptions): Prom
 
   return {
     setScroll(p) { scrollP = Math.max(0, Math.min(1, p)); requestRender(); },
+    setScrollVelocity(v) { scrollVel = v; },
+    setPointer(x, y) { pointerX = x; pointerY = y; if (lowPower) requestRender(); },
+    backend: () => backendName,
     setRevSource(fn) { revFn = fn; },
     setLowPower,
     setVisible(v) { visible = v; v ? start() : stop(); },
     render: requestRender,
     setCar,
     usingModel: () => modelLoaded,
-    dispose() { stop(); ro.disconnect(); io.disconnect(); controls.dispose(); renderer.dispose(); renderer.domElement.remove(); },
+    dispose() { stop(); ro.disconnect(); io.disconnect(); controls.dispose(); pipeline?.dispose(); renderer.dispose(); renderer.domElement.remove(); },
   };
 }
