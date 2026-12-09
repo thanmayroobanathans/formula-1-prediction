@@ -128,6 +128,7 @@ export async function createGarage(host: HTMLElement, opts: GarageOptions): Prom
   const narrow = () => host.clientWidth / Math.max(1, host.clientHeight) < 0.9;
   const baseCam = () => (narrow() ? new THREE.Vector3(0.5, 1.2, 13.5) : new THREE.Vector3(0.4, 1.25, 8.2));
   camera.position.copy(baseCam());
+  let lastCamY = 0; // vertical camera offset applied by the scroll choreography
   // push the car into the lower part of the frame so it sits under the headline, as in the design
   const frame = () => {
     const w = host.clientWidth, h = host.clientHeight;
@@ -144,6 +145,17 @@ export async function createGarage(host: HTMLElement, opts: GarageOptions): Prom
     }
     const frac = Math.min(0.88, (copyBottom + (floor - copyBottom) * (narrow() ? 0.52 : 0.45)) / h);
     camera.setViewOffset(w, h, xoff, (0.5 - frac) * h, w, h);
+    // pull the camera back until the whole car (about 1.4 m tall with wheels and wing, seen
+    // slightly from above) fits in the space between the copy and the fold / switcher
+    const space = Math.max(80, Math.min(floor, h) - copyBottom);
+    const tanHalf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const base = baseCam();
+    const baseDist = base.distanceTo(controls.target);
+    const need = (1.45 * h) / (2 * tanHalf * space * 0.86);
+    const dist = Math.min(baseDist * 1.7, Math.max(baseDist, need));
+    const dir = base.sub(controls.target).normalize();
+    camera.position.copy(controls.target).addScaledVector(dir, dist);
+    camera.position.y += lastCamY;
   };
 
   const controls = new OrbitControls(camera, renderer.domElement);
@@ -261,7 +273,6 @@ export async function createGarage(host: HTMLElement, opts: GarageOptions): Prom
 
   // scroll-driven camera: side profile -> low 3/4 front
   let scrollP = 0;
-  let lastCamY = 0;
   const applyScroll = (): void => {
     rig.rotation.y = -0.75 * scrollP;
     const wantY = -0.55 * scrollP;

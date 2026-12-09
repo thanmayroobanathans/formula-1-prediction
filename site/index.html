@@ -53,7 +53,7 @@
     <div class="car-tabs" id="car-tabs"></div>
     <p class="car-spec" id="car-spec" aria-live="polite"></p>
   </div>
-  <p class="stage-note" id="stage-note">1984 turbo-era silhouette · swaps for the licensed 3D TG184 model in the live build</p>
+  <p class="stage-note" id="stage-note" aria-live="polite"></p>
 </section>
 
 <section class="furnace" id="furnace" aria-labelledby="h-furnace">
@@ -68,6 +68,7 @@
     <div class="panel" id="furnace-panel" aria-live="polite">
       <div class="panel-head"><span id="furnace-title">WIN PROBABILITY</span><span id="furnace-tag"></span></div>
       <ol class="bars" id="bars"></ol>
+      <button type="button" class="btn ghost more" id="bars-more" aria-expanded="false" aria-controls="bars" hidden>Show all 22</button>
       <p class="empty" id="furnace-empty" hidden></p>
     </div>
   </div>

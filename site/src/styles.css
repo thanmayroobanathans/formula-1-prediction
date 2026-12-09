@@ -43,7 +43,7 @@ h1,h2,h3{font-family:var(--head);font-weight:400;letter-spacing:.01em;line-heigh
 .hero-copy a,.hero-copy button{pointer-events:auto}
 .eyebrow{font-size:11px;letter-spacing:.24em;color:var(--amber);margin:0 0 18px}
 .furnace-copy .label,.furnace-copy h2{margin-left:0}
-h1{font-size:clamp(44px,min(8.2vw,12.5vh),112px);text-shadow:0 2px 30px #000}
+h1{font-size:clamp(44px,min(7.6vw,11vh),110px);text-shadow:0 2px 30px #000}
 .sub{max-width:560px;margin:20px auto;color:var(--muted);text-shadow:0 1px 12px #000}
 .cta{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
 .strip{display:flex;flex-wrap:wrap;gap:6px 28px;justify-content:center;margin:26px 0 0;font-size:10.5px;letter-spacing:.14em;color:var(--muted)}
@@ -86,6 +86,7 @@ h2{font-size:clamp(38px,5.4vw,66px);margin:0 auto 22px}
 .stat{margin:0}.stat dd{margin:0;font:400 24px var(--mono);color:var(--amber)}.stat dt{font-size:10px;color:var(--muted);order:2}
 .stat{display:flex;flex-direction:column}
 .bars{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.bar[hidden]{display:none}.more{margin-top:12px;width:100%;justify-content:center}
 .bar{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:6px 4px;min-height:44px;border-radius:2px;cursor:default}
 .bar .who{font:400 12px var(--mono);letter-spacing:.04em;display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}
 .bar .who small{color:var(--muted);font-size:10px}

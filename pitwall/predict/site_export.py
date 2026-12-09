@@ -24,8 +24,28 @@ def pick_snapshot(src: Path) -> dict | None:
         for name in ("quali.paid.json", "practice.paid.json", "pre.paid.json"):
             f = src / gp["gp_id"] / name
             if f.exists():
-                return _load(f)
+                snap = _load(f)
+                free = src / gp["gp_id"] / name.replace(".paid.", ".free.")
+                if free.exists():  # the free payload of the same session carries the weather
+                    snap["_brief"] = _load(free).get("circuit_brief") or {}
+                return snap
     return None
+
+
+NO_WEATHER = "Not in the forecast feed · model assumes a dry race."
+
+
+def weather_text(snap: dict) -> str:
+    """Real forecast (Open-Meteo, open mode) when the record has one, else the dry default."""
+    brief = snap.get("_brief") or snap.get("circuit_brief") or {}
+    mm, air = brief.get("rain_mm"), brief.get("air_temp_c")
+    sources = {src.get("id") for src in (snap.get("licence") or {}).get("sources", [])}
+    if mm is None or "open-meteo" not in sources:  # clean records carry zero placeholders
+        return NO_WEATHER
+    text = f"Forecast {float(mm):.1f} mm rain"
+    if air is not None:
+        text += f", air {float(air):.0f}°C"
+    return text + (" · model treats it as a dry race." if float(mm) < 1 else " · wet-race risk.")
 
 
 def to_latest(snap: dict, pdf_url: str | None = None) -> dict:
@@ -66,7 +86,7 @@ def to_dossier(snap: dict, pdf_url: str | None = None) -> dict:
         "raceId": gp["id"],
         "title": f'{gp["name"]}, {gp["race_date"]}',
         "car": f'{gp["circuit"]} · round {gp["round"]}, {gp["season"]}',
-        "weather": "Weather is not part of the licence-clean data feed; model assumes a dry race.",
+        "weather": weather_text(snap),
         "gridToFinish": (
             f'Best expected finish: {ranked[0]["code"]} (P{ranked[0]["exp_pos"]:.1f})'
             + ("" if has_grid else " · grid not set yet, pre-weekend strength only")

@@ -35,7 +35,13 @@ const CARDS: [string, string][] = [
   ["Driver Files", "Each driver is a dossier: form, pace trends, tyre management and the real-world factors the engine is tracking."],
   ["Zero-cost Stack", "Static site on GitHub Pages, predictions as JSON from GitHub Actions. No paid APIs, no servers, nothing to bill you."],
 ];
-$("cards").innerHTML = CARDS.map(([t, d], i) => `<article class="card reveal"><span class="n">${String(i + 1).padStart(2, "0")}</span><h3>${t}</h3><p>${d}</p></article>`).join("");
+// Card 02 follows the car in the garage; the 2026 line is the design copy word for word.
+const ENGINE_COPY: Record<CarId, string> = {
+  "1984": "Press Ignite: a synthesised 1.5 L turbo four revs through the gears, with wastegate chatter, turbo whistle and downshift crackle. Sound is off until you ask for it.",
+  "1998": "Press Ignite: a synthesised 3.0 L V10 screams through the gears towards 17,000 rpm, with downshift crackle. Sound is off until you ask for it.",
+  "2026": CARDS[1][1],
+};
+$("cards").innerHTML = CARDS.map(([t, d], i) => `<article class="card reveal"><span class="n">${String(i + 1).padStart(2, "0")}</span><h3>${t}</h3><p${i === 1 ? ' id="engine-copy" aria-live="polite"' : ""}>${d}</p></article>`).join("");
 
 /* ---------- audio + ignite ---------- */
 const audio = new EngineAudio();
@@ -70,14 +76,14 @@ function paintShowroom(): void {
   tabs.innerHTML = CARS.map((c) => `<button type="button" class="car-tab" data-car="${c.id}" aria-pressed="${c.id === carId}"><span>${c.id}</span>${c.name.replace(/^\d+ /, "")}</button>`).join("");
   const c = CARS.find((x) => x.id === carId)!;
   $("car-spec").textContent = `${c.engine} · ${c.signature}`;
+  $("engine-copy").textContent = ENGINE_COPY[carId];
+  audio.setVoice({ era: carId, cylinders: c.cylinders, redline: c.redline, turbo: c.id !== "1998" });
 }
 paintShowroom();
 $("car-tabs").addEventListener("click", (e) => {
   const b = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-car]");
   if (!b) return;
   carId = b.dataset.car as CarId;
-  const c = CARS.find((x) => x.id === carId)!;
-  audio.setVoice({ cylinders: c.cylinders, redline: c.redline, turbo: c.id !== "1998" });
   garage?.setCar(carId);
   paintShowroom();
 });
@@ -97,7 +103,6 @@ async function bootGarage(): Promise<void> {
     });
     garage.setRevSource(() => { const t = audio.elapsed(); return t >= 0 ? revLevel(t) : 0; });
     if (reduced) note.textContent = "Reduced motion · static render, drag to look around";
-    else note.textContent = "1984 turbo-era silhouette · swaps for the licensed 3D TG184 model in the live build";
     ScrollTrigger.create({
       trigger: ".hero", start: "top top", end: "bottom top", scrub: true,
       onUpdate: (self) => garage?.setScroll(self.progress),

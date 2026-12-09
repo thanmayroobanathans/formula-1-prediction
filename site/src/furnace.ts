@@ -6,7 +6,12 @@ const $ = <T extends HTMLElement>(id: string): T => document.getElementById(id) 
 /** Text-safe variant of the heat colour (steel-blue lightened for 4.5:1 contrast on the panel). */
 const textHeat = (p: number): string => (p < 0.1 ? "#86A4C2" : heat(p));
 
+/** Rows shown before "Show all": the top ten. */
+export const TOP_N = 10;
+
 export function renderFurnace(latest: Latest | null, reason?: string): void {
+  const more = $("bars-more") as HTMLButtonElement;
+  more.hidden = true;
   const bars = $("bars"), empty = $("furnace-empty"), title = $("furnace-title"), tag = $("furnace-tag"), stats = $("furnace-stats");
   bars.replaceChildren();
   if (!latest) {
@@ -24,10 +29,12 @@ export function renderFurnace(latest: Latest | null, reason?: string): void {
   const drivers = [...latest.drivers].sort((a, b) => b.winProb - a.winProb);
   const max = Math.max(...drivers.map((d) => d.winProb), 0.0001);
   const hasEdge = drivers.some((d) => d.edge !== undefined);
+  const hasOdds = hasEdge || drivers.some((d) => d.bookmakerOdds !== undefined);
 
   drivers.forEach((d, i) => {
     const li = document.createElement("li");
     li.className = "bar"; li.tabIndex = 0;
+    if (i >= TOP_N) li.hidden = true;
     const colour = heat(d.winProb);
     const pct = `${(d.winProb * 100).toFixed(1)}%`;
     li.setAttribute("aria-label", `${d.name}, ${pct} chance to win${d.edge !== undefined ? `, edge ${(d.edge * 100).toFixed(1)} points over the bookmaker` : ""}`);
@@ -55,13 +62,33 @@ export function renderFurnace(latest: Latest | null, reason?: string): void {
     }, 120 + i * 45);
   });
 
+  if (drivers.length > TOP_N) {
+    more.hidden = false;
+    const label = (open: boolean): void => {
+      more.setAttribute("aria-expanded", String(open));
+      more.textContent = open ? `Show top ${TOP_N}` : `Show all ${drivers.length}`;
+    };
+    label(false);
+    more.onclick = () => {
+      const open = more.getAttribute("aria-expanded") !== "true";
+      [...bars.children].forEach((li, i) => {
+        if (i < TOP_N) return;
+        (li as HTMLElement).hidden = !open;
+        const f = li.querySelector<HTMLElement>(".fill");
+        if (open && f) f.style.width = `${f.dataset.w}%`;
+      });
+      label(open);
+      if (open) (bars.children[TOP_N] as HTMLElement | undefined)?.focus();
+    };
+  }
+
   const top = drivers[0];
   const bestEdge = hasEdge ? drivers.reduce((a, b) => ((b.edge ?? -9) > (a.edge ?? -9) ? b : a)) : null;
   // labels are the design copy: "sims / Monte Carlo runs", "model / Neural net + quant", "edge / vs bookmaker odds"
   stats.innerHTML = `
     <div class="stat"><dd>${latest.sims ? `${latest.sims.toLocaleString("en")} sims` : "[N] sims"}</dd><dt>Monte Carlo runs</dt></div>
     <div class="stat"><dd>${escapeHtml(modelCode(latest.modelLabel))}</dd><dt>Neural net + quant</dt></div>
-    <div class="stat"><dd>${bestEdge && bestEdge.edge !== undefined ? `${bestEdge.code} ${bestEdge.edge >= 0 ? "+" : ""}${(bestEdge.edge * 100).toFixed(1)}` : "EDGE n/a"}</dd><dt>vs bookmaker odds</dt></div>`;
+    ${hasOdds ? `<div class="stat"><dd>${bestEdge && bestEdge.edge !== undefined ? `${bestEdge.code} ${bestEdge.edge >= 0 ? "+" : ""}${(bestEdge.edge * 100).toFixed(1)}` : "ODDS"}</dd><dt>vs bookmaker odds</dt></div>` : ""}`;
   setIntensity(top.winProb);
 }
 
