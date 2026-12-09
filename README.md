@@ -115,3 +115,19 @@ use only your own F1 TV token; the forecasts never do.
 
 Code under the MIT licence. Data keeps its own licence; because of OpenF1's terms, the
 forecasts are for non-commercial use.
+
+### Licensing mode (`DATA_MODE`)
+
+Every source, library, model and asset is listed in
+[`licences/registry.json`](licences/registry.json) with its URL, licence, attribution text
+and whether commercial use is allowed. The site's
+[Non-affiliation and credits](site/public/legal/disclaimer.html) page is generated from it.
+
+- `DATA_MODE=open` (default; the free site, GitHub Pages and Cloudflare builds): any openly
+  licensed source or asset, including non-commercial (NC) ones such as Jolpica and OpenF1.
+- `DATA_MODE=commercial` (the paid edition): only entries with `"commercial": true`. The
+  engine runs licence-clean (f1db only, plus the pitwall-ingest commercial-only filter),
+  `fan_export` exports clean records only, and the site build fails if it uses an NC asset.
+
+Set it as the repository variable `DATA_MODE` for the workflows, or in the environment
+locally.

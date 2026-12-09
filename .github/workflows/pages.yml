@@ -20,6 +20,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: site } }
+    env:
+      DATA_MODE: open   # the free site; 'commercial' builds only commercially licensed credits/assets
     steps:
       - uses: actions/checkout@v4
         with: { ref: main }

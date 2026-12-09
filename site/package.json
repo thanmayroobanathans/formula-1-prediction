@@ -8,8 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "predev": "node scripts/copy-draco.mjs",
-    "prebuild": "node scripts/copy-draco.mjs"
+    "predev": "node scripts/copy-draco.mjs && node scripts/gen-credits.mjs",
+    "prebuild": "node scripts/copy-draco.mjs && node scripts/gen-credits.mjs"
   },
   "dependencies": {
     "gsap": "^3.15.1",

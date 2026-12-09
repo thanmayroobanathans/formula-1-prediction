@@ -4,6 +4,6 @@
   // Static site only: no Worker code, no secrets. Keep in sync with app/wrangler.jsonc.
   "name": "pitwall-passes",
   "compatibility_date": "2025-01-01",
-  "build": { "command": "cd site && npm ci && npm run build" },
+  "build": { "command": "cd site && npm ci && DATA_MODE=open npm run build" },
   "assets": { "directory": "./site/dist" }
 }

@@ -556,6 +556,9 @@ def main(argv: Sequence[str] | None = None) -> int:
                        help="export only licence-clean records (f1db only); no Jolpica results, "
                             "no backtest validation context")
     args = parser.parse_args(argv)
+    from ..data_mode import is_commercial
+    if is_commercial():
+        args.clean_only = True             # the paid edition exports licence-clean records only
     validation = None
     if args.clean_only:
         args.fetch_results = True          # results come from f1db, never Jolpica

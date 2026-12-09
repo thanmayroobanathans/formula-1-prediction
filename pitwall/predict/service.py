@@ -45,8 +45,12 @@ class Sources:
 
 def default_sources(openf1: bool = True, weather: bool = True, clean: bool = False) -> Sources:
     """The real, free sources (imported lazily so `--help` stays fast)."""
+    from ..data_mode import check_sources, is_commercial
     from ..sources.f1db import F1dbLoader
+    if is_commercial() and not clean:
+        clean = True                       # DATA_MODE=commercial: f1db only, never the NC feeds
     if clean:
+        check_sources(["f1db"])
         from ..sources.f1db_results import F1dbResults
         from ..sources.licensed_weekend import DEFAULT_DIR, LicensedWeekendResults
         loader = F1dbLoader()
@@ -58,6 +62,8 @@ def default_sources(openf1: bool = True, weather: bool = True, clean: bool = Fal
     from ..sources.openf1 import OpenF1Client
     from ..sources.openmeteo import OpenMeteoClient
 
+    check_sources(["f1db", "jolpica"] + (["openf1"] if openf1 else [])
+                  + (["open-meteo"] if weather else []))
     meteo = OpenMeteoClient() if weather else None
     return Sources(F1dbLoader(), JolpicaClient(), OpenF1Client() if openf1 else None, meteo,
                    meteo.get_live_forecast if meteo else None)
