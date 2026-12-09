@@ -72,7 +72,7 @@ Each car has its own voice and Engine Spec card 02 follows the selected car:
 
 | Car | Sound |
 |---|---|
-| 1984 | 1.5 L turbo four: recording of the Toleman-Hart TG183B (Hart 415T turbo four) by Edvvc, CC BY-SA 3.0, Wikimedia Commons; plus synthesised wastegate chatter and turbo whistle |
+| 1984 | 1.5 L turbo four: Web Audio synth with wastegate chatter and turbo whistle. A Commons recording of the Toleman-Hart TG183B (Edvvc, CC BY-SA 3.0) is the intended source but could not be downloaded (rate-limited); add it as `public/audio/engine-1984.ogg` and an `engine1984` key in `public/assets.json` |
 | 1998 | 3.0 L V10: recording of the Williams-Renault FW18 (1996, V10) by Edvvc, CC BY-SA 3.0, Wikimedia Commons |
 | 2026 | 1.6 L V6 turbo-hybrid: Web Audio synth (no openly licensed V6 hybrid recording exists on Commons) with MGU-K whine |
 
