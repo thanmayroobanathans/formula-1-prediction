@@ -22,8 +22,8 @@ from .backtest import REPORTS_DIR, check_lock, check_no_future, git_hash, strip_
 from .calibration import apply_platt, fit_platt, fit_temperature, temper
 from .ensemble import L2_TO_EQUAL, MIN_TRAIN_RACES, build_stacks, fit_weights, pool
 from .models import (
-    BayesianModel, GridSlotBaseline, LightGBMRanker, LogisticModel, NeuralRanker,
-    RaceSimulator, StagewiseModel, StrengthModel, unified_model,
+    BayesianModel, CatBoostRanker, GridSlotBaseline, LightGBMRanker, LogisticModel,
+    NeuralRanker, RaceSimulator, StagewiseModel, StrengthModel, XGBoostRanker, unified_model,
 )
 from .models.base import check_consistency, position_matrix, prediction_frame
 
@@ -83,13 +83,22 @@ def load_config(path: Path | str = CONFIG_PATH) -> PipelineConfig:
     return PipelineConfig.load(path) if Path(path).exists() else default_config()
 
 
+def _tuned(name: str) -> dict[str, Any]:
+    """Optuna settings for a boosted ranker (PITWALL_GBM_PARAMS), without bookkeeping keys."""
+    from .tune_gbm import tuned_params
+    return {k: v for k, v in tuned_params(name).items() if not k.startswith("_")}
+
+
 def model_factories(n_seeds: int, extra: dict[str, Any] | None = None
                     ) -> dict[str, Callable[[], Any]]:
     """Model name (as in the backtest) -> a fresh, unfitted model. `extra` is the config's
     extra block: 'U1 tuned' takes its settings from extra['u1'] (Phase 18 optimiser)."""
     tuned = dict((extra or {}).get("u1", {}))
     return {"B0 grid slot": GridSlotBaseline, "B1 logistic": LogisticModel,
-            "B2 LightGBM": LightGBMRanker, "M1 strength": StrengthModel,
+            "B2 LightGBM": lambda: LightGBMRanker(**_tuned("B2 LightGBM")),
+            "B3 XGBoost": lambda: XGBoostRanker(**_tuned("B3 XGBoost")),
+            "B4 CatBoost": lambda: CatBoostRanker(**_tuned("B4 CatBoost")),
+            "M1 strength": StrengthModel,
             "M1-pure strength": lambda: StrengthModel(pure=True),
             "M2-full": lambda: NeuralRanker(n_seeds=n_seeds), "M3 simulator": RaceSimulator,
             # Phase 16: one Plackett-Luce temperature per stage of the order

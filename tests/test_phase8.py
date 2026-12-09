@@ -197,6 +197,18 @@ def test_b2_is_consistent_monotone_and_deterministic(data):
     assert len(model.feature_importance()) == len(model.features_)
 
 
+@pytest.mark.parametrize("name, lib", [("XGBoostRanker", "xgboost"),
+                                       ("CatBoostRanker", "catboost")])
+def test_b3_b4_are_consistent_and_deterministic(data, name, lib):
+    pytest.importorskip(lib)
+    from pitwall.predict import models
+    cls = getattr(models, name)
+    train, race = _moment(data, "quali", before=2026), _race(data, "quali", 19)
+    pred = cls(n_estimators=40, n_sims=FAST).fit(train).predict(race)
+    check_consistency(pred)
+    pd.testing.assert_frame_equal(pred, cls(n_estimators=40, n_sims=FAST).fit(train).predict(race))
+
+
 # ---------- backtest ----------
 class SpyModel:
     """Wraps B0 and records what it was trained on and what it was shown."""

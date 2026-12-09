@@ -1,0 +1,182 @@
+# Model bake-off on free CPU runners: the live model (reports/final_config.json) against
+# B2 LightGBM, B3 XGBoost, B4 CatBoost and the PyTorch ranker (M2-full), with Optuna
+# tuning on the 2024 tuning season, walk-forward + CPCV validation and the gate_v2
+# decision per moment. Writes reports/bakeoff.md, reports/bakeoff_gate.md and
+# reports/bakeoff_tuned.json and commits reports/ ONLY. final_config.json (what ships)
+# is never changed here: a candidate ships only if bakeoff_gate.md shows it PASSES
+# gate_v2 against the incumbent, and then by a reviewed change to final_config.json.
+name: bakeoff
+
+on:
+  workflow_dispatch:
+    inputs:
+      trials:
+        description: "Optuna trials per boosted model"
+        default: "20"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pitwall-bakeoff
+  cancel-in-progress: false
+
+env:
+  MPLBACKEND: Agg
+
+jobs:
+  dataset:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - uses: actions/cache@v4
+        with:
+          path: ~/.pitwall_cache
+          key: pitwall-${{ github.run_id }}
+          restore-keys: pitwall-
+      - run: pip install -e ".[ml]"
+      - run: pitwall-f1 dataset build --from 2018 --out artifacts/dataset.parquet
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bakeoff-dataset
+          path: artifacts/dataset.parquet
+          retention-days: 3
+
+  tune:
+    needs: dataset
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        model: ["B2 LightGBM", "B3 XGBoost", "B4 CatBoost"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e ".[ml,bakeoff]"
+      - uses: actions/download-artifact@v4
+        with:
+          name: bakeoff-dataset
+          path: artifacts
+      - name: Optuna on the 2024 tuning season
+        env:
+          MODEL: ${{ matrix.model }}
+          TRIALS: ${{ inputs.trials }}
+        run: |
+          slug=$(echo "$MODEL" | cut -d' ' -f1)
+          python -m pitwall.predict.tune_gbm --dataset artifacts/dataset.parquet \
+            --model "$MODEL" --moment pre --trials "$TRIALS" --out "artifacts/tuned-$slug.json"
+          echo "SLUG=$slug" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tuned-${{ env.SLUG }}
+          path: artifacts/tuned-*.json
+          retention-days: 7
+
+  validate:
+    needs: [dataset, tune]
+    if: ${{ always() && needs.dataset.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        moment: [pre, practice, quali]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -e ".[ml,bakeoff]"
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - name: Merge the tuned settings
+        run: |
+          python - <<'PY'
+          import glob, json
+          table = {}
+          for f in sorted(glob.glob("artifacts/tuned-*.json")):
+              table.update(json.load(open(f)))
+          json.dump(table, open("artifacts/tuned.json", "w"), indent=2)
+          print(json.dumps(table, indent=2))
+          PY
+      - name: Walk-forward + CPCV for the incumbent and every challenger
+        env:
+          PITWALL_GBM_PARAMS: artifacts/tuned.json
+        run: |
+          pitwall-f1 validate --moments ${{ matrix.moment }} \
+            --models "B0 grid slot" "B1 logistic" "M1 stagewise" \
+                     "B2 LightGBM" "B3 XGBoost" "B4 CatBoost" \
+            --include-m2 --dataset artifacts/dataset.parquet \
+            --log artifacts/bakeoff-${{ matrix.moment }}.csv --no-report \
+            --note "bakeoff ${{ github.run_id }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bakeoff-log-${{ matrix.moment }}
+          path: |
+            artifacts/bakeoff-${{ matrix.moment }}.csv
+            artifacts/tuned.json
+          retention-days: 14
+
+  report:
+    needs: validate
+    if: ${{ always() && needs.validate.result != 'cancelled' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write      # commits reports/ only
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e ".[ml]"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: bakeoff-log-*
+          path: artifacts
+          merge-multiple: true
+      - name: Merge logs, write the report and the gate decisions
+        run: |
+          pitwall-f1 validate --merge artifacts/bakeoff-*.csv --log reports/experiments.csv \
+            --report reports/bakeoff.md --note "bakeoff ${{ github.run_id }}"
+          cp artifacts/tuned.json reports/bakeoff_tuned.json || true
+          python - <<'PY' > reports/bakeoff_gate.md
+          import json, subprocess
+          config = json.load(open("reports/final_config.json"))["moments"]
+          challengers = ["B1 logistic", "B2 LightGBM", "B3 XGBoost", "B4 CatBoost", "M2-full"]
+          print("# Bake-off gate decisions\n")
+          print("Each challenger against the live model of that moment (final_config.json),")
+          print("gate_v2 on the logged per-race losses. Nothing ships unless it PASSES.\n")
+          for moment, choice in config.items():
+              incumbent = choice["models"][0]
+              print(f"## {moment} (incumbent: {incumbent})\n")
+              for name in challengers:
+                  if name == incumbent:
+                      continue
+                  out = subprocess.run(["pitwall-f1", "gate", name, incumbent, "--moment", moment],
+                                       capture_output=True, text=True)
+                  text = (out.stdout or out.stderr).strip() or "no evidence logged"
+                  print(f"### {name}\n\n```\n{text}\n```\n")
+          PY
+          cat reports/bakeoff_gate.md
+      - name: Commit reports/
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/
+          git diff --cached --quiet || git commit -m "Bake-off: report and gate decisions (run ${{ github.run_id }})"
+          git push
