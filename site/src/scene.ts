@@ -16,8 +16,6 @@ import { dof } from "three/addons/tsl/display/DepthOfFieldNode.js";
 import { chromaticAberration } from "three/addons/tsl/display/ChromaticAberrationNode.js";
 import { film } from "three/addons/tsl/display/FilmNode.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
 import { glowPoints } from "./glowpoints";
 
@@ -261,6 +259,10 @@ export async function createGarage(host: HTMLElement, opts: GarageOptions): Prom
       if (!res.ok) return;
       const buf = await res.arrayBuffer();
       if (new TextDecoder().decode(buf.slice(0, 4)) !== "glTF") return;
+      // loaders are only fetched when a car.glb is listed (keeps them out of the scene chunk)
+      const [{ GLTFLoader }, { DRACOLoader }] = await Promise.all([
+        import("three/addons/loaders/GLTFLoader.js"), import("three/addons/loaders/DRACOLoader.js"),
+      ]);
       const draco = new DRACOLoader(); draco.setDecoderPath(`${BASE}draco/`);
       const loader = new GLTFLoader(); loader.setDRACOLoader(draco);
       const gltf = await loader.parseAsync(buf, `${BASE}models/`);

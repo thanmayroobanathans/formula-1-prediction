@@ -1,3 +1,4 @@
+import { withTransition } from "./motion";
 import { loadDossier } from "./data";
 import type { Dossier, Latest } from "./schema";
 
@@ -14,7 +15,7 @@ export async function renderDossier(latest: Latest | null): Promise<void> {
     const mk = (label: string, d: Dossier, note: string, on: boolean): HTMLButtonElement => {
       const b = document.createElement("button");
       b.type = "button"; b.className = "btn small tab"; b.textContent = label; b.setAttribute("aria-pressed", String(on));
-      b.addEventListener("click", () => { tabs.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); show(d, note); });
+      b.addEventListener("click", () => { tabs.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); withTransition(() => show(d, note)); });
       return b;
     };
     tabs.append(mk("Latest race", live.data, "", true), mk("Monaco 1984 demo", demo.data, "Demo dossier from the historical record. Live dossiers use the same format.", false));

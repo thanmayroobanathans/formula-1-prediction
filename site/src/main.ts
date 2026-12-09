@@ -7,8 +7,9 @@ import { loadLatest } from "./data";
 import { renderDossier } from "./dossier";
 import { renderFurnace, startEmbers } from "./furnace";
 import { initSimulator } from "./simui";
+import { lightSweep, magnetic, spotlight, withTransition } from "./motion";
 import type { Garage } from "./scene";
-import { CARS, type CarId } from "./carkit";
+import { CARS, type CarId } from "./cars";
 
 document.documentElement.classList.add("js");
 gsap.registerPlugin(ScrollTrigger);
@@ -75,8 +76,10 @@ $("ignite-top").addEventListener("click", () => void ignite());
 let carId: CarId = "1984";
 function paintShowroom(): void {
   const tabs = $("car-tabs");
+  const hadFocus = tabs.contains(document.activeElement);
   tabs.innerHTML = CARS.map((c) => `<button type="button" class="car-tab" data-car="${c.id}" aria-pressed="${c.id === carId}"><span>${c.id}</span>${c.name.replace(/^\d+ /, "")}</button>`).join("");
   const c = CARS.find((x) => x.id === carId)!;
+  if (hadFocus) tabs.querySelector<HTMLButtonElement>(`[data-car="${carId}"]`)?.focus();
   $("car-spec").textContent = `${c.engine} · ${c.signature}`;
   $("engine-copy").textContent = ENGINE_COPY[carId];
   audio.setVoice({ era: carId, cylinders: c.cylinders, redline: c.redline, turbo: c.id !== "1998" });
@@ -87,7 +90,8 @@ $("car-tabs").addEventListener("click", (e) => {
   if (!b) return;
   carId = b.dataset.car as CarId;
   garage?.setCar(carId);
-  paintShowroom();
+  lightSweep($("stage"));
+  withTransition(paintShowroom);
 });
 
 /* ---------- 3D garage, lazy ---------- */
@@ -140,3 +144,7 @@ window.addEventListener("load", () => afterPaint(() => void bootGarage()), { onc
     });
   }
 })();
+
+/* ---------- interaction polish ---------- */
+magnetic(".btn.primary, #ignite, #ignite-top");
+spotlight(".card, .panel");
