@@ -480,6 +480,8 @@ export async function createGarage(host: HTMLElement, opts: GarageOptions): Prom
     requestRender();
   }
 
+  // compile every pipeline off the main thread first (KHR_parallel_shader_compile on WebGL2)
+  try { await renderer.compileAsync(scene, camera); } catch { /* first frame compiles instead */ }
   if (lowPower) requestRender(); else start();
   // keep static frame correct after glb swap / scroll
   const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) { start(); requestRender(); } else stop(); }, { threshold: 0 });

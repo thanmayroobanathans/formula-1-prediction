@@ -129,7 +129,14 @@ async function bootGarage(): Promise<void> {
 }
 const idle = (window as unknown as { requestIdleCallback?: (cb: () => void) => void }).requestIdleCallback;
 const afterPaint = (cb: () => void): void => (idle ? idle(cb) : void window.setTimeout(cb, 150));
-window.addEventListener("load", () => afterPaint(() => void bootGarage()), { once: true });
+// The 3D scene (a large chunk plus shader compilation) starts on the first interaction, or
+// 2.5 s after load when the visitor just watches, so it never competes with first paint.
+let booted = false;
+const bootOnce = (): void => { if (booted) return; booted = true; afterPaint(() => void bootGarage()); };
+window.addEventListener("load", () => window.setTimeout(bootOnce, 2500), { once: true });
+for (const ev of ["pointermove", "pointerdown", "keydown", "wheel", "touchstart", "scroll"]) {
+  window.addEventListener(ev, bootOnce, { once: true, passive: true });
+}
 
 /* ---------- data ---------- */
 (async () => {
