@@ -43,3 +43,4 @@ htmlcov/
 export/
 app/node_modules/
 app/.wrangler/
+graphify-out/
