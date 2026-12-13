@@ -107,14 +107,21 @@ methodology are in the **[handbook](docs/handbook.md)**.
 
 ## Sources and thanks
 
-Built on free data: [f1db](https://github.com/f1db/f1db) (CC BY 4.0),
-[Jolpica-F1](https://github.com/jolpica/jolpica-f1), [OpenF1](https://openf1.org)
-(CC BY-NC-SA 4.0) and [Open-Meteo](https://open-meteo.com) (CC BY 4.0). Inspired by
-[FastF1](https://github.com/theOehrly/Fast-F1). Live Timing and telemetry are optional and
-use only your own F1 TV token; the forecasts never do.
+Built on free data:
 
-Code under the MIT licence. Data keeps its own licence; because of OpenF1's terms, the
-forecasts are for non-commercial use.
+| Source | Licence | Commercial use |
+|---|---|---|
+| [f1db](https://github.com/f1db/f1db) | CC BY 4.0 | Yes |
+| [Jolpica-F1](https://github.com/jolpica/jolpica-f1) (Ergast successor) | CC BY-NC-SA 4.0 | No, without an agreement |
+| [OpenF1](https://openf1.org) (historical tier) | CC BY-NC-SA 4.0 | No |
+| [Open-Meteo](https://open-meteo.com) | Data CC BY 4.0; free API for non-commercial use | No, on the free API |
+
+Inspired by [FastF1](https://github.com/theOehrly/Fast-F1). Live Timing and telemetry are
+optional and use only your own F1 TV token; the forecasts never do.
+
+Code is under the MIT licence. Data keeps its own licence; because several sources are
+non-commercial, the public forecasts are for non-commercial use. The authoritative list is
+[`licences/registry.json`](licences/registry.json).
 
 ### Licensing mode (`DATA_MODE`)
 
@@ -131,3 +138,38 @@ and whether commercial use is allowed. The site's
 
 Set it as the repository variable `DATA_MODE` for the workflows, or in the environment
 locally.
+
+## Development
+
+```bash
+git clone https://github.com/thanmayroobanathans/formula-1-prediction.git
+cd formula-1-prediction
+pip install -e ".[dev,ml]"
+pytest                      # tests marked `network` are skipped unless --run-network is given
+ruff check . && mypy pitwall
+```
+
+Optional extras: `ml` (LightGBM, scikit-learn, PyArrow), `report` (PDF race previews) and
+`bakeoff` (XGBoost, CatBoost and Optuna for model comparisons). The forecasting, scoring,
+replay, training and site-publishing pipelines run as GitHub Actions workflows in
+`.github/workflows/`; see the [handbook](docs/handbook.md) and
+[CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Project structure
+
+```text
+pitwall/         the library and the `pitwall-f1` command-line tool
+  sources/         data adapters (f1db, Jolpica, OpenF1, weather, licensed weekend grids)
+  predict/         forecasting models, replays and grid penalties
+  analysis/        tyre, fuel and pace analysis
+  market/          betting-market comparison
+  report/, site/   PDF race previews and the public site
+  plotting/        FastF1-style plots
+ingest/          pitwall-ingest: the licence-tagged data layer
+data/            pipeline-generated datasets (regenerate, do not hand-edit)
+predictions/     timestamped forecasts, written before each session
+reports/         track record, validation and backtest reports
+docs/            handbook and methods
+licences/        licence registry for every source, library and asset
+tests/           pytest suite
+```
