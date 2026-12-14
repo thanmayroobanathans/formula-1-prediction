@@ -1,6 +1,6 @@
 """Writes the PITWALL website's JSON (site/public/data) from the fan snapshots.
 
-latest.json:  { raceId, raceName, generatedAt, sims, modelLabel, drivers[...] , pdfUrl? }
+latest.json:  { raceId, raceName, raceDate, session, generatedAt, sims, modelLabel, drivers[...] , pdfUrl? }
 dossiers/<raceId>.json: the case file for that race.
 
 Reads the already licence-clean snapshots under app/web/data (written by
@@ -25,6 +25,7 @@ def pick_snapshot(src: Path) -> dict | None:
             f = src / gp["gp_id"] / name
             if f.exists():
                 snap = _load(f)
+                snap["_session"] = name.split(".")[0]  # quali / practice / pre
                 free = src / gp["gp_id"] / name.replace(".paid.", ".free.")
                 if free.exists():  # the free payload of the same session carries the weather
                     snap["_brief"] = _load(free).get("circuit_brief") or {}
@@ -63,6 +64,8 @@ def to_latest(snap: dict, pdf_url: str | None = None) -> dict:
     out: dict = {
         "raceId": gp["id"],
         "raceName": f'{gp["name"]} Grand Prix' if "Grand Prix" not in gp["name"] else gp["name"],
+        "raceDate": gp.get("race_date"),
+        "session": snap.get("_session"),
         "generatedAt": snap["generated_at"],
         "modelLabel": snap.get("model_label"),
         "drivers": sorted(drivers, key=lambda d: -d["winProb"]),
@@ -81,7 +84,7 @@ def to_dossier(snap: dict, pdf_url: str | None = None) -> dict:
     podium = ", ".join(f'{d["code"]} ({d["podium"] * 100:.0f}%)' for d in sorted(snap["drivers"], key=lambda d: -d["podium"])[:3])
     dnf = max(snap["drivers"], key=lambda d: d["dnf"])
     field_dnf = sum(d["dnf"] for d in snap["drivers"]) / len(snap["drivers"])
-    has_grid = any(d.get("grid") for d in snap["drivers"])
+    has_grid = snap.get("_session") == "quali" or any(d.get("grid") for d in snap["drivers"])
     out = {
         "raceId": gp["id"],
         "title": f'{gp["name"]}, {gp["race_date"]}',

@@ -3,120 +3,105 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>PITWALL · Nightfall Edition</title>
-<meta name="description" content="Open-source F1 race predictions, forged in fire. Win probabilities, race dossiers and a strategy simulator, built on GitHub Actions and Pages." />
-<meta name="theme-color" content="#06070A" />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 4 29 27H3Z' fill='none' stroke='%23F5A524' stroke-width='2.5'/%3E%3C/svg%3E" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<title>PITWALL · F1 race forecasts</title>
+<meta name="description" content="Open-source Formula 1 race forecasts: win and podium probabilities for every driver, a race brief and a strategy simulator." />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="PITWALL · F1 race forecasts" />
+<meta property="og:description" content="Win and podium probabilities for every driver, updated through the race weekend." />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#0B0D10" media="(prefers-color-scheme: dark)" />
+<meta name="theme-color" content="#F7F7F5" media="(prefers-color-scheme: light)" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23E5484D'/%3E%3Cpath d='M9 22V10h7a4 4 0 0 1 0 8h-4' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+<script>
+  // Theme before first paint (no flash): saved choice, else the system setting.
+  try { const t = localStorage.getItem("pitwall-theme"); if (t) document.documentElement.dataset.theme = t; } catch {}
+</script>
 </head>
 <body>
-<a class="skip" href="#furnace">Skip to the predictions</a>
+<a class="skip" href="#forecast">Skip to the forecast</a>
 
-<header class="top" id="top">
-  <a class="brand" href="#top" aria-label="PITWALL home">
-    <svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4 29 27H3Z" fill="none" stroke="#F5A524" stroke-width="2.4" stroke-linejoin="round"/><path d="M16 12 22 23H10Z" fill="none" stroke="#F5A524" stroke-width="1.6" stroke-linejoin="round" opacity=".6"/></svg>
-    <span>PITWALL</span>
-  </a>
-  <nav aria-label="Sections">
-    <a href="#furnace">The Furnace</a>
-    <a href="#dossier">Race Dossier</a>
-    <a href="#garage">Garage</a>
-    <a href="#spec">Engine Spec</a>
-  </nav>
-  <div class="top-actions">
-    <button class="btn ghost small" id="mute" type="button" aria-pressed="false" aria-label="Mute engine sound"><span aria-hidden="true">🔊</span></button>
-    <button class="btn outline small" id="ignite-top" type="button">Ignite engine</button>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="#top" aria-label="PITWALL home"><span class="logo" aria-hidden="true">P</span>PITWALL</a>
+    <nav aria-label="Sections">
+      <a href="#forecast">Forecast</a>
+      <a href="#brief">Race brief</a>
+      <a href="#simulator">Simulator</a>
+      <a href="#method">How it works</a>
+    </nav>
+    <button class="icon-btn" id="theme" type="button" aria-label="Switch to light theme" aria-pressed="false">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z" fill="currentColor"/></svg>
+    </button>
   </div>
 </header>
 
-<main>
-<section class="hero" id="garage" aria-labelledby="h1">
-  <div class="stage" id="stage" role="img" aria-label="Interactive 3D scene: a 1984 turbo-era Formula 1 car on wet tarmac at night in Monte Carlo. Searchlights sweep over the harbour skyline while rain falls. Drag to orbit the car; scrolling moves the camera from a side view to a low three-quarter front view."></div>
-  <img class="stage-fallback" id="fallback" alt="" aria-hidden="true" hidden />
-  <div class="hero-copy">
-    <p class="eyebrow">MONTE CARLO · 3 JUNE 1984 · HEAVY RAIN</p>
-    <h1 id="h1">Started 13th.<br />Passed Lauda. Hunted Prost.</h1>
-    <p class="sub">A rookie in an underpowered Toleman tore through the Monaco monsoon until the red flag fell on lap 31. PITWALL is built for that: seeing the upset before the world does.</p>
-    <div class="cta">
-      <a class="btn primary" href="#furnace">Enter the Furnace</a>
-      <button class="btn outline" id="ignite" type="button"><span aria-hidden="true">🔊</span> Ignite engine</button>
-    </div>
-    <p class="strip" aria-label="Race timeline">
-      <span>LAP 19 · <b>#19 TOLEMAN PASSES #8 McLAREN</b></span>
-      <span>LAP 24 · FASTEST LAP 1:54.334</span>
-      <span>LAP 31 · <b class="hot">RED FLAG</b></span>
-    </p>
-  </div>
-  <div class="showroom" role="group" aria-label="Choose a car for the garage">
-    <div class="car-tabs" id="car-tabs"><button type="button" class="car-tab" data-car="1984" aria-pressed="true"><span>1984</span>Turbo</button><button type="button" class="car-tab" data-car="1998" aria-pressed="false"><span>1998</span>V10</button><button type="button" class="car-tab" data-car="2026" aria-pressed="false"><span>2026</span>Ground Effect</button></div>
-    <p class="car-spec" id="car-spec" aria-live="polite">1.5 L turbo four · Flat floor · tall rear wing · no halo</p>
-  </div>
-  <p class="stage-note" id="stage-note" aria-live="polite"></p>
-</section>
+<main id="top">
+<section class="wrap hero" id="forecast" tabindex="-1" aria-labelledby="h-race">
+  <p class="eyebrow" id="race-status">Race forecast</p>
+  <h1 id="h-race">Loading the latest forecast…</h1>
+  <p class="lede" id="race-meta"></p>
 
-<section class="furnace" id="furnace" aria-labelledby="h-furnace">
-  <canvas id="embers" aria-hidden="true"></canvas>
-  <div class="furnace-grid">
-    <div class="furnace-copy">
-      <p class="label">THE FURNACE</p>
-      <h2 id="h-furnace">Predictions forged in fire.</h2>
-      <p>Every number starts cold steel-blue and heats to molten orange as confidence rises. Hover a driver and the bar flares; the engine's edge over the bookmaker glows beside it.</p>
-      <dl class="stats" id="furnace-stats"></dl>
+  <ol class="podium" id="podium" aria-label="Most likely winners"></ol>
+
+  <div class="card table-card">
+    <div class="card-head">
+      <h2 id="h-table">All drivers</h2>
+      <span class="muted small" id="model-label"></span>
     </div>
-    <div class="panel" id="furnace-panel" aria-live="polite">
-      <div class="panel-head"><span id="furnace-title">WIN PROBABILITY</span><span id="furnace-tag"></span></div>
-      <ol class="bars" id="bars"></ol>
-      <button type="button" class="btn ghost more" id="bars-more" aria-expanded="false" aria-controls="bars" hidden>Show all 22</button>
-      <p class="empty" id="furnace-empty" hidden></p>
+    <div class="table-scroll" tabindex="0" role="region" aria-labelledby="h-table">
+      <table class="drivers">
+        <thead><tr><th scope="col">#</th><th scope="col">Driver</th><th scope="col" class="num">Win</th><th scope="col" class="num">Podium</th><th scope="col" class="bar-col"><span class="sr-only">Win chance bar</span></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
     </div>
+    <button type="button" class="btn ghost" id="rows-more" aria-expanded="false" aria-controls="rows" hidden>Show all drivers</button>
+    <p class="empty" id="forecast-empty" hidden></p>
   </div>
 </section>
 
-<section class="dossier" id="dossier" aria-labelledby="h-dossier">
-  <p class="label">CASE FILE</p>
-  <h2 id="h-dossier">Race Dossier</h2>
-  <div class="tabs" id="dossier-tabs" role="group" aria-label="Choose a dossier"></div>
-  <div class="case" id="case"></div>
-  <p class="note" id="dossier-note"></p>
-  <div class="cta">
-    <a class="btn outline" id="pdf-btn" href="#" target="_blank" rel="noopener">Download LaTeX PDF preview</a>
-    <a class="btn outline" href="#simulator" id="sim-jump">Run strategy simulator</a>
-  </div>
+<section class="wrap section" id="brief" aria-labelledby="h-brief">
+  <h2 id="h-brief">Race brief</h2>
+  <dl class="facts" id="facts"></dl>
+  <p class="muted" id="brief-note"></p>
+  <p><a class="btn ghost" id="pdf-btn" href="#" target="_blank" rel="noopener" hidden>PDF race preview</a></p>
 </section>
 
-<section class="sim" id="simulator" aria-labelledby="h-sim">
-  <p class="label">STRATEGY SIMULATOR</p>
-  <h2 id="h-sim">Thousands of races. One fan of futures.</h2>
+<section class="wrap section" id="simulator" aria-labelledby="h-sim">
+  <h2 id="h-sim">Strategy simulator</h2>
+  <p class="muted">Pick a race length, stops and tyres. Thousands of simulated races show how much time each strategy loses against a flat 90 s lap.</p>
   <div class="sim-grid">
-    <form class="panel controls" id="sim-form" aria-label="Strategy inputs">
-      <label>Race distance<select id="sim-laps"><option value="78">78 laps (Monaco)</option><option value="57">57 laps</option><option value="70">70 laps</option></select></label>
+    <form class="card controls" id="sim-form" aria-label="Strategy inputs">
+      <label>Race distance<select id="sim-laps"><option value="58">58 laps (Abu Dhabi)</option><option value="57">57 laps</option><option value="70">70 laps</option><option value="78">78 laps (Monaco)</option></select></label>
       <label>Pit stops<select id="sim-stops"><option>0</option><option selected>1</option><option>2</option><option>3</option></select></label>
       <div id="stints"></div>
       <label>Simulations<select id="sim-runs"><option>1000</option><option selected>3000</option><option>6000</option></select></label>
-      <button class="btn primary" type="submit" id="sim-run">Run strategy simulator</button>
-      <p class="hint" id="sim-hint">Pick compounds and where each stint ends. Pit stop costs 22 s; a safety car happens in about 35% of runs.</p>
+      <button class="btn primary" type="submit" id="sim-run">Run simulation</button>
+      <p class="muted small" id="sim-hint">A pit stop costs 22 s; a safety car happens in about 35% of runs.</p>
     </form>
-    <div class="panel plot">
-      <div class="panel-head"><span>TIME LOST VS FLAT 90 s/LAP · HIGHER = SLOWER</span><span id="sim-readout"></span></div>
-      <canvas id="sim-canvas" role="img" aria-label="Fan of simulated race traces, thin amber lines, with the median in ember orange"></canvas>
+    <div class="card plot">
+      <div class="card-head"><span class="small muted">Time lost vs a flat 90 s lap (higher is slower)</span></div>
+      <canvas id="sim-canvas" role="img" aria-label="Simulated race traces: shaded band from the 10th to the 90th percentile, line for the median"></canvas>
+      <p class="readout" id="sim-readout" aria-live="polite"></p>
     </div>
   </div>
 </section>
 
-<section class="spec" id="spec" aria-labelledby="h-spec">
-  <p class="label">ENGINE SPEC</p>
-  <h2 id="h-spec">What makes it feel alive.</h2>
-  <div class="cards" id="cards"></div>
+<section class="wrap section" id="method" aria-labelledby="h-method">
+  <h2 id="h-method">How it works</h2>
+  <div class="cols">
+    <article class="card"><h3>Before the weekend</h3><p>A ranking model estimates how strong each car and driver is from past results, then turns that into win and podium chances with thousands of simulated races.</p></article>
+    <article class="card"><h3>After qualifying</h3><p>Once the grid is known, starting position is the best single guide, so the forecast switches to a grid-based model.</p></article>
+    <article class="card"><h3>Tested before use</h3><p>A model only goes live if it beats the current one on past seasons it never saw, under a strict statistical test. Every forecast is saved and graded after the race.</p></article>
+  </div>
 </section>
 </main>
 
 <footer>
-  <span>PITWALL · NIGHTFALL EDITION</span>
-  <span>RUNS ON GITHUB ACTIONS + PAGES · ZERO COST</span>
-  <nav class="legal-links" aria-label="Legal"><a href="legal/terms.html">Terms</a><a href="legal/privacy.html">Privacy</a><a href="legal/disclaimer.html">Non-affiliation &amp; credits</a></nav>
-  <p class="legal">Statistical forecasts for information only. Not betting advice. Not affiliated with Formula 1 or any team; the car shown is a generic illustration. Race data: F1DB (CC BY 4.0).</p>
+  <div class="wrap foot">
+    <span class="brand small-brand"><span class="logo" aria-hidden="true">P</span>PITWALL</span>
+    <nav class="legal-links" aria-label="Legal"><a href="legal/terms.html">Terms</a><a href="legal/privacy.html">Privacy</a><a href="legal/disclaimer.html">Credits</a><a href="https://github.com/thanmayroobanathans/formula-1-prediction" rel="noopener">Source code</a></nav>
+    <p class="muted small">Statistical forecasts for information only. Not betting advice. Not affiliated with Formula 1, the FIA or any team. Race data: F1DB (CC BY 4.0).</p>
+  </div>
 </footer>
 <script type="module" src="/src/main.ts"></script>
 </body>

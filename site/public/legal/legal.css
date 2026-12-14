@@ -1,0 +1,13 @@
+/* Shared styles for the legal pages: same tokens as the main site, system fonts. */
+:root{--bg:#F7F7F5;--surface:#FFF;--line:#E4E4E0;--text:#16181D;--muted:#5E636E;--accent:#D93A3F;--accent-text:#B42328;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0B0D10;--surface:#14171C;--line:#262A31;--text:#ECEDEF;--muted:#9AA0AA;--accent:#F0565B;--accent-text:#FF7B7F;color-scheme:dark}}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.bar{border-bottom:1px solid var(--line);padding:0 20px}.wrap{max-width:960px;margin:0 auto;display:flex;align-items:center;gap:12px;height:60px}
+.brand{display:inline-flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.08em;text-decoration:none;color:var(--text)}
+.brand::before{content:"P";display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent);color:#fff;letter-spacing:0;font-size:15px}
+.grow{flex:1}.btn{color:var(--accent-text);font-weight:600;font-size:14px;min-height:44px;display:inline-flex;align-items:center}
+main{max-width:960px;margin:0 auto;padding:40px 20px 64px}h1,h2{letter-spacing:-.02em;line-height:1.2}
+h1{font-size:clamp(30px,5vw,44px);margin:0 0 12px}h2{font-size:20px;margin:28px 0 6px}p,li,td{color:var(--muted)}a{color:var(--accent-text)}.note{font-size:13px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:640px;font-size:14px}th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+thead th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}tbody th{font-weight:550}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}

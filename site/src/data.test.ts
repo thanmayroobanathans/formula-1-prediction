@@ -1,14 +1,23 @@
 import { describe, expect, it } from "vitest";
-import { heat } from "./data";
+import { raceStatus } from "./data";
 import { LatestSchema } from "./schema";
 import { runSimulation } from "./sim";
 
-describe("heat", () => {
-  it("maps the four bands", () => {
-    expect(heat(0.05)).toBe("#5B7A99");
-    expect(heat(0.12)).toBe("#C9A464");
-    expect(heat(0.2)).toBe("#F5A524");
-    expect(heat(0.4)).toBe("#FF5A1F");
+describe("raceStatus", () => {
+  const latest = { raceId: "2026-23", raceName: "Abu Dhabi Grand Prix", raceDate: "2026-12-06", session: "quali", generatedAt: "2026-12-05T18:00:00Z", drivers: [] };
+  it("is a live forecast before race day, naming the session", () => {
+    const s = raceStatus(latest, new Date("2026-12-05T20:00:00Z"));
+    expect(s.label).toBe("Race forecast");
+    expect(s.detail).toContain("after qualifying");
+  });
+  it("says race day on the day", () => {
+    expect(raceStatus(latest, new Date("2026-12-06T10:00:00Z")).label).toContain("race day");
+  });
+  it("is the final forecast once the race has been run", () => {
+    expect(raceStatus(latest, new Date("2026-12-09T10:00:00Z")).label).toBe("Final forecast · race finished");
+  });
+  it("works without a race date (older data)", () => {
+    expect(raceStatus({ ...latest, raceDate: undefined }, new Date()).label).toBe("Race forecast");
   });
 });
 

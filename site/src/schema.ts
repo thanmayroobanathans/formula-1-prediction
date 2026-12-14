@@ -16,6 +16,8 @@ export const DriverSchema = z.object({
 export const LatestSchema = z.object({
   raceId: z.string(),
   raceName: z.string(),
+  raceDate: z.string().optional(), // YYYY-MM-DD
+  session: z.string().optional(), // pre / practice / quali
   generatedAt: z.string(),
   sims: z.number().int().positive().optional(),
   modelLabel: z.string().optional(),

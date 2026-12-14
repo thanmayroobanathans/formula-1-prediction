@@ -25,6 +25,7 @@ def test_latest_matches_the_site_schema_shape(tmp_path):
     _write(src)
     assert site_export.main(["--src", str(src), "--out", str(out), "--pdf-url", "https://x/y"]) == 0
     latest = json.loads((out / "predictions" / "latest.json").read_text())
+    assert latest["raceDate"] == SNAP["gp"]["race_date"] and latest["session"] == "pre"
     assert latest["raceId"] == "2026-23" and latest["sims"] == 12000 and latest["pdfUrl"] == "https://x/y"
     assert [d["code"] for d in latest["drivers"]] == ["AAA", "BBB"]
     assert all(0 <= d["winProb"] <= 1 for d in latest["drivers"])
@@ -47,3 +48,13 @@ def test_weather_text_uses_the_forecast_or_says_dry():
     assert "wet-race risk" in weather_text({**meteo, "circuit_brief": {"rain_mm": 6}})
     clean = {"licence": {"sources": [{"id": "f1db"}]}, "_brief": {"rain_mm": 0.0, "air_temp_c": 0.0}}
     assert weather_text(clean) == NO_WEATHER
+
+
+def test_quali_snapshot_is_labelled_and_not_called_pre_weekend(tmp_path):
+    src, out = tmp_path / "src", tmp_path / "out"
+    _write(src)
+    (src / "2026-23" / "quali.paid.json").write_text(json.dumps(SNAP))
+    assert site_export.main(["--src", str(src), "--out", str(out)]) == 0
+    assert json.loads((out / "predictions" / "latest.json").read_text())["session"] == "quali"
+    dossier = json.loads((out / "dossiers" / "2026-23.json").read_text())
+    assert "pre-weekend" not in dossier["gridToFinish"]

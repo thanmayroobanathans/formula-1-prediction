@@ -10,7 +10,7 @@ export function initSimulator(): void {
   const stops = $<HTMLSelectElement>("sim-stops"), lapsSel = $<HTMLSelectElement>("sim-laps");
   const stintsBox = $("stints"), canvas = $<HTMLCanvasElement>("sim-canvas"), readout = $("sim-readout"), hint = $("sim-hint");
   const worker = new Worker(new URL("./sim.worker.ts", import.meta.url), { type: "module" });
-  const plot = new SimPlot(canvas, window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const plot = new SimPlot(canvas);
   let lastInput: SimInput | null = null;
 
   const defaults: Compound[] = ["M", "H", "M", "S"];
@@ -50,8 +50,8 @@ export function initSimulator(): void {
     const pitLaps: number[] = [];
     let acc = 0;
     for (const st of (lastInput?.stints ?? []).slice(0, -1)) { acc += st.laps; pitLaps.push(acc); }
-    plot.show(r, { pitLaps, pitLoss: lastInput?.pitLoss ?? 22 });
-    readout.textContent = `MEDIAN +${r.finishMedian.toFixed(1)} s · P10–P90 ${r.finishSpread.toFixed(1)} s · SC in ${(r.scShare * 100).toFixed(0)}% of runs`;
+    plot.show(r, { pitLaps });
+    readout.textContent = `Median time lost: ${r.finishMedian.toFixed(1)} s · middle 80% of races within ${r.finishSpread.toFixed(1)} s · safety car in ${(r.scShare * 100).toFixed(0)}% of runs`;
     ($("sim-run") as HTMLButtonElement).disabled = false;
   };
   worker.onerror = () => { hint.textContent = "The simulator worker failed to start in this browser."; };
@@ -59,14 +59,13 @@ export function initSimulator(): void {
   const run = (): void => {
     const s = readStints();
     if (!s.ok) { hint.textContent = s.msg; return; }
-    hint.textContent = "Pit stop costs 22 s; a safety car happens in about 35% of runs.";
+    hint.textContent = "A pit stop costs 22 s; a safety car happens in about 35% of runs.";
     ($("sim-run") as HTMLButtonElement).disabled = true;
     const input: SimInput = { laps: Number(lapsSel.value), runs: Number($<HTMLSelectElement>("sim-runs").value), seed: Math.floor(Math.random() * 2 ** 31), pitLoss: 22, stints: s.stints };
     lastInput = input;
     worker.postMessage(input);
   };
   form.addEventListener("submit", (e) => { e.preventDefault(); run(); });
-  document.getElementById("sim-jump")?.addEventListener("click", () => window.setTimeout(run, 600));
 
   rebuild();
   // first run when the section scrolls into view
