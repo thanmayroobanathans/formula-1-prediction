@@ -9,8 +9,7 @@ const root = document.documentElement;
 const themeBtn = document.getElementById("theme") as HTMLButtonElement;
 const isDark = (): boolean => (root.dataset.theme ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark";
 const paintTheme = (): void => {
-  themeBtn.setAttribute("aria-pressed", String(!isDark()));
-  themeBtn.setAttribute("aria-label", isDark() ? "Switch to light theme" : "Switch to dark theme");
+  themeBtn.setAttribute("aria-pressed", String(isDark())); // a toggle keeps one name; the state says if dark is on
 };
 themeBtn.addEventListener("click", () => {
   root.dataset.theme = isDark() ? "light" : "dark";

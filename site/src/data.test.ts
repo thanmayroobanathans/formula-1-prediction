@@ -15,6 +15,16 @@ describe("raceStatus", () => {
   });
   it("is the final forecast once the race has been run", () => {
     expect(raceStatus(latest, new Date("2026-12-09T10:00:00Z")).label).toBe("Final forecast · race finished");
+    expect(raceStatus(latest, new Date("2026-12-07T12:00:00Z")).label).toBe("Final forecast · race finished");
+  });
+  it("does not call a Saturday-night race finished before it starts (06:00 UTC next day)", () => {
+    const vegas = { ...latest, raceDate: "2026-11-21" };
+    expect(raceStatus(vegas, new Date("2026-11-22T03:00:00Z")).label).toBe("Race forecast · race day");
+    expect(raceStatus(vegas, new Date("2026-11-22T11:59:00Z")).label).not.toContain("finished");
+  });
+  it("dates the forecast by when it was made, not when the file was rebuilt", () => {
+    const s = raceStatus({ ...latest, forecastAt: "2026-12-05T14:10:00Z", generatedAt: "2026-12-06T06:17:00Z" }, new Date("2026-12-06T08:00:00Z"));
+    expect(s.detail).toContain("Forecast made 5 Dec 2026, after qualifying");
   });
   it("works without a race date (older data)", () => {
     expect(raceStatus({ ...latest, raceDate: undefined }, new Date()).label).toBe("Race forecast");

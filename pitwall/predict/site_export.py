@@ -1,6 +1,6 @@
 """Writes the PITWALL website's JSON (site/public/data) from the fan snapshots.
 
-latest.json:  { raceId, raceName, raceDate, session, generatedAt, sims, modelLabel, drivers[...] , pdfUrl? }
+latest.json:  { raceId, raceName, raceDate, session, forecastAt, generatedAt, sims, modelLabel, drivers[...] , pdfUrl? }
 dossiers/<raceId>.json: the case file for that race.
 
 Reads the already licence-clean snapshots under app/web/data (written by
@@ -66,6 +66,7 @@ def to_latest(snap: dict, pdf_url: str | None = None) -> dict:
         "raceName": f'{gp["name"]} Grand Prix' if "Grand Prix" not in gp["name"] else gp["name"],
         "raceDate": gp.get("race_date"),
         "session": snap.get("_session"),
+        "forecastAt": snap.get("made_at"),  # when the forecast was made; generatedAt is the export time
         "generatedAt": snap["generated_at"],
         "modelLabel": snap.get("model_label"),
         "drivers": sorted(drivers, key=lambda d: -d["winProb"]),

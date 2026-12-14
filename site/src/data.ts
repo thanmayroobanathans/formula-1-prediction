@@ -26,13 +26,18 @@ export const loadDossier = (raceId: string): Promise<Loaded<Dossier>> =>
 const SESSION: Record<string, string> = { pre: "before the weekend", practice: "after practice", quali: "after qualifying" };
 const day = (iso: string): string => new Date(`${iso.slice(0, 10)}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
-/** Headline status: an upcoming race is a live forecast; once race day has passed it is the final one. */
+// shortcut: the data has the local race date but no start time, so "finished" waits until 12:00 UTC the
+// next day, after every F1 race has ended (night races start up to ~06:00 UTC the next day). Export the
+// F1DB race start time to switch the moment the race ends.
+const FINISHED_AFTER_MS = 36 * 3600e3;
+
+/** Headline status: an upcoming race is a live forecast; once the race is surely over it is the final one. */
 export function raceStatus(latest: Latest, now: Date): { label: string; detail: string } {
   const when = latest.session ? SESSION[latest.session] ?? latest.session : "";
-  const updated = `Updated ${day(latest.generatedAt)}${when ? `, ${when}` : ""}.`;
-  if (!latest.raceDate) return { label: "Race forecast", detail: updated };
+  const made = `Forecast made ${day(latest.forecastAt ?? latest.generatedAt)}${when ? `, ${when}` : ""}.`;
+  if (!latest.raceDate) return { label: "Race forecast", detail: made };
   const raceDay = latest.raceDate.slice(0, 10);
-  const today = now.toISOString().slice(0, 10);
-  if (today > raceDay) return { label: "Final forecast · race finished", detail: `Raced on ${day(raceDay)}. This was the last forecast before the start; the next race's forecast replaces it.` };
-  return { label: today === raceDay ? "Race forecast · race day" : "Race forecast", detail: `Race on ${day(raceDay)}. ${updated}` };
+  const sinceRaceDay = now.getTime() - Date.parse(`${raceDay}T00:00:00Z`);
+  if (sinceRaceDay >= FINISHED_AFTER_MS) return { label: "Final forecast · race finished", detail: `Raced on ${day(raceDay)}. This was the last forecast before the start; the next race's forecast replaces it.` };
+  return { label: sinceRaceDay >= 0 ? "Race forecast · race day" : "Race forecast", detail: `Race on ${day(raceDay)}. ${made}` };
 }

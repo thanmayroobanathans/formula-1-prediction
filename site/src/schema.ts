@@ -18,6 +18,7 @@ export const LatestSchema = z.object({
   raceName: z.string(),
   raceDate: z.string().optional(), // YYYY-MM-DD
   session: z.string().optional(), // pre / practice / quali
+  forecastAt: z.string().optional(), // when the forecast was made (generatedAt is the export time)
   generatedAt: z.string(),
   sims: z.number().int().positive().optional(),
   modelLabel: z.string().optional(),

@@ -29,7 +29,7 @@
       <a href="#simulator">Simulator</a>
       <a href="#method">How it works</a>
     </nav>
-    <button class="icon-btn" id="theme" type="button" aria-label="Switch to light theme" aria-pressed="false">
+    <button class="icon-btn" id="theme" type="button" aria-label="Dark theme" aria-pressed="false">
       <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z" fill="currentColor"/></svg>
     </button>
   </div>
@@ -38,10 +38,15 @@
 <main id="top">
 <section class="wrap hero" id="forecast" tabindex="-1" aria-labelledby="h-race">
   <p class="eyebrow" id="race-status">Race forecast</p>
-  <h1 id="h-race">Loading the latest forecast…</h1>
+  <h1 id="h-race">Loading forecast…</h1>
   <p class="lede" id="race-meta"></p>
 
-  <ol class="podium" id="podium" aria-label="Most likely winners"></ol>
+  <ol class="podium" id="podium" aria-label="Most likely winners">
+    <!-- placeholders keep the layout still until the forecast loads -->
+    <li class="card pod" aria-hidden="true"><span class="who"><b>&nbsp;</b><span class="muted small">&nbsp;</span></span><span class="big">&nbsp;</span><span class="muted small">&nbsp;</span></li>
+    <li class="card pod" aria-hidden="true"><span class="who"><b>&nbsp;</b><span class="muted small">&nbsp;</span></span><span class="big">&nbsp;</span><span class="muted small">&nbsp;</span></li>
+    <li class="card pod" aria-hidden="true"><span class="who"><b>&nbsp;</b><span class="muted small">&nbsp;</span></span><span class="big">&nbsp;</span><span class="muted small">&nbsp;</span></li>
+  </ol>
 
   <div class="card table-card">
     <div class="card-head">
@@ -51,7 +56,7 @@
     <div class="table-scroll" tabindex="0" role="region" aria-labelledby="h-table">
       <table class="drivers">
         <thead><tr><th scope="col">#</th><th scope="col">Driver</th><th scope="col" class="num">Win</th><th scope="col" class="num">Podium</th><th scope="col" class="bar-col"><span class="sr-only">Win chance bar</span></th></tr></thead>
-        <tbody id="rows"></tbody>
+        <tbody id="rows"><tr aria-hidden="true"><td colspan="5" style="height:478px"></td></tr></tbody><!-- placeholder = 10 rows, keeps the page still until the forecast loads -->
       </table>
     </div>
     <button type="button" class="btn ghost" id="rows-more" aria-expanded="false" aria-controls="rows" hidden>Show all drivers</button>

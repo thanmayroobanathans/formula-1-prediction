@@ -5,7 +5,7 @@ from pitwall.predict import site_export
 
 SNAP = {
     "gp": {"id": "2026-23", "season": 2026, "round": 23, "name": "Abu Dhabi", "circuit": "Yas Marina", "race_date": "2026-12-06"},
-    "generated_at": "2026-12-08T17:29:03+00:00", "model_label": "M1", "disclaimer": "d",
+    "generated_at": "2026-12-08T17:29:03+00:00", "made_at": "2026-12-04T05:17:00+00:00", "model_label": "M1", "disclaimer": "d",
     "whatif": {"n_sims": 12000},
     "drivers": [
         {"code": "AAA", "name": "A", "team": "T", "win": 0.6, "podium": 0.9, "dnf": 0.05, "exp_pos": 1.5, "grid": None},
@@ -26,6 +26,7 @@ def test_latest_matches_the_site_schema_shape(tmp_path):
     assert site_export.main(["--src", str(src), "--out", str(out), "--pdf-url", "https://x/y"]) == 0
     latest = json.loads((out / "predictions" / "latest.json").read_text())
     assert latest["raceDate"] == SNAP["gp"]["race_date"] and latest["session"] == "pre"
+    assert latest["forecastAt"] == SNAP["made_at"]
     assert latest["raceId"] == "2026-23" and latest["sims"] == 12000 and latest["pdfUrl"] == "https://x/y"
     assert [d["code"] for d in latest["drivers"]] == ["AAA", "BBB"]
     assert all(0 <= d["winProb"] <= 1 for d in latest["drivers"])
