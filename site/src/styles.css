@@ -2,25 +2,26 @@
 :root {
   --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --bg: #F7F7F5; --surface: #FFFFFF; --line: #E4E4E0; --text: #16181D; --muted: #5E636E;
+  --bg: #F7F7F5; --surface: #FFFFFF; --line: #E4E4E0; --field-line: #868B94; /* form borders: >= 3:1 on surface and bg (WCAG 1.4.11) */ --text: #16181D; --muted: #5E636E;
   --accent: #D93A3F; --accent-text: #B42328; --accent-soft: #FBE9E9; --on-accent: #FFFFFF;
   --radius: 14px; --shadow: 0 1px 2px rgb(16 18 24 / 6%), 0 4px 16px rgb(16 18 24 / 4%);
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0B0D10; --surface: #14171C; --line: #262A31; --text: #ECEDEF; --muted: #9AA0AA;
+    --bg: #0B0D10; --surface: #14171C; --line: #262A31; --field-line: #666C77; --text: #ECEDEF; --muted: #9AA0AA;
     --accent: #F0565B; --accent-text: #FF7B7F; --accent-soft: #3A1A1C; --on-accent: #0B0D10;
     --shadow: none; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0B0D10; --surface: #14171C; --line: #262A31; --text: #ECEDEF; --muted: #9AA0AA;
+  --bg: #0B0D10; --surface: #14171C; --line: #262A31; --field-line: #666C77; --text: #ECEDEF; --muted: #9AA0AA;
   --accent: #F0565B; --accent-text: #FF7B7F; --accent-soft: #3A1A1C; --on-accent: #0B0D10;
   --shadow: none; color-scheme: dark;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
+.rows-placeholder { height: 478px; }
 [hidden] { display: none !important; } /* .btn and friends set display, which would otherwise beat the attribute */
 html { scroll-behavior: smooth; scroll-padding-top: 72px; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
@@ -104,7 +105,7 @@ p { margin: 0 0 12px; }
 @media (max-width: 860px) { .sim-grid { grid-template-columns: 1fr; } }
 .controls { display: grid; gap: 14px; align-content: start; }
 .controls label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
-.controls select, .controls input { min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: 15px var(--font); width: 100%; }
+.controls select, .controls input { min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--field-line); background: var(--bg); color: var(--text); font: 15px var(--font); width: 100%; }
 .stint { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px 12px; margin: 0 0 10px; display: grid; grid-template-columns: 1fr 90px; gap: 8px; }
 .stint legend { font-size: 13px; font-weight: 650; color: var(--muted); padding: 0 4px; }
 .plot { display: grid; grid-template-rows: auto 1fr auto; min-height: 380px; }

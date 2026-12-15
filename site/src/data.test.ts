@@ -55,3 +55,25 @@ describe("simulator", () => {
     expect(stop.median[49]).toBeLessThan(stay.median[49]);
   });
 });
+
+describe("audit fixes", () => {
+  const ok = { raceId: "x", raceName: "X", generatedAt: "2026-12-05T18:00:00Z", drivers: [{ code: "VER", name: "Max", winProb: 0.4 }] };
+  it("drops a pdfUrl that is not http(s), without rejecting the forecast", () => {
+    for (const bad of ["javascript:alert(1)", "JAVASCRIPT:alert(1)", " javascript:alert(1)", "data:text/html,<script>alert(1)</script>", "releases"]) {
+      const r = LatestSchema.safeParse({ ...ok, pdfUrl: bad });
+      expect(r.success).toBe(true);
+      expect(r.success && r.data.pdfUrl).toBeUndefined();
+    }
+    const good = LatestSchema.parse({ ...ok, pdfUrl: "https://github.com/thanmayroobanathans/formula-1-prediction/releases" });
+    expect(good.pdfUrl).toBe("https://github.com/thanmayroobanathans/formula-1-prediction/releases");
+  });
+  it("never shows 'Invalid Date' for a malformed raceDate or forecast time", () => {
+    for (const raceDate of ["2026-13-45", "soon", ""]) {
+      const parsed = LatestSchema.parse({ ...ok, raceDate });
+      expect(parsed.raceDate).toBeUndefined();
+      const raw = raceStatus({ ...ok, raceDate, generatedAt: "garbage" }, new Date());   // even if it skips the schema
+      expect(raw.label).toBe("Race forecast");
+      expect(raw.detail).not.toContain("Invalid");
+    }
+  });
+});

@@ -41,8 +41,10 @@ export function renderForecast(latest: Latest | null, reason?: string, now = new
       <th scope="row"><span class="code">${esc(d.code)}</span> ${esc(d.name)}${d.team ? `<span class="muted small team"> ${esc(d.team)}</span>` : ""}</th>
       <td class="num">${pct(d.winProb)}</td>
       <td class="num">${d.podiumProb !== undefined ? pct(d.podiumProb) : "–"}</td>
-      <td class="bar-col"><span class="bar" style="width:${((d.winProb / max) * 100).toFixed(1)}%"></span></td>
+      <td class="bar-col"><span class="bar" data-w="${((d.winProb / max) * 100).toFixed(1)}"></span></td>
     </tr>`).join("");
+  // Widths via the CSSOM, not style="" in the HTML, so the CSP can keep style-src 'self'.
+  rows.querySelectorAll<HTMLElement>(".bar[data-w]").forEach((b) => { b.style.width = `${b.dataset.w}%`; });
 
   if (drivers.length > TOP_N) {
     more.hidden = false;
