@@ -1,6 +1,6 @@
 # pitwall validation (Phase 15)
 
-Generated 2026-12-08 (git 3c67b8c). Data fingerprint(s): 068b0bc501f2, 1264e0ce8cbb, 1b99ba66e3d5, 40e791bea0de, 5ea64a7fcd96, 6f091d0bcf72, 857515c02cf8, 9b8652b5d9d6, a96f44977aff. 2026 is never used.
+Generated 2026-12-16 (git 9f8bfd7). Data fingerprint(s): 068b0bc501f2, 1264e0ce8cbb, 1b99ba66e3d5, 40e791bea0de, 5ea64a7fcd96, 6f091d0bcf72, 857515c02cf8, 9b8652b5d9d6, a96f44977aff. 2026 is never used.
 
 - **Walk-forward** (primary, time-honest): every race of 2024-2025 predicted by models trained only on earlier races. The gate season is 2025.
 - **CPCV** (robustness check): races 2018-2025 in 8 time blocks, every pair of blocks as test (28 splits), 10-race embargo after each test block, assembled into 7 full backtest paths. Log loss = binary log loss over driver rows.
@@ -15,7 +15,7 @@ Generated 2026-12-08 (git 3c67b8c). Data fingerprint(s): 068b0bc501f2, 1264e0ce8
 | B2 LightGBM | 0.1502 | 0.1469 | 0.1490 | 0.1445 | 0.1499 | 0.1510 | 0.3111 | 0.3052 | 0.3113 | 0.3159 |
 | M1 strength | 0.1437 | 0.1410 | 0.1299 | 0.1278 | 0.1294 | 0.1324 | 0.2743 | 0.2696 | 0.2740 | 0.2797 |
 | M1-pure strength | 0.1673 | 0.1630 | — | — | — | — | — | — | — | — |
-| M3 simulator | 0.1681 | 0.1634 | — | — | — | — | — | — | — | — |
+| M3 simulator | 0.1681 | 0.1635 | — | — | — | — | — | — | — | — |
 | B1 stagewise | 0.1382 | 0.1330 | 0.1167 | 0.1163 | 0.1166 | 0.1172 | 0.2590 | 0.2579 | 0.2594 | 0.2600 |
 | M1 stagewise | 0.1343 | 0.1272 | 0.1159 | 0.1149 | 0.1157 | 0.1176 | 0.2589 | 0.2563 | 0.2585 | 0.2624 |
 | M4 Bayesian | 0.1500 | 0.1489 | 0.1683 | 0.1654 | 0.1687 | 0.1716 | 0.3531 | 0.3448 | 0.3521 | 0.3611 |
@@ -47,9 +47,9 @@ Generated 2026-12-08 (git 3c67b8c). Data fingerprint(s): 068b0bc501f2, 1264e0ce8
 | B2 LightGBM | 0.1281 | 0.1172 | 0.1268 | 0.1242 | 0.1271 | 0.1284 | 0.2694 | 0.2652 | 0.2692 | 0.2740 |
 | M1 strength | 0.1298 | 0.1233 | 0.1198 | 0.1177 | 0.1195 | 0.1217 | 0.2410 | 0.2368 | 0.2407 | 0.2447 |
 | M1-pure strength | 0.1671 | 0.1625 | — | — | — | — | — | — | — | — |
-| M3 simulator | 0.1375 | 0.1326 | — | — | — | — | — | — | — | — |
+| M3 simulator | 0.1378 | 0.1332 | — | — | — | — | — | — | — | — |
 | B1 stagewise | 0.1171 | 0.1004 | 0.1019 | 0.1015 | 0.1018 | 0.1024 | 0.2203 | 0.2190 | 0.2204 | 0.2213 |
-| M1 stagewise | 0.1163 | 0.0993 | 0.1017 | 0.1010 | 0.1017 | 0.1026 | 0.2214 | 0.2195 | 0.2215 | 0.2227 |
+| M1 stagewise | 0.1163 | 0.0993 | 0.1017 | 0.1009 | 0.1017 | 0.1026 | 0.2214 | 0.2195 | 0.2215 | 0.2227 |
 | M4 Bayesian | 0.1487 | 0.1468 | 0.1629 | 0.1604 | 0.1627 | 0.1655 | 0.3394 | 0.3352 | 0.3401 | 0.3431 |
 | POOL-linear B0+B1 | 0.1181 | 0.1055 | 0.1145 | 0.1136 | 0.1144 | 0.1152 | 0.2322 | 0.2304 | 0.2323 | 0.2333 |
 | POOL-log B0+B1 | 0.1173 | 0.1047 | 0.1138 | 0.1129 | 0.1140 | 0.1146 | 0.2300 | 0.2283 | 0.2301 | 0.2311 |
@@ -116,8 +116,8 @@ Required: the 95% paired-bootstrap CI of (candidate - B0) on 2025 entirely below
 | quali | M1 strength | 2 | fail |
 | quali | M1-pure strength | 2 | fail |
 | quali | M3 simulator | 1 | fail |
-| quali | B1 stagewise | 3 | fail |
-| quali | M1 stagewise | 3 | fail |
+| quali | B1 stagewise | 4 | fail |
+| quali | M1 stagewise | 4 | fail |
 | quali | M4 Bayesian | 2 | fail |
 
 ### Gate: B1 logistic vs B0 grid slot (pre)
@@ -151,11 +151,11 @@ Required: the 95% paired-bootstrap CI of (candidate - B0) on 2025 entirely below
 | Check | Role | Result | Detail |
 |---|---|---|---|
 | win LL: 95% CI on 2025 entirely below 0 | required | fail | +0.0016 [-0.0109, +0.0146] over 24 races |
-| podium LL: 95% CI on 2025 entirely below 0 | required | fail | +0.0034 [-0.0131, +0.0183] over 24 races |
-| win LL: deflated p < 0.05 | context | fail | per-race score -0.048 over 24 races; the best of 2 useless tries would reach about +0.108 by luck; deflated p = 0.776 (required once >= 10 trials; now 2) |
+| podium LL: 95% CI on 2025 entirely below 0 | required | fail | +0.0034 [-0.0131, +0.0182] over 24 races |
+| win LL: deflated p < 0.05 | context | fail | per-race score -0.049 over 24 races; the best of 2 useless tries would reach about +0.108 by luck; deflated p = 0.777 (required once >= 10 trials; now 2) |
 | win LL: CPCV median path better | required | pass | median 0.1294 vs 0.1355; better on 7 of 7 paths |
-| win LL: Diebold-Mariano (HLN) | context | fail | statistic +0.24, one-sided p = 0.592 (two-sided 0.815), 24 races |
-| win LL: block bootstrap (3 races) | context | fail | +0.0016 [-0.0096, +0.0124] |
+| win LL: Diebold-Mariano (HLN) | context | fail | statistic +0.24, one-sided p = 0.593 (two-sided 0.814), 24 races |
+| win LL: block bootstrap (3 races) | context | fail | +0.0016 [-0.0095, +0.0124] |
 
 **Decision:** M1 strength does NOT pass the gate against B0 grid slot at 'pre' (failed: win LL: 95% CI on 2025 entirely below 0; podium LL: 95% CI on 2025 entirely below 0). Keep the incumbent; move the candidate to lab/.
 
@@ -163,12 +163,12 @@ Required: the 95% paired-bootstrap CI of (candidate - B0) on 2025 entirely below
 
 | Check | Role | Result | Detail |
 |---|---|---|---|
-| win LL: 95% CI on 2025 entirely below 0 | required | fail | +0.0236 [+0.0045, +0.0436] over 24 races |
-| podium LL: 95% CI on 2025 entirely below 0 | required | fail | +0.0607 [+0.0367, +0.0826] over 24 races |
-| win LL: deflated p < 0.05 | context | fail | per-race score -0.468 over 24 races; the best of 2 useless tries would reach about +0.108 by luck; deflated p = 0.999 (required once >= 10 trials; now 2) |
+| win LL: 95% CI on 2025 entirely below 0 | required | fail | +0.0236 [+0.0046, +0.0436] over 24 races |
+| podium LL: 95% CI on 2025 entirely below 0 | required | fail | +0.0608 [+0.0367, +0.0826] over 24 races |
+| win LL: deflated p < 0.05 | context | fail | per-race score -0.469 over 24 races; the best of 2 useless tries would reach about +0.108 by luck; deflated p = 0.999 (required once >= 10 trials; now 2) |
 | win LL: CPCV median path better | required | fail | no CPCV run logged for M1-pure strength: run pitwall-f1 validate |
-| win LL: Diebold-Mariano (HLN) | context | fail | statistic +2.29, one-sided p = 0.984 (two-sided 0.031), 24 races |
-| win LL: block bootstrap (3 races) | context | fail | +0.0236 [+0.0053, +0.0450] |
+| win LL: Diebold-Mariano (HLN) | context | fail | statistic +2.30, one-sided p = 0.984 (two-sided 0.031), 24 races |
+| win LL: block bootstrap (3 races) | context | fail | +0.0236 [+0.0053, +0.0451] |
 
 **Decision:** M1-pure strength does NOT pass the gate against B0 grid slot at 'pre' (failed: win LL: 95% CI on 2025 entirely below 0; podium LL: 95% CI on 2025 entirely below 0; win LL: CPCV median path better). Keep the incumbent; move the candidate to lab/.
 
@@ -176,8 +176,8 @@ Required: the 95% paired-bootstrap CI of (candidate - B0) on 2025 entirely below
 
 | Check | Role | Result | Detail |
 |---|---|---|---|
-| win LL: 95% CI on 2025 entirely below 0 | required | fail | +0.0241 [+0.0050, +0.0438] over 24 races |
-| podium LL: 95% CI on 2025 entirely below 0 | required | fail | +0.0661 [+0.0399, +0.0904] over 24 races |
+| win LL: 95% CI on 2025 entirely below 0 | required | fail | +0.0241 [+0.0051, +0.0438] over 24 races |
+| podium LL: 95% CI on 2025 entirely below 0 | required | fail | +0.0662 [+0.0400, +0.0904] over 24 races |
 | win LL: deflated p < 0.05 | context | fail | per-race score -0.480 over 24 races; the best of 1 useless tries would reach about +0.000 by luck; deflated p = 0.992 (required once >= 10 trials; now 1) |
 | win LL: CPCV median path better | required | fail | no CPCV run logged for M3 simulator: run pitwall-f1 validate |
 | win LL: Diebold-Mariano (HLN) | context | fail | statistic +2.35, one-sided p = 0.986 (two-sided 0.028), 24 races |
@@ -202,11 +202,11 @@ Required: the 95% paired-bootstrap CI of (candidate - B0) on 2025 entirely below
 
 | Check | Role | Result | Detail |
 |---|---|---|---|
-| win LL: 95% CI on 2025 entirely below 0 | required | fail | -0.0122 [-0.0261, +0.0018] over 24 races |
+| win LL: 95% CI on 2025 entirely below 0 | required | fail | -0.0122 [-0.0261, +0.0017] over 24 races |
 | podium LL: 95% CI on 2025 entirely below 0 | required | pass | -0.0228 [-0.0360, -0.0093] over 24 races |
 | win LL: deflated p < 0.05 | context | fail | per-race score +0.337 over 24 races; the best of 4 useless tries would reach about +0.219 by luck; deflated p = 0.294 (required once >= 10 trials; now 4) |
 | win LL: CPCV median path better | required | pass | median 0.1157 vs 0.1355; better on 7 of 7 paths |
-| win LL: Diebold-Mariano (HLN) | context | fail | statistic -1.65, one-sided p = 0.056 (two-sided 0.113), 24 races |
+| win LL: Diebold-Mariano (HLN) | context | fail | statistic -1.65, one-sided p = 0.056 (two-sided 0.112), 24 races |
 | win LL: block bootstrap (3 races) | context | pass | -0.0122 [-0.0227, -0.0021] |
 
 **Decision:** M1 stagewise does NOT pass the gate against B0 grid slot at 'pre' (failed: win LL: 95% CI on 2025 entirely below 0). Keep the incumbent; move the candidate to lab/.
@@ -267,12 +267,12 @@ Required: the 95% paired-bootstrap CI of (candidate - B0) on 2025 entirely below
 
 | Check | Role | Result | Detail |
 |---|---|---|---|
-| win LL: 95% CI on 2025 entirely below 0 | required | pass | -0.0429 [-0.0625, -0.0225] over 24 races |
-| podium LL: 95% CI on 2025 entirely below 0 | required | pass | -0.0864 [-0.1269, -0.0466] over 24 races |
+| win LL: 95% CI on 2025 entirely below 0 | required | pass | -0.0428 [-0.0625, -0.0225] over 24 races |
+| podium LL: 95% CI on 2025 entirely below 0 | required | pass | -0.0864 [-0.1268, -0.0466] over 24 races |
 | win LL: deflated p < 0.05 | context | pass | per-race score +0.828 over 24 races; the best of 2 useless tries would reach about +0.108 by luck; deflated p = 0.003 (required once >= 10 trials; now 2) |
 | win LL: CPCV median path better | required | fail | no CPCV run logged for M1-pure strength: run pitwall-f1 validate |
 | win LL: Diebold-Mariano (HLN) | context | pass | statistic -4.06, one-sided p = 0.000 (two-sided 0.000), 24 races |
-| win LL: block bootstrap (3 races) | context | pass | -0.0429 [-0.0610, -0.0261] |
+| win LL: block bootstrap (3 races) | context | pass | -0.0428 [-0.0610, -0.0261] |
 
 **Decision:** M1-pure strength does NOT pass the gate against B0 grid slot at 'practice' (failed: win LL: CPCV median path better). Keep the incumbent; move the candidate to lab/.
 
@@ -281,7 +281,7 @@ Required: the 95% paired-bootstrap CI of (candidate - B0) on 2025 entirely below
 | Check | Role | Result | Detail |
 |---|---|---|---|
 | win LL: 95% CI on 2025 entirely below 0 | required | pass | -0.0423 [-0.0620, -0.0217] over 24 races |
-| podium LL: 95% CI on 2025 entirely below 0 | required | pass | -0.0841 [-0.1246, -0.0448] over 24 races |
+| podium LL: 95% CI on 2025 entirely below 0 | required | pass | -0.0840 [-0.1246, -0.0448] over 24 races |
 | win LL: deflated p < 0.05 | context | pass | per-race score +0.813 over 24 races; the best of 1 useless tries would reach about +0.000 by luck; deflated p = 0.001 (required once >= 10 trials; now 1) |
 | win LL: CPCV median path better | required | fail | no CPCV run logged for M3 simulator: run pitwall-f1 validate |
 | win LL: Diebold-Mariano (HLN) | context | pass | statistic -3.98, one-sided p = 0.000 (two-sided 0.001), 24 races |
@@ -372,7 +372,7 @@ Required: the 95% paired-bootstrap CI of (candidate - B0) on 2025 entirely below
 | Check | Role | Result | Detail |
 |---|---|---|---|
 | win LL: 95% CI on 2025 entirely below 0 | required | fail | +0.0086 [+0.0001, +0.0168] over 24 races |
-| podium LL: 95% CI on 2025 entirely below 0 | required | fail | +0.0035 [-0.0068, +0.0143] over 24 races |
+| podium LL: 95% CI on 2025 entirely below 0 | required | fail | +0.0035 [-0.0069, +0.0143] over 24 races |
 | win LL: deflated p < 0.05 | required | fail | per-race score -0.397 over 24 races; the best of 12 useless tries would reach about +0.347 by luck; deflated p = 0.999 |
 | win LL: CPCV median path better | required | pass | median 0.1138 vs 0.1190; better on 7 of 7 paths |
 | win LL: Diebold-Mariano (HLN) | context | fail | statistic +1.95, one-sided p = 0.968 (two-sided 0.064), 24 races |
@@ -411,7 +411,7 @@ Required: the 95% paired-bootstrap CI of (candidate - B0) on 2025 entirely below
 | Check | Role | Result | Detail |
 |---|---|---|---|
 | win LL: 95% CI on 2025 entirely below 0 | required | fail | +0.0274 [+0.0095, +0.0447] over 24 races |
-| podium LL: 95% CI on 2025 entirely below 0 | required | fail | +0.0253 [+0.0036, +0.0475] over 24 races |
+| podium LL: 95% CI on 2025 entirely below 0 | required | fail | +0.0253 [+0.0035, +0.0475] over 24 races |
 | win LL: deflated p < 0.05 | context | fail | per-race score -0.596 over 24 races; the best of 2 useless tries would reach about +0.108 by luck; deflated p = 0.997 (required once >= 10 trials; now 2) |
 | win LL: CPCV median path better | required | fail | median 0.1195 vs 0.1190; better on 2 of 7 paths |
 | win LL: Diebold-Mariano (HLN) | context | fail | statistic +2.92, one-sided p = 0.996 (two-sided 0.008), 24 races |
@@ -424,7 +424,7 @@ Required: the 95% paired-bootstrap CI of (candidate - B0) on 2025 entirely below
 | Check | Role | Result | Detail |
 |---|---|---|---|
 | win LL: 95% CI on 2025 entirely below 0 | required | fail | +0.0665 [+0.0466, +0.0849] over 24 races |
-| podium LL: 95% CI on 2025 entirely below 0 | required | fail | +0.1138 [+0.0840, +0.1416] over 24 races |
+| podium LL: 95% CI on 2025 entirely below 0 | required | fail | +0.1138 [+0.0841, +0.1416] over 24 races |
 | win LL: deflated p < 0.05 | context | fail | per-race score -1.330 over 24 races; the best of 2 useless tries would reach about +0.108 by luck; deflated p = 1.000 (required once >= 10 trials; now 2) |
 | win LL: CPCV median path better | required | fail | no CPCV run logged for M1-pure strength: run pitwall-f1 validate |
 | win LL: Diebold-Mariano (HLN) | context | fail | statistic +6.51, one-sided p = 1.000 (two-sided 0.000), 24 races |
@@ -436,12 +436,12 @@ Required: the 95% paired-bootstrap CI of (candidate - B0) on 2025 entirely below
 
 | Check | Role | Result | Detail |
 |---|---|---|---|
-| win LL: 95% CI on 2025 entirely below 0 | required | fail | +0.0367 [+0.0206, +0.0519] over 24 races |
-| podium LL: 95% CI on 2025 entirely below 0 | required | fail | +0.0480 [+0.0295, +0.0667] over 24 races |
-| win LL: deflated p < 0.05 | context | fail | per-race score -0.902 over 24 races; the best of 1 useless tries would reach about +0.000 by luck; deflated p = 0.998 (required once >= 10 trials; now 1) |
+| win LL: 95% CI on 2025 entirely below 0 | required | fail | +0.0372 [+0.0211, +0.0527] over 24 races |
+| podium LL: 95% CI on 2025 entirely below 0 | required | fail | +0.0492 [+0.0300, +0.0687] over 24 races |
+| win LL: deflated p < 0.05 | context | fail | per-race score -0.902 over 24 races; the best of 1 useless tries would reach about +0.000 by luck; deflated p = 0.999 (required once >= 10 trials; now 1) |
 | win LL: CPCV median path better | required | fail | no CPCV run logged for M3 simulator: run pitwall-f1 validate |
 | win LL: Diebold-Mariano (HLN) | context | fail | statistic +4.42, one-sided p = 1.000 (two-sided 0.000), 24 races |
-| win LL: block bootstrap (3 races) | context | fail | +0.0367 [+0.0164, +0.0553] |
+| win LL: block bootstrap (3 races) | context | fail | +0.0372 [+0.0166, +0.0564] |
 
 **Decision:** M3 simulator does NOT pass the gate against B0 grid slot at 'quali' (failed: win LL: 95% CI on 2025 entirely below 0; podium LL: 95% CI on 2025 entirely below 0; win LL: CPCV median path better). Keep the incumbent; move the candidate to lab/.
 
@@ -451,7 +451,7 @@ Required: the 95% paired-bootstrap CI of (candidate - B0) on 2025 entirely below
 |---|---|---|---|
 | win LL: 95% CI on 2025 entirely below 0 | required | fail | +0.0045 [-0.0159, +0.0258] over 24 races |
 | podium LL: 95% CI on 2025 entirely below 0 | required | fail | -0.0019 [-0.0277, +0.0268] over 24 races |
-| win LL: deflated p < 0.05 | context | fail | per-race score -0.083 over 24 races; the best of 3 useless tries would reach about +0.178 by luck; deflated p = 0.895 (required once >= 10 trials; now 3) |
+| win LL: deflated p < 0.05 | context | fail | per-race score -0.083 over 24 races; the best of 4 useless tries would reach about +0.219 by luck; deflated p = 0.927 (required once >= 10 trials; now 4) |
 | win LL: CPCV median path better | required | pass | median 0.1018 vs 0.1190; better on 7 of 7 paths |
 | win LL: Diebold-Mariano (HLN) | context | fail | statistic +0.41, one-sided p = 0.655 (two-sided 0.689), 24 races |
 | win LL: block bootstrap (3 races) | context | fail | +0.0045 [-0.0195, +0.0267] |
@@ -462,12 +462,12 @@ Required: the 95% paired-bootstrap CI of (candidate - B0) on 2025 entirely below
 
 | Check | Role | Result | Detail |
 |---|---|---|---|
-| win LL: 95% CI on 2025 entirely below 0 | required | fail | +0.0033 [-0.0162, +0.0235] over 24 races |
-| podium LL: 95% CI on 2025 entirely below 0 | required | fail | -0.0030 [-0.0269, +0.0230] over 24 races |
-| win LL: deflated p < 0.05 | context | fail | per-race score -0.065 over 24 races; the best of 3 useless tries would reach about +0.178 by luck; deflated p = 0.876 (required once >= 10 trials; now 3) |
+| win LL: 95% CI on 2025 entirely below 0 | required | fail | +0.0034 [-0.0162, +0.0235] over 24 races |
+| podium LL: 95% CI on 2025 entirely below 0 | required | fail | -0.0029 [-0.0269, +0.0230] over 24 races |
+| win LL: deflated p < 0.05 | context | fail | per-race score -0.065 over 24 races; the best of 4 useless tries would reach about +0.219 by luck; deflated p = 0.913 (required once >= 10 trials; now 4) |
 | win LL: CPCV median path better | required | pass | median 0.1017 vs 0.1190; better on 7 of 7 paths |
-| win LL: Diebold-Mariano (HLN) | context | fail | statistic +0.32, one-sided p = 0.623 (two-sided 0.754), 24 races |
-| win LL: block bootstrap (3 races) | context | fail | +0.0033 [-0.0199, +0.0244] |
+| win LL: Diebold-Mariano (HLN) | context | fail | statistic +0.32, one-sided p = 0.623 (two-sided 0.753), 24 races |
+| win LL: block bootstrap (3 races) | context | fail | +0.0034 [-0.0199, +0.0244] |
 
 **Decision:** M1 stagewise does NOT pass the gate against B0 grid slot at 'quali' (failed: win LL: 95% CI on 2025 entirely below 0; podium LL: 95% CI on 2025 entirely below 0). Keep the incumbent; move the candidate to lab/.
 
@@ -514,7 +514,7 @@ Required: the 95% paired-bootstrap CI of (candidate - B0) on 2025 entirely below
 | pool | quali | 12 |
 | stagewise PL | practice | 3 |
 | stagewise PL | pre | 4 |
-| stagewise PL | quali | 3 |
+| stagewise PL | quali | 4 |
 
 ### Probability of Backtest Overfitting
 
@@ -536,11 +536,11 @@ p = one-sided paired-bootstrap p-value (win LL, 2025) that the candidate is bett
 |---|---|---|---|---|
 | pre | B1 logistic | 0.6471 | 1.0000 | no |
 | pre | B2 LightGBM | 0.8589 | 1.0000 | no |
-| pre | M1 strength | 0.5852 | 1.0000 | no |
+| pre | M1 strength | 0.5856 | 1.0000 | no |
 | pre | M1-pure strength | 0.9924 | 1.0000 | no |
-| pre | M3 simulator | 0.9931 | 1.0000 | no |
+| pre | M3 simulator | 0.9932 | 1.0000 | no |
 | pre | B1 stagewise | 0.1964 | 0.5499 | no |
-| pre | M1 stagewise | 0.0446 | 0.1387 | no |
+| pre | M1 stagewise | 0.0443 | 0.1378 | no |
 | pre | M4 Bayesian | 0.9047 | 1.0000 | no |
 | practice | B1 logistic | 0.0001 | 0.0003 | discovery |
 | practice | B2 LightGBM | 0.0001 | 0.0003 | discovery |
@@ -560,7 +560,7 @@ p = one-sided paired-bootstrap p-value (win LL, 2025) that the candidate is bett
 | quali | M1-pure strength | 1.0000 | 1.0000 | no |
 | quali | M3 simulator | 1.0000 | 1.0000 | no |
 | quali | B1 stagewise | 0.6663 | 1.0000 | no |
-| quali | M1 stagewise | 0.6376 | 1.0000 | no |
+| quali | M1 stagewise | 0.6382 | 1.0000 | no |
 | quali | M4 Bayesian | 1.0000 | 1.0000 | no |
 
 ## Why B1 / M1 lose to the grid on the winner (after qualifying)
@@ -594,17 +594,17 @@ Re-check: M4 Bayesian passes gate_v2 against B0 at 'practice'; worth a dedicated
 
 | validation | model | seconds |
 |---|---|---|
-| cpcv | B0 grid slot | 118 |
-| cpcv | B1 logistic | 380 |
-| cpcv | B1 stagewise | 346 |
-| cpcv | B2 LightGBM | 742 |
-| cpcv | M1 stagewise | 3495 |
-| cpcv | M1 strength | 5835 |
-| cpcv | M4 Bayesian | 2048 |
-| cpcv | POOL-linear B0+B1 | 171 |
-| cpcv | POOL-linear B0+M1 | 967 |
-| cpcv | POOL-log B0+B1 | 173 |
-| cpcv | POOL-log B0+M1 | 213 |
-| walk_forward | all | 2610 |
-Total: 285.0 min.
+| cpcv | B0 grid slot | 81 |
+| cpcv | B1 logistic | 259 |
+| cpcv | B1 stagewise | 297 |
+| cpcv | B2 LightGBM | 527 |
+| cpcv | M1 stagewise | 3404 |
+| cpcv | M1 strength | 3332 |
+| cpcv | M4 Bayesian | 1697 |
+| cpcv | POOL-linear B0+B1 | 103 |
+| cpcv | POOL-linear B0+M1 | 477 |
+| cpcv | POOL-log B0+B1 | 105 |
+| cpcv | POOL-log B0+M1 | 133 |
+| walk_forward | all | 2240 |
+Total: 210.9 min.
 
