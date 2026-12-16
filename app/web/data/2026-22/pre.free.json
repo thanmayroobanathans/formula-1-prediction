@@ -3,7 +3,7 @@
  "kind": "free",
  "snapshot_id": "2026-22-pre",
  "revision": 1,
- "generated_at": "2026-12-15T01:46:28+00:00",
+ "generated_at": "2026-12-16T02:22:20+00:00",
  "gp": {
   "id": "2026-22",
   "season": 2026,
@@ -126,7 +126,7 @@
     {
      "model": "M3 simulator",
      "wf_2024_25": 0.1681,
-     "wf_2025": 0.1634,
+     "wf_2025": 0.1635,
      "cpcv_median": null,
      "cpcv_p5": null,
      "cpcv_p95": null,
