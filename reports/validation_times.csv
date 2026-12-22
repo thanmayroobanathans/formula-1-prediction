@@ -1,74 +1,74 @@
 moment,model,validation,embargo,seconds
-practice,all,walk_forward,,8.5
-practice,B1 stagewise,cpcv,10.0,70.6
-pre,all,walk_forward,,13.0
-pre,B1 stagewise,cpcv,10.0,96.6
+practice,all,walk_forward,,9.9
+practice,B1 stagewise,cpcv,10.0,75.8
+pre,all,walk_forward,,9.9
+pre,B1 stagewise,cpcv,10.0,73.7
 quali,all,walk_forward,,16.9
-quali,B1 stagewise,cpcv,10.0,130.1
-practice,all,walk_forward,,209.5
-practice,M1 stagewise,cpcv,10.0,1038.8
-pre,all,walk_forward,,153.5
-pre,M1 stagewise,cpcv,10.0,726.7
-quali,all,walk_forward,,348.0
-quali,M1 stagewise,cpcv,10.0,1638.8
-practice,all,walk_forward,,493.7
-practice,M4 Bayesian,cpcv,10.0,632.7
-pre,all,walk_forward,,362.5
-pre,M4 Bayesian,cpcv,10.0,479.3
-quali,all,walk_forward,,469.7
-quali,M4 Bayesian,cpcv,10.0,585.2
-practice,all,walk_forward,,66.4
-practice,B0 grid slot,cpcv,10.0,8.1
-practice,B1 logistic,cpcv,10.0,24.9
-practice,M1 strength,cpcv,10.0,338.8
-practice,B2 LightGBM,cpcv,10.0,49.3
-practice,B0 grid slot,cpcv,0.0,7.4
-practice,B1 logistic,cpcv,0.0,25.5
-practice,M1 strength,cpcv,0.0,343.0
-practice,B2 LightGBM,cpcv,0.0,50.7
-practice,B0 grid slot,cpcv,1.0,8.8
-practice,B1 logistic,cpcv,1.0,23.9
-practice,M1 strength,cpcv,1.0,328.3
-practice,B2 LightGBM,cpcv,1.0,50.2
-practice,B0 grid slot,cpcv,3.0,7.5
-practice,B1 logistic,cpcv,3.0,24.2
-practice,M1 strength,cpcv,3.0,357.5
-practice,B2 LightGBM,cpcv,3.0,50.4
-pre,all,walk_forward,,43.8
-pre,B0 grid slot,cpcv,10.0,5.6
-pre,B1 logistic,cpcv,10.0,18.9
-pre,M1 strength,cpcv,10.0,218.6
-pre,B2 LightGBM,cpcv,10.0,35.1
-pre,B0 grid slot,cpcv,0.0,5.5
-pre,B1 logistic,cpcv,0.0,18.2
-pre,M1 strength,cpcv,0.0,224.2
-pre,B2 LightGBM,cpcv,0.0,35.8
-pre,B0 grid slot,cpcv,1.0,5.3
-pre,B1 logistic,cpcv,1.0,18.3
-pre,M1 strength,cpcv,1.0,222.1
-pre,B2 LightGBM,cpcv,1.0,37.8
-pre,B0 grid slot,cpcv,3.0,5.2
-pre,B1 logistic,cpcv,3.0,17.2
-pre,M1 strength,cpcv,3.0,230.1
-pre,B2 LightGBM,cpcv,3.0,35.2
-quali,all,walk_forward,,54.4
-quali,B0 grid slot,cpcv,10.0,7.0
-quali,B1 logistic,cpcv,10.0,22.1
-quali,M1 strength,cpcv,10.0,259.7
-quali,B2 LightGBM,cpcv,10.0,44.2
-quali,B0 grid slot,cpcv,0.0,6.6
-quali,B1 logistic,cpcv,0.0,21.5
-quali,M1 strength,cpcv,0.0,265.7
-quali,B2 LightGBM,cpcv,0.0,45.9
-quali,B0 grid slot,cpcv,1.0,6.7
-quali,B1 logistic,cpcv,1.0,22.0
-quali,M1 strength,cpcv,1.0,262.3
-quali,B2 LightGBM,cpcv,1.0,46.3
-quali,B0 grid slot,cpcv,3.0,7.0
-quali,B1 logistic,cpcv,3.0,22.1
-quali,M1 strength,cpcv,3.0,281.2
-quali,B2 LightGBM,cpcv,3.0,45.8
-quali,POOL-linear B0+B1,cpcv,10.0,103.0
-quali,POOL-log B0+B1,cpcv,10.0,105.0
-quali,POOL-linear B0+M1,cpcv,10.0,477.0
-quali,POOL-log B0+M1,cpcv,10.0,133.4
+quali,B1 stagewise,cpcv,10.0,119.0
+practice,all,walk_forward,,343.6
+practice,M1 stagewise,cpcv,10.0,1641.6
+pre,all,walk_forward,,246.2
+pre,M1 stagewise,cpcv,10.0,1218.6
+quali,all,walk_forward,,163.3
+quali,M1 stagewise,cpcv,10.0,790.2
+practice,all,walk_forward,,441.3
+practice,M4 Bayesian,cpcv,10.0,572.3
+pre,all,walk_forward,,362.0
+pre,M4 Bayesian,cpcv,10.0,460.8
+quali,all,walk_forward,,437.7
+quali,M4 Bayesian,cpcv,10.0,548.6
+practice,all,walk_forward,,100.6
+practice,B0 grid slot,cpcv,10.0,11.3
+practice,B1 logistic,cpcv,10.0,34.9
+practice,M1 strength,cpcv,10.0,560.7
+practice,B2 LightGBM,cpcv,10.0,64.2
+practice,B0 grid slot,cpcv,0.0,11.0
+practice,B1 logistic,cpcv,0.0,34.4
+practice,M1 strength,cpcv,0.0,554.5
+practice,B2 LightGBM,cpcv,0.0,65.8
+practice,B0 grid slot,cpcv,1.0,11.6
+practice,B1 logistic,cpcv,1.0,35.8
+practice,M1 strength,cpcv,1.0,560.4
+practice,B2 LightGBM,cpcv,1.0,67.4
+practice,B0 grid slot,cpcv,3.0,11.4
+practice,B1 logistic,cpcv,3.0,35.7
+practice,M1 strength,cpcv,3.0,608.7
+practice,B2 LightGBM,cpcv,3.0,69.1
+pre,all,walk_forward,,63.6
+pre,B0 grid slot,cpcv,10.0,7.8
+pre,B1 logistic,cpcv,10.0,26.1
+pre,M1 strength,cpcv,10.0,338.8
+pre,B2 LightGBM,cpcv,10.0,49.0
+pre,B0 grid slot,cpcv,0.0,7.8
+pre,B1 logistic,cpcv,0.0,25.5
+pre,M1 strength,cpcv,0.0,351.4
+pre,B2 LightGBM,cpcv,0.0,50.6
+pre,B0 grid slot,cpcv,1.0,7.7
+pre,B1 logistic,cpcv,1.0,25.5
+pre,M1 strength,cpcv,1.0,343.9
+pre,B2 LightGBM,cpcv,1.0,51.6
+pre,B0 grid slot,cpcv,3.0,7.6
+pre,B1 logistic,cpcv,3.0,25.3
+pre,M1 strength,cpcv,3.0,368.1
+pre,B2 LightGBM,cpcv,3.0,50.6
+quali,all,walk_forward,,47.3
+quali,B0 grid slot,cpcv,10.0,5.8
+quali,B1 logistic,cpcv,10.0,18.5
+quali,M1 strength,cpcv,10.0,218.6
+quali,B2 LightGBM,cpcv,10.0,38.2
+quali,B0 grid slot,cpcv,0.0,5.4
+quali,B1 logistic,cpcv,0.0,19.6
+quali,M1 strength,cpcv,0.0,245.5
+quali,B2 LightGBM,cpcv,0.0,42.3
+quali,B0 grid slot,cpcv,1.0,5.4
+quali,B1 logistic,cpcv,1.0,19.4
+quali,M1 strength,cpcv,1.0,225.8
+quali,B2 LightGBM,cpcv,1.0,40.6
+quali,B0 grid slot,cpcv,3.0,6.0
+quali,B1 logistic,cpcv,3.0,20.1
+quali,M1 strength,cpcv,3.0,250.6
+quali,B2 LightGBM,cpcv,3.0,40.8
+quali,POOL-linear B0+B1,cpcv,10.0,97.9
+quali,POOL-log B0+B1,cpcv,10.0,99.4
+quali,POOL-linear B0+M1,cpcv,10.0,448.9
+quali,POOL-log B0+M1,cpcv,10.0,122.6
