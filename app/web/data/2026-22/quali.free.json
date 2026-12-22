@@ -3,7 +3,7 @@
  "kind": "free",
  "snapshot_id": "2026-22-quali",
  "revision": 1,
- "generated_at": "2026-12-21T15:23:29+00:00",
+ "generated_at": "2026-12-22T14:02:24+00:00",
  "gp": {
   "id": "2026-22",
   "season": 2026,
@@ -124,8 +124,8 @@
     },
     {
      "model": "M3 simulator",
-     "wf_2024_25": 0.1378,
-     "wf_2025": 0.1332,
+     "wf_2024_25": 0.1375,
+     "wf_2025": 0.1326,
      "cpcv_median": null,
      "cpcv_p5": null,
      "cpcv_p95": null,
@@ -145,7 +145,7 @@
      "wf_2024_25": 0.1163,
      "wf_2025": 0.0993,
      "cpcv_median": 0.1017,
-     "cpcv_p5": 0.1009,
+     "cpcv_p5": 0.101,
      "cpcv_p95": 0.1026,
      "podium_cpcv_median": 0.2215
     },

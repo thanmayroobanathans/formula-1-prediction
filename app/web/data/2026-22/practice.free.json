@@ -3,7 +3,7 @@
  "kind": "free",
  "snapshot_id": "2026-22-practice",
  "revision": 1,
- "generated_at": "2026-12-21T15:23:29+00:00",
+ "generated_at": "2026-12-22T14:02:24+00:00",
  "gp": {
   "id": "2026-22",
   "season": 2026,
@@ -143,11 +143,11 @@
     {
      "model": "M1 stagewise",
      "wf_2024_25": 0.1344,
-     "wf_2025": 0.1266,
+     "wf_2025": 0.1267,
      "cpcv_median": 0.1155,
      "cpcv_p5": 0.1146,
      "cpcv_p95": 0.1174,
-     "podium_cpcv_median": 0.2589
+     "podium_cpcv_median": 0.259
     },
     {
      "model": "M4 Bayesian",
