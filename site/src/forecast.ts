@@ -7,11 +7,13 @@ const pct = (p: number): string => `${(p * 100).toFixed(p < 0.1 ? 1 : 0)}%`;
 
 /** Rows shown before "Show all". */
 export const TOP_N = 10;
+/** Rows in the hero's timing tower. */
+export const TOWER_N = 6;
 
 export function renderForecast(latest: Latest | null, reason?: string, now = new Date()): void {
   const rows = $("rows"), more = $<HTMLButtonElement>("rows-more"), empty = $("forecast-empty");
   rows.replaceChildren();
-  $("podium").replaceChildren();
+  $("tower").replaceChildren();
   more.hidden = true;
   if (!latest) {
     $("h-race").textContent = "No forecast published yet";
@@ -26,20 +28,24 @@ export function renderForecast(latest: Latest | null, reason?: string, now = new
   $("model-label").textContent = latest.modelLabel ? `Model: ${latest.modelLabel}` : "";
 
   const drivers = [...latest.drivers].sort((a, b) => b.winProb - a.winProb);
-  $("podium").innerHTML = drivers.slice(0, 3).map((d, i) => `
-    <li class="card pod">
-      <span class="rank">${i + 1}</span>
-      <span class="who"><b>${esc(d.name)}</b><span class="muted small">${esc(d.team ?? d.code)}</span></span>
-      <span class="big">${pct(d.winProb)}<span class="muted small"> to win</span></span>
-      ${d.podiumProb !== undefined ? `<span class="muted small">${pct(d.podiumProb)} podium</span>` : ""}
+  const top = Math.max(drivers[0]?.winProb ?? 0, 0.0001);
+  // timing tower: the top 6, the favourite in timing purple (the colour of a fastest sector)
+  $("tower").innerHTML = drivers.slice(0, TOWER_N).map((d, i) => `
+    <li class="tower-row${i === 0 ? " best" : ""}">
+      <span class="pos">${i + 1}</span>
+      <span class="code" title="${esc(d.name)}">${esc(d.code)}</span>
+      <span class="sr-only">${esc(d.name)}</span>
+      <span class="pct">${pct(d.winProb)}</span>
+      <span class="meter"><span class="fill" data-w="${((d.winProb / top) * 100).toFixed(1)}"></span></span>
     </li>`).join("");
+  $("tower").querySelectorAll<HTMLElement>(".fill[data-w]").forEach((b) => { b.style.width = `${b.dataset.w}%`; });
 
   const max = Math.max(...drivers.map((d) => d.winProb), 0.0001);
   rows.innerHTML = drivers.map((d, i) => `
-    <tr${i >= TOP_N ? " hidden" : ""}>
+    <tr${i >= TOP_N ? " hidden" : ""}${i === 0 ? ' class="best"' : ""}>
       <td class="muted">${i + 1}</td>
-      <th scope="row"><span class="code">${esc(d.code)}</span> ${esc(d.name)}${d.team ? `<span class="muted small team"> ${esc(d.team)}</span>` : ""}</th>
-      <td class="num">${pct(d.winProb)}</td>
+      <th scope="row"><span class="code">${esc(d.code)}</span> <span class="name">${esc(d.name)}</span>${d.team ? `<span class="muted small team"> ${esc(d.team)}</span>` : ""}</th>
+      <td class="num win">${pct(d.winProb)}</td>
       <td class="num">${d.podiumProb !== undefined ? pct(d.podiumProb) : "–"}</td>
       <td class="bar-col"><span class="bar" data-w="${((d.winProb / max) * 100).toFixed(1)}"></span></td>
     </tr>`).join("");

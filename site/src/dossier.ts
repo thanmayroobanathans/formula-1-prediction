@@ -15,7 +15,7 @@ export async function renderBrief(latest: Latest | null): Promise<void> {
   const d = res.data;
   const cells: [string, string][] = [["Circuit", d.car], ["Weather", d.weather], ["Expected finish", d.gridToFinish], ["Retirement risk", d.safetyCar]];
   if (d.strategy) cells.push(["Podium picks", d.strategy.replace(/^Podium picks:\s*/, "")]);
-  facts.innerHTML = cells.map(([k, v]) => `<div class="card"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
+  facts.innerHTML = cells.map(([k, v]) => `<div class="fact"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
   note.textContent = d.notes ?? "";
   const found = d.pdfUrl ?? latest?.pdfUrl;
   const url = found && isWebUrl(found) ? found : undefined; // the schema already drops others; belt and braces

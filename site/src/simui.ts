@@ -27,11 +27,25 @@ export function initSimulator(): void {
     }
     refreshLast();
   };
+  const bar = document.getElementById("stint-bar");
   const refreshLast = (): void => {
     const rows = [...stintsBox.querySelectorAll<HTMLInputElement>("[data-l]")];
     const total = Number(lapsSel.value);
     const used = rows.slice(0, -1).reduce((a, r) => a + (Number(r.value) || 0), 0);
     rows[rows.length - 1].value = String(Math.max(0, total - used));
+    paintBar(rows, total);
+  };
+  // the strategy as a strip of tyre colours, one segment per stint (decorative: the form says it in words)
+  const paintBar = (rows: HTMLInputElement[], total: number): void => {
+    if (!bar) return;
+    const comps = [...stintsBox.querySelectorAll<HTMLSelectElement>("[data-c]")].map((s) => s.value);
+    bar.replaceChildren(...rows.map((r, i) => {
+      const seg = document.createElement("span");
+      seg.className = `seg c-${comps[i] ?? "M"}`;
+      seg.style.flexGrow = String(Math.max(Number(r.value) || 0, 0) / Math.max(total, 1));
+      seg.textContent = comps[i] ?? "";
+      return seg;
+    }));
   };
   const readStints = (): { ok: true; stints: SimInput["stints"] } | { ok: false; msg: string } => {
     refreshLast();
@@ -44,6 +58,7 @@ export function initSimulator(): void {
   stops.addEventListener("change", rebuild);
   lapsSel.addEventListener("change", rebuild);
   stintsBox.addEventListener("input", refreshLast);
+  stintsBox.addEventListener("change", refreshLast);
 
   worker.onmessage = (e: MessageEvent<SimResult>) => {
     const r = e.data;
