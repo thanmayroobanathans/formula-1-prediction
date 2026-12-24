@@ -10,9 +10,9 @@
 <meta property="og:title" content="PITWALL · F1 race forecasts" />
 <meta property="og:description" content="Win and podium probabilities for every driver, updated through the race weekend." />
 <meta name="twitter:card" content="summary" />
-<meta name="theme-color" content="#0B0D10" media="(prefers-color-scheme: dark)" />
+<meta name="theme-color" content="#101317" media="(prefers-color-scheme: dark)" />
 <meta name="theme-color" content="#F7F7F5" media="(prefers-color-scheme: light)" />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23E5484D'/%3E%3Cpath d='M9 22V10h7a4 4 0 0 1 0 8h-4' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23101317'/%3E%3Cpath d='M9 22V10h7a4 4 0 0 1 0 8h-4' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
 <script src="theme-init.js"></script>
 </head>
 <body>
@@ -20,7 +20,7 @@
 
 <header class="top">
   <div class="wrap bar">
-    <a class="brand" href="#top" aria-label="PITWALL home"><span class="logo" aria-hidden="true">P</span>PITWALL</a>
+    <a class="brand" href="#top" aria-label="PITWALL home"><svg class="mark" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 12 4l8 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M8.5 20 12 13l3.5 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>PITWALL</a>
     <nav aria-label="Sections">
       <a href="#forecast">Forecast</a>
       <a href="#brief">Race brief</a>
@@ -33,28 +33,37 @@
   </div>
 </header>
 
-<main id="top">
-<section class="wrap hero" id="forecast" tabindex="-1" aria-labelledby="h-race">
-  <p class="eyebrow" id="race-status">Race forecast</p>
-  <h1 id="h-race">Loading forecast…</h1>
-  <p class="lede" id="race-meta"></p>
-
-  <ol class="podium" id="podium" aria-label="Most likely winners">
-    <!-- placeholders keep the layout still until the forecast loads -->
-    <li class="card pod" aria-hidden="true"><span class="who"><b>&nbsp;</b><span class="muted small">&nbsp;</span></span><span class="big">&nbsp;</span><span class="muted small">&nbsp;</span></li>
-    <li class="card pod" aria-hidden="true"><span class="who"><b>&nbsp;</b><span class="muted small">&nbsp;</span></span><span class="big">&nbsp;</span><span class="muted small">&nbsp;</span></li>
-    <li class="card pod" aria-hidden="true"><span class="who"><b>&nbsp;</b><span class="muted small">&nbsp;</span></span><span class="big">&nbsp;</span><span class="muted small">&nbsp;</span></li>
-  </ol>
-
-  <div class="card table-card">
-    <div class="card-head">
-      <h2 id="h-table">All drivers</h2>
-      <span class="muted small" id="model-label"></span>
+<main>
+<section class="hero" id="top" aria-labelledby="h-race">
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <div class="hero-inner wrap">
+    <aside class="tower" aria-labelledby="h-tower">
+      <h2 id="h-tower" class="tower-title">Win chances</h2>
+      <ol id="tower" class="tower-list">
+        <li class="tower-row placeholder" aria-hidden="true"></li><li class="tower-row placeholder" aria-hidden="true"></li><li class="tower-row placeholder" aria-hidden="true"></li>
+        <li class="tower-row placeholder" aria-hidden="true"></li><li class="tower-row placeholder" aria-hidden="true"></li><li class="tower-row placeholder" aria-hidden="true"></li>
+      </ol>
+      <a class="tower-more" href="#forecast">Every driver</a>
+    </aside>
+    <div class="hero-copy">
+      <p class="status" id="race-status">Race forecast</p>
+      <h1 id="h-race">Loading forecast…</h1>
+      <p class="lede" id="race-meta"></p>
+      <p class="hint">Drag to turn the car. An unbranded test car, drawn live in your browser.</p>
     </div>
+  </div>
+</section>
+
+<section class="wrap section" id="forecast" tabindex="-1" aria-labelledby="h-table">
+  <div class="section-head">
+    <h2 id="h-table">Every driver</h2>
+    <p class="muted" id="model-label"></p>
+  </div>
+  <div class="timing">
     <div class="table-scroll" tabindex="0" role="region" aria-labelledby="h-table">
       <table class="drivers">
-        <thead><tr><th scope="col">#</th><th scope="col">Driver</th><th scope="col" class="num">Win</th><th scope="col" class="num">Podium</th><th scope="col" class="bar-col"><span class="sr-only">Win chance bar</span></th></tr></thead>
-        <tbody id="rows"><tr aria-hidden="true"><td colspan="5" class="rows-placeholder"></td></tr></tbody><!-- placeholder = 10 rows, keeps the page still until the forecast loads -->
+        <thead><tr><th scope="col">Pos</th><th scope="col">Driver</th><th scope="col" class="num">Win</th><th scope="col" class="num">Podium</th><th scope="col" class="bar-col"><span class="sr-only">Win chance bar</span></th></tr></thead>
+        <tbody id="rows"><tr aria-hidden="true"><td colspan="5" class="rows-placeholder"></td></tr></tbody>
       </table>
     </div>
     <button type="button" class="btn ghost" id="rows-more" aria-expanded="false" aria-controls="rows" hidden>Show all drivers</button>
@@ -63,17 +72,18 @@
 </section>
 
 <section class="wrap section" id="brief" aria-labelledby="h-brief">
-  <h2 id="h-brief">Race brief</h2>
+  <div class="section-head"><h2 id="h-brief">Race brief</h2></div>
   <dl class="facts" id="facts"></dl>
   <p class="muted" id="brief-note"></p>
   <p><a class="btn ghost" id="pdf-btn" href="#" target="_blank" rel="noopener" hidden>PDF race preview</a></p>
 </section>
 
 <section class="wrap section" id="simulator" aria-labelledby="h-sim">
-  <h2 id="h-sim">Strategy simulator</h2>
-  <p class="muted">Pick a race length, stops and tyres. Thousands of simulated races show how much time each strategy loses against a flat 90 s lap.</p>
+  <div class="section-head"><h2 id="h-sim">Strategy simulator</h2>
+  <p class="muted">Pick a race length, stops and tyres. Thousands of simulated races show how much time each strategy loses against a flat 90 s lap.</p></div>
   <div class="sim-grid">
-    <form class="card controls" id="sim-form" aria-label="Strategy inputs">
+    <form class="controls" id="sim-form" aria-label="Strategy inputs">
+      <div class="stint-bar" id="stint-bar" aria-hidden="true"></div>
       <label>Race distance<select id="sim-laps"><option value="58">58 laps (Abu Dhabi)</option><option value="57">57 laps</option><option value="70">70 laps</option><option value="78">78 laps (Monaco)</option></select></label>
       <label>Pit stops<select id="sim-stops"><option>0</option><option selected>1</option><option>2</option><option>3</option></select></label>
       <div id="stints"></div>
@@ -81,7 +91,7 @@
       <button class="btn primary" type="submit" id="sim-run">Run simulation</button>
       <p class="muted small" id="sim-hint" aria-live="polite">A pit stop costs 22 s; a safety car happens in about 35% of runs.</p>
     </form>
-    <div class="card plot">
+    <div class="plot">
       <div class="card-head"><span class="small muted">Time lost vs a flat 90 s lap (higher is slower)</span></div>
       <canvas id="sim-canvas" role="img" aria-label="Simulated race traces: shaded band from the 10th to the 90th percentile, line for the median"></canvas>
       <p class="readout" id="sim-readout" aria-live="polite"></p>
@@ -90,18 +100,18 @@
 </section>
 
 <section class="wrap section" id="method" aria-labelledby="h-method">
-  <h2 id="h-method">How it works</h2>
+  <div class="section-head"><h2 id="h-method">How it works</h2></div>
   <div class="cols">
-    <article class="card"><h3>Before the weekend</h3><p>A ranking model estimates how strong each car and driver is from past results, then turns that into win and podium chances with thousands of simulated races.</p></article>
-    <article class="card"><h3>After qualifying</h3><p>Once the grid is known, starting position is the best single guide, so the forecast switches to a grid-based model.</p></article>
-    <article class="card"><h3>Tested before use</h3><p>A model only goes live if it beats the current one on past seasons it never saw, under a strict statistical test. Every forecast is saved and graded after the race.</p></article>
+    <article><h3>Before the weekend</h3><p>A ranking model estimates how strong each car and driver is from past results, then turns that into win and podium chances with thousands of simulated races.</p></article>
+    <article><h3>After qualifying</h3><p>Once the grid is known, starting position is the best single guide, so the forecast switches to a grid-based model.</p></article>
+    <article><h3>Tested before use</h3><p>A model only goes live if it beats the current one on past seasons it never saw, under a strict statistical test. Every forecast is saved and graded after the race.</p></article>
   </div>
 </section>
 </main>
 
 <footer>
   <div class="wrap foot">
-    <span class="brand small-brand"><span class="logo" aria-hidden="true">P</span>PITWALL</span>
+    <span class="brand small-brand">PITWALL</span>
     <nav class="legal-links" aria-label="Legal"><a href="legal/terms.html">Terms</a><a href="legal/privacy.html">Privacy</a><a href="legal/disclaimer.html">Credits</a><a href="https://github.com/thanmayroobanathans/formula-1-prediction" rel="noopener">Source code</a></nav>
     <p class="muted small">Statistical forecasts for information only. Not betting advice. Not affiliated with Formula 1, the FIA or any team. Race data: F1DB (CC BY 4.0).</p>
   </div>

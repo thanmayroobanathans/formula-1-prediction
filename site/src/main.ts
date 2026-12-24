@@ -1,7 +1,9 @@
+import "@fontsource-variable/archivo/wdth.css";
 import "./styles.css";
 import { loadLatest } from "./data";
 import { renderBrief } from "./dossier";
 import { renderForecast } from "./forecast";
+import { initHero } from "./hero";
 import { initSimulator } from "./simui";
 
 /* ---------- theme: saved choice, else the system setting ---------- */
@@ -17,6 +19,8 @@ themeBtn.addEventListener("click", () => {
   paintTheme();
 });
 paintTheme();
+
+initHero();
 
 /* ---------- data ---------- */
 (async () => {
