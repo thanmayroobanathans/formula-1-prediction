@@ -26,6 +26,8 @@ htmlcov/
 /data/*
 # ...except the small, hand-typed market price files (Phase 14, paper trading)
 !/data/markets/
+# ...and the hand-typed driver news file (Phase 31: injuries, illness, substitutes)
+!/data/driver_status.csv
 /models/
 *.parquet
 /artifacts/
