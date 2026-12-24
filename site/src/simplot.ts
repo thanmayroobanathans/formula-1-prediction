@@ -9,10 +9,19 @@ export class SimPlot {
   private ctx: CanvasRenderingContext2D;
   private res: SimResult | null = null;
   private meta: PlotMeta = { pitLaps: [] };
+  private lastW = 0;
+  private lastH = 0;
 
   constructor(private canvas: HTMLCanvasElement) {
     this.ctx = canvas.getContext("2d")!;
-    new ResizeObserver(() => this.paint()).observe(canvas);
+    // Repaint only when the drawn size really changes. The canvas has a fixed CSS height, so
+    // resizing its pixel buffer can never feed back into the layout (that loop made it jump).
+    new ResizeObserver(() => {
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      if (w === this.lastW && h === this.lastH) return;
+      this.lastW = w; this.lastH = h;
+      this.paint();
+    }).observe(canvas);
     // repaint when the theme changes the colours
     new MutationObserver(() => this.paint()).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   }
@@ -27,7 +36,8 @@ export class SimPlot {
     const dpr = Math.min(devicePixelRatio || 1, 2);
     const W = canvas.clientWidth, H = canvas.clientHeight;
     if (!W || !H) return;
-    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    const bw = Math.round(W * dpr), bh = Math.round(H * dpr);
+    if (canvas.width !== bw || canvas.height !== bh) { canvas.width = bw; canvas.height = bh; }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
     const css = getComputedStyle(document.documentElement);
@@ -62,20 +72,20 @@ export class SimPlot {
     ctx.setLineDash([]);
 
     // sample traces
-    ctx.strokeStyle = col("--accent"); ctx.globalAlpha = 0.08;
+    ctx.strokeStyle = col("--best"); ctx.globalAlpha = 0.08;
     for (let r = 0; r < Math.min(res.drawn, 120); r++) {
       ctx.beginPath();
       for (let i = 0; i < n; i++) { const v = res.traces[r * n + i]; if (i) ctx.lineTo(x(i), y(v)); else ctx.moveTo(x(i), y(v)); }
       ctx.stroke();
     }
     // P10–P90 band
-    ctx.globalAlpha = 0.18; ctx.fillStyle = col("--accent");
+    ctx.globalAlpha = 0.18; ctx.fillStyle = col("--best");
     ctx.beginPath();
     for (let i = 0; i < n; i++) ctx.lineTo(x(i), y(res.p90[i]));
     for (let i = n - 1; i >= 0; i--) ctx.lineTo(x(i), y(res.p10[i]));
     ctx.closePath(); ctx.fill();
     // median
-    ctx.globalAlpha = 1; ctx.lineWidth = 2.5; ctx.strokeStyle = col("--accent");
+    ctx.globalAlpha = 1; ctx.lineWidth = 2.5; ctx.strokeStyle = col("--best");
     ctx.beginPath();
     for (let i = 0; i < n; i++) { if (i) ctx.lineTo(x(i), y(res.median[i])); else ctx.moveTo(x(i), y(res.median[i])); }
     ctx.stroke();

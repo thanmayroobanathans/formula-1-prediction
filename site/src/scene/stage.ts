@@ -69,12 +69,17 @@ function contactShadow(): THREE.Mesh {
 }
 
 export function createStage(canvas: HTMLCanvasElement, opts: { motion: boolean }): Stage {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
+  // Quality ladder: start at up to 1.5x pixels; drop a step whenever frames run slow (see tick).
+  const ladder = [1.5, 1.25, 1, 0.8, 0.65].filter((r) => r <= Math.max(window.devicePixelRatio, 1));
+  let step = 0;
+  renderer.setPixelRatio(ladder[0] ?? 1);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.autoUpdate = false;   // the car never moves: render its shadow once
+  renderer.shadowMap.needsUpdate = true;
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color("#0c0e11");
@@ -111,10 +116,9 @@ export function createStage(canvas: HTMLCanvasElement, opts: { motion: boolean }
     scene.add(bar);
   }
   // the garages behind: dim lit doorways, a pit wall in front of them
-  const doorMat = new THREE.MeshBasicMaterial({ color: new THREE.Color("#222833") });
-  const warmMat = new THREE.MeshBasicMaterial({ color: new THREE.Color("#ffcf8a").multiplyScalar(0.18) });
+  const doorMat = new THREE.MeshBasicMaterial({ color: new THREE.Color("#171b22") });
   for (let i = 0; i < 8; i++) {
-    const door = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 3.4), i % 3 === 1 ? warmMat : doorMat);
+    const door = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 3.4), doorMat);
     door.position.set(-24 + i * 6.4, 1.7, -22);
     scene.add(door);
   }
@@ -130,7 +134,7 @@ export function createStage(canvas: HTMLCanvasElement, opts: { motion: boolean }
 
   // wet ground: a mirror under a partly transparent asphalt layer
   const mirror = new Reflector(new THREE.PlaneGeometry(80, 80), {
-    textureWidth: 1024, textureHeight: 1024, color: new THREE.Color("#5c6066"),
+    textureWidth: 512, textureHeight: 512, color: new THREE.Color("#5c6066"),
   });
   mirror.rotation.x = -Math.PI / 2;
   scene.add(mirror);
@@ -143,22 +147,36 @@ export function createStage(canvas: HTMLCanvasElement, opts: { motion: boolean }
   ground.receiveShadow = true;
   scene.add(ground, contactShadow());
 
-  const { group: car, wheels, rainLight } = buildCar();
+  const { group: car, rainLight } = buildCar();
   car.rotation.y = 0.0;
   scene.add(car);
 
-  // rain: thin streaks that fall and wrap around a box around the car
-  const drops = opts.motion ? 2200 : 0;
+  // rain: thin streaks animated on the GPU (the CPU never touches them after setup)
+  const drops = opts.motion ? 1800 : 0;
   const rnd = mulberry(3);
   const rainPos = new Float32Array(drops * 6);
+  const rainTip = new Float32Array(drops * 2);
   for (let i = 0; i < drops; i++) {
     const x = (rnd() - 0.5) * 18, y = rnd() * 8, z = (rnd() - 0.5) * 14;
-    rainPos.set([x, y, z, x - 0.02, y - 0.28, z], i * 6);
+    rainPos.set([x, y, z, x - 0.02, y, z], i * 6);
+    rainTip.set([0, 1], i * 2);
   }
   const rainGeo = new THREE.BufferGeometry();
   rainGeo.setAttribute("position", new THREE.BufferAttribute(rainPos, 3));
-  const rain = new THREE.LineSegments(rainGeo, new THREE.LineBasicMaterial({ color: "#c9d6e8", transparent: true, opacity: 0.28 }));
-  scene.add(rain);
+  rainGeo.setAttribute("tip", new THREE.BufferAttribute(rainTip, 1));
+  const rainUniforms = { uTime: { value: 0 } };
+  const rain = new THREE.LineSegments(rainGeo, new THREE.ShaderMaterial({
+    uniforms: rainUniforms, transparent: true, depthWrite: false,
+    vertexShader: `attribute float tip; uniform float uTime;
+      void main() {
+        vec3 p = position;
+        p.y = mod(p.y - uTime * 9.0, 8.0) - tip * 0.28;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+      }`,
+    fragmentShader: `void main() { gl_FragColor = vec4(0.79, 0.84, 0.91, 0.26); }`,
+  }));
+  rain.frustumCulled = false;
+  if (drops) scene.add(rain);
 
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
@@ -206,26 +224,38 @@ export function createStage(canvas: HTMLCanvasElement, opts: { motion: boolean }
   };
   const renderOnce = () => { place(); composer.render(); };
 
-  let running = false, raf = 0, last = performance.now();
+  let running = false, raf = 0, last = performance.now(), frames = 0, windowStart = 0, warm = 0;
+  const FRAME = 1000 / 60;                   // cap at 60 fps: 120 Hz screens would double the work
   const tick = (now: number) => {
-    const dt = Math.min((now - last) / 1000, 0.05);
+    if (running) raf = requestAnimationFrame(tick);
+    const elapsed = now - last;
+    if (elapsed < FRAME - 1) return;
+    const dt = Math.min(elapsed / 1000, 0.05);
     last = now;
     if (!dragging && now - idleAt > 2500) yaw += spin * dt;
-    for (let i = 0; i < drops; i++) {
-      const o = i * 6;
-      rainPos[o + 1] -= 9 * dt; rainPos[o + 4] -= 9 * dt;
-      if (rainPos[o + 4] < 0) { rainPos[o + 1] += 8; rainPos[o + 4] += 8; }
-    }
-    if (drops) rainGeo.attributes.position.needsUpdate = true;
+    rainUniforms.uTime.value = now / 1000;
     (rainLight.material as THREE.MeshStandardMaterial).emissiveIntensity = Math.sin(now / 160) > 0 ? 5 : 0.3;
-    for (const w of wheels) w.rotation.z = 0;        // parked: wheels still, light still blinking
     renderOnce();
-    if (running) raf = requestAnimationFrame(tick);
+    // adaptive quality: measured over each second of running (after a 1 s warm-up for shader
+    // compilation); under 45 fps drops one step of resolution, the last step also drops bloom
+    if (!windowStart) { windowStart = now; return; }
+    frames++;
+    if (now - windowStart >= 1000) {
+      const fps = (frames * 1000) / (now - windowStart);
+      if (warm++ > 0 && fps < 45 && step < ladder.length - 1) {
+        step++;
+        renderer.setPixelRatio(ladder[step]);
+        composer.setPixelRatio(ladder[step]);
+        resize();
+        if (step === ladder.length - 1) bloom.enabled = false;
+      }
+      frames = 0; windowStart = now;
+    }
   };
 
   resize();
   return {
-    start() { if (running || !opts.motion) { renderOnce(); return; } running = true; last = performance.now(); raf = requestAnimationFrame(tick); },
+    start() { if (running) return; if (!opts.motion) { renderOnce(); setTimeout(renderOnce, 400); return; } running = true; last = performance.now() - FRAME; windowStart = 0; frames = 0; raf = requestAnimationFrame(tick); },
     stop() { running = false; cancelAnimationFrame(raf); },
     renderOnce,
     dispose() {
