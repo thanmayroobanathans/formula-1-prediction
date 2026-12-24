@@ -3,7 +3,7 @@
  "kind": "free",
  "snapshot_id": "2026-22-quali",
  "revision": 1,
- "generated_at": "2026-12-24T13:54:52+00:00",
+ "generated_at": "2026-12-24T18:10:32+00:00",
  "gp": {
   "id": "2026-22",
   "season": 2026,
@@ -88,8 +88,8 @@
     },
     {
      "model": "B1 logistic",
-     "wf_2024_25": 0.1297,
-     "wf_2025": 0.1234,
+     "wf_2024_25": 0.1298,
+     "wf_2025": 0.1235,
      "cpcv_median": 0.1204,
      "cpcv_p5": 0.1183,
      "cpcv_p95": 0.1209,
@@ -106,8 +106,8 @@
     },
     {
      "model": "M1 strength",
-     "wf_2024_25": 0.1298,
-     "wf_2025": 0.1233,
+     "wf_2024_25": 0.1301,
+     "wf_2025": 0.1234,
      "cpcv_median": 0.1195,
      "cpcv_p5": 0.1177,
      "cpcv_p95": 0.1217,
@@ -193,6 +193,87 @@
      "cpcv_p5": 0.1124,
      "cpcv_p95": 0.1144,
      "podium_cpcv_median": 0.2308
+    },
+    {
+     "model": "D1 reliability",
+     "wf_2024_25": 0.1295,
+     "wf_2025": 0.1234,
+     "cpcv_median": 0.1209,
+     "cpcv_p5": 0.1192,
+     "cpcv_p95": 0.1219,
+     "podium_cpcv_median": 0.2415
+    },
+    {
+     "model": "E1 Hedge",
+     "wf_2024_25": 0.1298,
+     "wf_2025": 0.1236,
+     "cpcv_median": 0.1208,
+     "cpcv_p5": 0.1187,
+     "cpcv_p95": 0.1211,
+     "podium_cpcv_median": 0.2411
+    },
+    {
+     "model": "G1 GP pace",
+     "wf_2024_25": 0.1316,
+     "wf_2025": 0.1257,
+     "cpcv_median": 0.1235,
+     "cpcv_p5": 0.1207,
+     "cpcv_p95": 0.1248,
+     "podium_cpcv_median": 0.2435
+    },
+    {
+     "model": "H1 HMM regime",
+     "wf_2024_25": 0.1319,
+     "wf_2025": 0.1265,
+     "cpcv_median": 0.1246,
+     "cpcv_p5": 0.1207,
+     "cpcv_p95": 0.1258,
+     "podium_cpcv_median": 0.2508
+    },
+    {
+     "model": "PF1 particle",
+     "wf_2024_25": 0.1308,
+     "wf_2025": 0.1252,
+     "cpcv_median": 0.1229,
+     "cpcv_p5": 0.1206,
+     "cpcv_p95": 0.1249,
+     "podium_cpcv_median": 0.2445
+    },
+    {
+     "model": "R1 Glicko-2",
+     "wf_2024_25": 0.1304,
+     "wf_2025": 0.1248,
+     "cpcv_median": 0.1225,
+     "cpcv_p5": 0.1197,
+     "cpcv_p95": 0.1241,
+     "podium_cpcv_median": 0.2468
+    },
+    {
+     "model": "S1 circuit EB",
+     "wf_2024_25": 0.1308,
+     "wf_2025": 0.1252,
+     "cpcv_median": 0.1224,
+     "cpcv_p5": 0.1194,
+     "cpcv_p95": 0.123,
+     "podium_cpcv_median": 0.2455
+    },
+    {
+     "model": "T1 Thurstone",
+     "wf_2024_25": 0.1161,
+     "wf_2025": 0.1019,
+     "cpcv_median": 0.104,
+     "cpcv_p5": 0.1027,
+     "cpcv_p95": 0.1084,
+     "podium_cpcv_median": 0.2241
+    },
+    {
+     "model": "V1 GARCH",
+     "wf_2024_25": 0.1308,
+     "wf_2025": 0.1253,
+     "cpcv_median": 0.1219,
+     "cpcv_p5": 0.1195,
+     "cpcv_p95": 0.1229,
+     "podium_cpcv_median": 0.2449
     }
    ]
   },
