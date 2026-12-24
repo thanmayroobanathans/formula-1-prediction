@@ -35,6 +35,27 @@ from .models.base import RaceModel, check_consistency
 
 LOCKED_SEASONS = frozenset({2026})
 REPORTS_DIR = Path("reports")
+# Phase 30: once the ONE final evaluation of a locked season is on record (this lock file,
+# written by `pitwall-f1 final-2026`), that season has been used up as a test set and
+# becomes ordinary data: later phases may train and validate on it.
+RELEASE_LOCK = REPORTS_DIR / "FINAL_RUN.json"
+
+
+def released_seasons(path: Path | str | None = None) -> frozenset[int]:
+    """Locked seasons whose final evaluation has been run (see RELEASE_LOCK)."""
+    lock_file = Path(path) if path is not None else RELEASE_LOCK
+    if not lock_file.exists():
+        return frozenset()
+    try:
+        season = json.loads(lock_file.read_text(encoding="utf-8")).get("season")
+    except (OSError, ValueError, AttributeError):
+        return frozenset()
+    return frozenset({int(season)}) if season is not None else frozenset()
+
+
+def locked_seasons() -> frozenset[int]:
+    """Seasons still locked: LOCKED_SEASONS minus the released ones."""
+    return LOCKED_SEASONS - released_seasons()
 EXPERIMENTS_PATH = REPORTS_DIR / "experiments.csv"
 LABEL_CONTEXT = ["RaceKey", "Year", "Date", "EventName", "Moment"]
 LOG_COLUMNS_V1 = ["timestamp", "git", "model", "params", "moment", "seasons",
@@ -101,7 +122,7 @@ class GateResult:
 # ---------- guards ----------
 def check_lock(seasons: Iterable[int], final: bool) -> None:
     """Raise unless locked seasons are asked for deliberately with final=True."""
-    locked = sorted(LOCKED_SEASONS & {int(s) for s in seasons})
+    locked = sorted(locked_seasons() & {int(s) for s in seasons})
     if locked and not final:
         raise LockedSeasonError(
             f"Season(s) {locked} are the final test. Tune and evaluate on 2025; run "

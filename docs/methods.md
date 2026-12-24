@@ -248,6 +248,82 @@ $\beta\,\text{sd}(\text{pace})$ (the `score_sd` path of the sampler): uncertain 
 `pitwall-f1 strengths 2025 --after-round 10 --plot cars.png` prints the car and driver
 tables with 80% intervals.
 
+## 12. Rating systems as race models (Phases 19-22, 28, 29)
+
+Every rating system walks through the training races in date order. Before race $r$ it
+gives each driver a mean $m_{ir}$ and an uncertainty $s_{ir}$; only then is it shown the
+result $y_{ir} = 1 - 2(\text{rank}_{ir}-1)/(n_r-1)$ among the $n_r$ classified finishers
+($+1$ = win, $-1$ = last). The features $(m_{ir}, s_{ir})$ join the moment's features in
+the linear Plackett-Luce model of B1, and the score spread is
+$|w_m|\, s_{ir} / \sigma_m$ ($w_m$ the weight of the standardised mean, $\sigma_m$ its scale).
+
+- **H1 (HMM).** Team state $z_t \in \{1..K\}$ with levels $\ell_k$, transition
+  $P(z_t = z_{t-1}) = \rho$, otherwise uniform; at a new season the prior is mixed
+  $(1-\lambda)\pi + \lambda U$. Emission: team mean result $\sim N(\ell_{z_t}, \sigma^2)$.
+  Forward filter $\alpha_t \propto (\alpha_{t-1} A) \odot \phi$; rating $= E[\ell]$,
+  sd $= \sqrt{\mathrm{Var}[\ell]}$, plus an EWMA driver offset.
+- **R1 (Glicko-2).** Glickman (2012). A race is $n_r-1$ pairwise games per driver,
+  down-weighted by $G/(n_r-1)$; $\phi$ grows by the volatility between races and by a
+  season term at a new season.
+- **G1 (Gaussian process).** $f_i(t) \sim GP(\mu_{team}, k)$,
+  $k(t,t') = \sigma_f^2 e^{-(t-t')^2/2\ell^2}$, noise $\sigma_n^2$; posterior mean and sd at
+  the next race index from the last $W$ results (Cholesky).
+- **PF1 (particle filter).** $x_t = x_{t-1} + q\,\varepsilon_t$, $\varepsilon_t \sim t_\nu$
+  (plus a season jump), team mean result $\sim N(x_t, r^2)$; bootstrap filter with
+  systematic resampling.
+- **S1 (empirical Bayes).** Residual $e = y - L_i$ ($L_i$ the driver's EWMA level). Circuit
+  effect $\hat\theta_{ic} = \sum e / (n_{ic} + k)$ with $k = \hat\sigma^2_e / \hat\tau^2$
+  (method of moments), for driver and team.
+- **V1 (GARCH).** $h_{t+1} = \omega + \alpha e_t^2 + \beta h_t$, pooled MLE
+  (`fit_garch`), rating sd $= \sqrt{h}$.
+
+## 13. T1 Thurstonian noise, E1 Hedge, D1 reliability (Phases 23, 24, 27)
+
+- **T1.** Keys $u_i + \sigma(\sqrt{\rho}\,\eta_{team(i)} + \sqrt{1-\rho}\,\varepsilon_i)$,
+  $\eta, \varepsilon \sim N(0,1)$; $(\sigma, \rho)$ on a grid, chosen by the win + podium
+  likelihood of the last 25% of training races (base fitted on the rest).
+- **E1.** Weights $w_j \propto \exp(-\eta \sum_t L_{jt})$, $\eta = \sqrt{8 \ln N / T}$, so the
+  regret against the best expert is at most $\sqrt{T \ln N / 2}$; the output is the
+  weighted average of the experts' position matrices.
+- **D1.** Car: $\hat p = (a + \sum_r \delta^{age} y_r)/(a + b + \sum_r \delta^{age})$ with
+  $(a, b)$ by the method of moments across teams; driver the same for non-mechanical
+  retirements; $P(\text{DNF}) = 1 - (1-p_{car})(1-p_{driver})$.
+
+## 14. Conformal prediction and risk (Phases 25, 26)
+
+- Position ranges: $q = $ the $\lceil (n+1)(1-\alpha) \rceil$-th smallest
+  $|y - \hat E|$ on calibration races, per band of $\hat E$ (Mondrian);
+  $P(y \in [\hat E - q, \hat E + q]) \ge 1 - \alpha$ under exchangeability.
+- Win sets: score = cumulative sorted $P_{win}$ up to the winner; the set reaching the
+  conformal quantile of past scores contains the winner with probability $\ge 1-\alpha$.
+- CVaR: for stakes $f$ on exclusive outcomes, returns $R_i = f_i o_i - \sum f$ (winner $i$),
+  $R_0 = -\sum f$; $\mathrm{CVaR}_\alpha = -E[R \mid R \le \mathrm{VaR}_\alpha]$, linear in
+  the stake size, so Kelly stakes are scaled by $\min(1, c / \mathrm{CVaR})$.
+
+## 15. In-race and strategy models (Phases 32, 33)
+
+- In-race: final gap $G_i = g_i + d_i L + p\,s_i + \sigma\sqrt{L} Z_i$ ($L$ laps left,
+  $d_i$ shrunk recent pace, $s_i$ stops owed); with probability $1-(1-\lambda)^L$ a safety
+  car scales gaps by $c$; retirements with $1-(1-h)^L$. Blend with the pre-race prior
+  with weight $w_0 L / L_{race}$.
+- Strategy: lap time $= b_i + \text{tyre}(c, a) - f\,\text{lap} + \sigma Z + \text{pit}$,
+  tyre $= o_c + w_c a + 0.02 \max(a - a_c, 0)^2$; safety cars bunch the field; a car
+  within the minimum gap stays behind unless it gained more than the overtaking delta.
+  Common random numbers (seeded per lap) make strategy comparisons paired.
+
+## 16. Physics (Phases 34-38)
+
+- Lap time: $v_{max}(s) = \sqrt{\mu g / (|\kappa| - \mu \rho C_LA / 2m)}$; forward and
+  backward integration of $v\,dv/ds = a_x(v,\kappa)$ inside the friction circle.
+- Bicycle model: $K = m (b/C_f - a/C_r)/L$; $r/\delta = v/(L + K v^2)$;
+  $v_{crit} = \sqrt{-L/K}$ for $K < 0$.
+- Tyre: $F_y = D \sin(C \arctan(B\alpha - E(B\alpha - \arctan B\alpha)))$,
+  $D = \mu(F_z) F_z$; two-node thermal model; grip $\propto 0.3 + 0.7 e^{-(T-T^*)^2/2w^2}$.
+- Aero: Hess-Smith (constant sources per panel, one vortex per body, Kutta condition),
+  ground effect by a mirror image.
+- FEA: direct stiffness method, $K u = F$; truss $k = \frac{EA}{L} c c^T$; Euler-Bernoulli
+  frame elements; Euler buckling $P_{cr} = \pi^2 EI/(kL)^2$.
+
 ## References
 
 - M. López de Prado (2018), *Advances in Financial Machine Learning*, Wiley, ch. 7 and 12.

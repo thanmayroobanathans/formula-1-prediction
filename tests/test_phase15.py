@@ -485,7 +485,7 @@ def test_run_validation_logs_both_validations(validated):
     assert set(table["validation"]) == {"walk_forward", "cpcv"}
     # default embargo 10 since Phase 16 (was 1), plus the sensitivity embargo 0
     assert set(table.loc[table["validation"] == "cpcv", "embargo"]) == {"0", "10"}
-    assert (table["phase"] == "16").all() and table["experiment_id"].is_unique
+    assert (table["phase"] == experiments_phase()).all() and table["experiment_id"].is_unique
     text = (folder / "validation.md").read_text()
     for part in ("## Moment: quali", "Embargo sensitivity", "## Gate decisions",
                  "Benjamini-Hochberg", "Trials per family", "Run times"):
@@ -592,3 +592,9 @@ def test_cpcv_race_losses_shape(data, plan):
     preds = run_cpcv([GridSlotBaseline()], data, "pre", plan).predictions
     table = cpcv_race_losses(preds)
     assert len(table) == 28 * 2 * 4 and set(table["Block"]) == set(range(8))
+
+
+def experiments_phase():
+    """The phase label new runs are logged with (bumped by later phases)."""
+    from pitwall.predict.experiments import PHASE
+    return PHASE

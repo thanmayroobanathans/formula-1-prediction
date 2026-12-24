@@ -1,0 +1,49 @@
+# Phase 30: the ONE final evaluation on 2026 (the season locked since Phase 11).
+# Runs the frozen pipeline (reports/final_config.json) on every 2026 race, walk-forward,
+# and commits reports/final_2026.md and the lock file reports/FINAL_RUN.json. Once that
+# lock file exists, 2026 is released (pitwall.predict.backtest.released_seasons) and later
+# phases may train on it. Manual only, and you must type FINAL to start it.
+name: final-2026
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "Type FINAL to run the one-time evaluation on 2026"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  final:
+    if: ${{ inputs.confirm == 'FINAL' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    permissions:
+      contents: write      # commits reports/ only
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - uses: actions/cache@v4
+        with:
+          path: ~/.pitwall_cache
+          key: pitwall-final-${{ github.run_id }}
+          restore-keys: pitwall-
+      - run: pip install -e ".[ml]"
+      - run: pitwall-f1 dataset build --from 2018 --out artifacts/dataset.parquet
+      - run: pitwall-f1 final-2026 --i-understand-this-is-final --dataset artifacts/dataset.parquet
+      - name: Commit the final report and the lock file
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports
+          git commit -m "Phase 30: final evaluation on 2026"
+          for attempt in 1 2 3; do
+            git pull --rebase && git push && exit 0
+            sleep 15
+          done
+          exit 1

@@ -28,3 +28,12 @@ def no_real_token(request, monkeypatch):
     if request.node.get_closest_marker("network") is None:
         monkeypatch.delenv(TOKEN_ENV_VAR, raising=False)
     yield
+
+
+@pytest.fixture(autouse=True)
+def no_release_lock(request, monkeypatch, tmp_path):
+    """Tests see 2026 as locked even after the real final run is committed (Phase 30);
+    tests of the release itself point RELEASE_LOCK at their own file."""
+    from pitwall.predict import backtest
+    monkeypatch.setattr(backtest, "RELEASE_LOCK", tmp_path / "no_FINAL_RUN.json")
+    yield

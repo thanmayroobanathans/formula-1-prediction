@@ -249,6 +249,43 @@ Everything except Live Timing and telemetry works without a token. **The predict
 
 Downloads are cached in `~/.pitwall_cache` (set `PITWALL_CACHE` to move it). Past seasons are kept forever; the current season refreshes every 6 hours. Clear it with `pitwall-f1 cache-clear`.
 
+## Phases 19-38: what was added
+
+| Phase | What | Where | Try it |
+|---|---|---|---|
+| 19 | H1: hidden Markov model of each car's form | `predict/ratings/hmm.py` | `validate --models "H1 HMM regime"` |
+| 20 | R1: Glicko-2 driver ratings | `predict/ratings/glicko.py` | `validate --models "R1 Glicko-2"` |
+| 21 | G1: Gaussian-process form curves | `predict/ratings/gp.py` | `validate --models "G1 GP pace"` |
+| 22 | PF1: particle filter, fat-tailed upgrades | `predict/ratings/particle.py` | `validate --models "PF1 particle"` |
+| 23 | T1: team-mates share race-day luck | `predict/models/thurstone.py` | `validate --models "T1 Thurstone"` |
+| 24 | E1: Hedge mixture of experts | `predict/models/hedge.py` | `validate --models "E1 Hedge"` |
+| 25 | Conformal ranges and win sets | `predict/conformal.py` | `pitwall-f1 conformal history.csv` |
+| 26 | CVaR-limited Kelly, drawdown risk | `market/risk.py` | Python API |
+| 27 | D1: empirical-Bayes reliability | `predict/models/reliability.py` | `validate --models "D1 reliability"` |
+| 28 | S1: circuit effects with shrinkage | `predict/ratings/circuit.py` | `validate --models "S1 circuit EB"` |
+| 29 | V1: GARCH form volatility | `predict/ratings/garch.py` | `validate --models "V1 GARCH"` |
+| 30 | The one final 2026 evaluation, then 2026 is released | `final-2026.yml`, `backtest.released_seasons` | Actions → final-2026 → type FINAL |
+| 31 | Injuries, illness, substitutes | `data/driver_status.csv`, `predict/availability.py` | `pitwall-f1 availability` |
+| 32 | In-race win probabilities | `predict/inrace.py` | `pitwall-f1 inrace laps.csv --laps 57` |
+| 33 | Strategy Monte Carlo, billions of races | `pitwall/strategy/`, `strategy-mc.yml` | `pitwall-f1 strategy run --sims 100000 --out s.json` |
+| 34 | Lap-time simulation | `physics/laptime.py` | `pitwall-f1 physics lap` |
+| 35 | Vehicle dynamics (bicycle model) | `physics/vehicle.py` | `pitwall-f1 physics car` |
+| 36 | Tyre model: grip, heat, wear | `physics/tyre.py` | `pitwall-f1 physics tyre` |
+| 37 | Aerodynamics: panel method + ground effect | `physics/aero.py` | `pitwall-f1 physics aero` |
+| 38 | FEA: trusses, beams, a wishbone | `physics/fea.py` | `pitwall-f1 physics wishbone` |
+
+Every new prediction model (19-24, 27-29) is a **candidate**: the weekly `train.yml` run
+validates it (`validate-p19`) and gates it against the champion. If it fails, its write-up
+goes to `lab/`; `final_config.json` changes only for a candidate that passes. The physics
+models (34-38) are educational: each is checked against a textbook answer, none is
+team-grade CFD or FEA.
+
+**Adding driver news (Phase 31).** One line per piece of news in `data/driver_status.csv`:
+`driver_id,valid_from,valid_to,status,p_out,substitute_id,substitute_name,note,source`.
+`out` = will not race, `doubt` = may not race (chance `p_out`), `fit` = cleared (the
+latest line wins). Live predictions then mix the possible line-ups; the `P_race` column
+is each driver's chance of taking the start.
+
 ## Project layout
 
 ```

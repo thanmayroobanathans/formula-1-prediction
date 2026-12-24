@@ -335,26 +335,41 @@ def save_front_of_grid(preds: pd.DataFrame, data: pd.DataFrame, folder: Path) ->
     joined = preds.merge(grid, on=["RaceId", "DriverId"], how="left")
     singles = joined[joined["Model"].isin([INCUMBENT, *POOL_PARTNERS])]
     folder.mkdir(parents=True, exist_ok=True)
-    front_of_grid_stats(singles).to_csv(folder / FRONT_FILE, index=False)
+    stats = front_of_grid_stats(singles)
+    if stats.empty:   # nothing to show; never leave an empty file behind
+        (folder / FRONT_FILE).unlink(missing_ok=True)
+    else:
+        stats.to_csv(folder / FRONT_FILE, index=False)
     try:
         temperature_study(data).to_csv(folder / TEMPERATURE_FILE, index=False)
     except (DataNotAvailableError, ValueError):
         (folder / TEMPERATURE_FILE).unlink(missing_ok=True)
 
 
+def _read_side(path: Path) -> pd.DataFrame | None:
+    """A saved side CSV, or None if it is missing or empty (a run without the incumbent
+    models, e.g. only Phase 19 candidates, has no front-of-grid rows to save)."""
+    if not path.exists():
+        return None
+    try:
+        table = pd.read_csv(path)
+    except pd.errors.EmptyDataError:
+        return None
+    return None if table.empty else table
+
+
 def front_of_grid_section(folder: Path) -> list[str]:
     """Markdown from the saved CSVs (nothing if they were never written)."""
     front = folder / FRONT_FILE
-    if not front.exists():
+    stats = _read_side(front)
+    if stats is None:
         return []
-    stats = pd.read_csv(front)
     lines = ["## Why B1 / M1 lose to the grid on the winner (after qualifying)", "",
              f"Walk-forward predictions, {WF_SEASONS[-1]}. 'Pole won' and 'Favourite won' "
              "are what happened; the P_win columns are what each model said on average.",
              "", _table(stats, 3), ""]
-    temps = folder / TEMPERATURE_FILE
-    if temps.exists():
-        betas = pd.read_csv(temps)
+    betas = _read_side(folder / TEMPERATURE_FILE)
+    if betas is not None:
         wide = betas.pivot(index="Model", columns="Places", values="beta")
         order = [g for g in ("1", "2-3", "4-10", "11-30") if g in wide.columns]
         wide = wide[order].reset_index()

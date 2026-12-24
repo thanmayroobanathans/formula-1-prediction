@@ -1,0 +1,94 @@
+# Phase 33: Monte Carlo race-strategy simulation at scale (billions of races, free CPU).
+# 20 shards run in parallel, each on all 4 cores of a GitHub runner, each until it has
+# done its share of TOTAL races or its time budget runs out. A merge job adds the counts
+# (exact: counts add up) and commits reports/strategy_mc.md and strategy_mc.json only.
+# Default: 7,000,000,000 simulated races (about 1.5-2 hours with 20 shards).
+name: strategy-mc
+
+on:
+  workflow_dispatch:
+    inputs:
+      total_races:
+        description: "Total simulated races, all strategies together"
+        default: "7000000000"
+      laps:
+        description: "Race distance (laps)"
+        default: "57"
+      target:
+        description: "Grid slot of the car whose strategy is optimised (1 = pole)"
+        default: "3"
+      budget_min:
+        description: "Minutes each shard may run (GitHub's job limit is 360)"
+        default: "320"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: strategy-mc
+  cancel-in-progress: false
+
+jobs:
+  shard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e .
+      - name: Simulate this shard
+        env:
+          TOTAL: ${{ inputs.total_races }}
+          LAPS: ${{ inputs.laps }}
+        run: |
+          N=$(python -c "from pitwall.strategy.runner import default_strategies as d; print(len(d($LAPS)))")
+          SIMS=$(python -c "import math; print(math.ceil($TOTAL / $N))")
+          echo "$N strategies, $SIMS races each over 20 shards"
+          pitwall-f1 strategy run --laps "$LAPS" --target ${{ inputs.target }} --sims "$SIMS" \
+            --shard ${{ matrix.shard }} --shards 20 --batch 25000 \
+            --budget-min ${{ inputs.budget_min }} --out out/shard-${{ matrix.shard }}.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: strategy-shard-${{ matrix.shard }}
+          path: out/shard-${{ matrix.shard }}.json
+          retention-days: 7
+
+  merge:
+    needs: shard
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write      # commits reports/strategy_mc.* only
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e .
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: strategy-shard-*
+          path: out
+          merge-multiple: true
+      - run: pitwall-f1 strategy merge "out/*.json" --report reports/strategy_mc.md --json reports/strategy_mc.json
+      - name: Commit the report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/strategy_mc.md reports/strategy_mc.json
+          if git diff --cached --quiet; then echo "Nothing new."; exit 0; fi
+          git commit -m "Strategy Monte Carlo ($(date -u +%Y-%m-%d))"
+          for attempt in 1 2 3; do
+            git pull --rebase && git push && exit 0
+            sleep 15
+          done
+          exit 1

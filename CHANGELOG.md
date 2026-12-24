@@ -1,5 +1,41 @@
 # Changelog
 
+## Unreleased — Phases 19-38
+Goal: every remaining phase of the plan, each one algorithm family with offline tests and
+docs. New prediction models change nothing live until gate_v2 passes on real data
+(`train.yml` -> `validate-p19`); `reports/final_config.json` is untouched.
+- Phases 19-22, 28, 29 — rating systems (`pitwall/predict/ratings/`), each a RaceModel
+  through `RatingModel` (one-step-ahead ratings, tested for leakage):
+  H1 HMM car-form regimes (19), R1 Glicko-2 (20), G1 Gaussian-process form curves (21),
+  PF1 particle filter with fat-tailed pace jumps (22), S1 empirical-Bayes circuit effects
+  (28), V1 GARCH(1,1) form volatility (29).
+- Phase 23 — T1 Thurstonian race noise with team-mate correlation (`models/thurstone.py`).
+- Phase 24 — E1 Hedge (multiplicative weights) mixture of experts (`models/hedge.py`).
+- Phase 25 — conformal prediction: finishing-position ranges and win sets with a coverage
+  guarantee (`predict/conformal.py`, `pitwall-f1 conformal`).
+- Phase 26 — CVaR-limited Kelly stakes and drawdown risk, paper trading only
+  (`market/risk.py`).
+- Phase 27 — D1 empirical-Bayes reliability for P(DNF) (`models/reliability.py`).
+- Phase 30 — `final-2026.yml` runs the ONE final evaluation (type FINAL to start); once
+  `reports/FINAL_RUN.json` exists, `released_seasons()` unlocks 2026 for later training.
+  Tests keep seeing 2026 locked (conftest fixture).
+- Phase 31 — real-world availability: `data/driver_status.csv` (out / doubt / fit,
+  substitutes as rookies); live predictions become a mixture over line-ups with a
+  `P_race` column (`predict/availability.py`, `pitwall-f1 availability`).
+- Phase 32 — in-race win probabilities from the running order, gaps, stops owed, safety
+  cars and retirements, blended with the pre-race prediction (`predict/inrace.py`,
+  `pitwall-f1 inrace`).
+- Phase 33 — Monte Carlo race-strategy simulator (`pitwall/strategy/`): whole-field lap
+  simulation with tyres, fuel, pit loss, safety cars and dirty air; common random
+  numbers across strategies; `strategy-mc.yml` runs 20 shards x 4 cores for a default
+  7,000,000,000 simulated races and commits `reports/strategy_mc.md`.
+- Phases 34-38 — car physics (`pitwall/physics/`): quasi-steady-state lap-time sim (34),
+  bicycle-model vehicle dynamics and load transfer (35), Pacejka tyre + thermal + wear
+  (36), Hess-Smith panel method with ground effect (37), 3D truss / 2D frame FEA with a
+  double-wishbone example (38). `pitwall-f1 physics lap|car|tyre|aero|wishbone`.
+- Experiment log phase label "19"; CLI `--models` accepts the nine new candidates.
+- Tests: `test_phase19_29.py`, `test_phase25_33.py`, `test_phase34_38_physics.py`.
+
 ## Unreleased — Business edition (licence-clean)
 - `ingest/`: pitwall-ingest, the MIT licence-tagged data layer (f1db / Jolpica / FastF1 /
   licensed-feed / weather adapters, per-row licence tags, commercial-only gate, stint-aware

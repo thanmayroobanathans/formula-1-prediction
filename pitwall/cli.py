@@ -25,6 +25,9 @@ MODEL_CHOICES = ["B0 grid slot", "B1 logistic", "B2 LightGBM", "B3 XGBoost", "B4
                  "M1-pure strength", "M2-full", "M3 simulator",
                  "B1 stagewise", "M1 stagewise", "M4 Bayesian", "M4 stagewise", "U1 unified"]
 FAST_MODELS = ["B0 grid slot", "B1 logistic", "M1 strength"]
+# Phases 19-29 candidates: selectable, but not in the default "all models" backtest list
+NEW_MODELS = ["H1 HMM regime", "R1 Glicko-2", "G1 GP pace", "PF1 particle", "T1 Thurstone",
+              "E1 Hedge", "D1 reliability", "S1 circuit EB", "V1 GARCH"]
 DEFAULT_EMBARGO = 10  # = predict.validation.DEFAULT_EMBARGO (not imported: keeps --help fast)
 
 
@@ -89,7 +92,8 @@ def build_parser() -> argparse.ArgumentParser:
     backtest = sub.add_parser("backtest", help="walk-forward backtest on a past season")
     backtest.add_argument("--season", type=int, action="append",
                           help="season(s) to test (default 2025); repeat for several")
-    backtest.add_argument("--models", nargs="+", choices=MODEL_CHOICES, metavar="MODEL",
+    backtest.add_argument("--models", nargs="+", choices=MODEL_CHOICES + NEW_MODELS,
+                          metavar="MODEL",
                           help=f"models to run (default: all). Choices: {MODEL_CHOICES}")
     backtest.add_argument("--fast", action="store_true",
                           help=f"only {FAST_MODELS}, retrain every 4 races")
@@ -152,7 +156,8 @@ def build_parser() -> argparse.ArgumentParser:
     # ----- Phase 15: validation -----
     validate = sub.add_parser("validate", help="walk-forward + CPCV validation, embargo "
                                                "sensitivity, gates -> reports/validation.md")
-    validate.add_argument("--models", nargs="+", choices=MODEL_CHOICES, metavar="MODEL",
+    validate.add_argument("--models", nargs="+", choices=MODEL_CHOICES + NEW_MODELS,
+                          metavar="MODEL",
                           help="models (default: the fast ones B0, B1, M1, B2)")
     validate.add_argument("--moments", nargs="+", choices=MOMENT_CHOICES)
     validate.add_argument("--blocks", type=int, default=8, help="CPCV blocks N (default 8)")
@@ -210,6 +215,9 @@ def build_parser() -> argparse.ArgumentParser:
     report.add_argument("--skip-if-unavailable", action="store_true")
     _within(report)
     _source_flags(report)
+
+    from .cli_extra import add_parsers   # Phases 25, 31-38
+    add_parsers(sub)
     return parser
 
 
@@ -277,6 +285,8 @@ def _dispatch(args: argparse.Namespace) -> tuple[str, int]:
                 "dataset": _dataset, "score": _score, "final-2026": _final,
                 "report": _report, "market": _market, "paper": _paper,
                 "validate": _validate, "gate": _gate, "strengths": _strengths}
+    from .cli_extra import handlers as extra
+    handlers.update(extra())
     if args.command in handlers:
         return handlers[args.command](args)
     return _run(args), EXIT_OK
