@@ -1,6 +1,6 @@
 # pitwall validation (Phase 15)
 
-Generated 2026-12-24 (git 8ff5cbf). Data fingerprint(s): 068b0bc501f2, 1264e0ce8cbb, 1b99ba66e3d5, 40e791bea0de, 5ea64a7fcd96, 6f091d0bcf72, 857515c02cf8, 9b8652b5d9d6, a96f44977aff. 2026 is never used.
+Generated 2026-12-24 (git b78c6b6). Data fingerprint(s): 068b0bc501f2, 1264e0ce8cbb, 1b99ba66e3d5, 40e791bea0de, 5ea64a7fcd96, 6f091d0bcf72, 857515c02cf8, 9b8652b5d9d6, a96f44977aff. 2026 is never used.
 
 - **Walk-forward** (primary, time-honest): every race of 2024-2025 predicted by models trained only on earlier races. The gate season is 2025.
 - **CPCV** (robustness check): races 2018-2025 in 8 time blocks, every pair of blocks as test (28 splits), 10-race embargo after each test block, assembled into 7 full backtest paths. Log loss = binary log loss over driver rows.
@@ -660,7 +660,7 @@ Required: the 95% paired-bootstrap CI of (candidate - B0) on 2025 entirely below
 | Check | Role | Result | Detail |
 |---|---|---|---|
 | win LL: 95% CI on 2025 entirely below 0 | required | fail | +0.0085 [+0.0000, +0.0166] over 24 races |
-| podium LL: 95% CI on 2025 entirely below 0 | required | fail | +0.0033 [-0.0073, +0.0141] over 24 races |
+| podium LL: 95% CI on 2025 entirely below 0 | required | fail | +0.0033 [-0.0073, +0.0142] over 24 races |
 | win LL: deflated p < 0.05 | required | fail | per-race score -0.395 over 24 races; the best of 12 useless tries would reach about +0.347 by luck; deflated p = 0.999 |
 | win LL: CPCV median path better | required | pass | median 0.1138 vs 0.1190; better on 7 of 7 paths |
 | win LL: Diebold-Mariano (HLN) | context | fail | statistic +1.94, one-sided p = 0.967 (two-sided 0.065), 24 races |
@@ -1022,6 +1022,23 @@ p = one-sided paired-bootstrap p-value (win LL, 2025) that the candidate is bett
 | quali | T1 Thurstone | 0.7367 | 1.0000 | no |
 | quali | V1 GARCH | 0.9989 | 1.0000 | no |
 
+## Why B1 / M1 lose to the grid on the winner (after qualifying)
+
+Walk-forward predictions, 2025. 'Pole won' and 'Favourite won' are what happened; the P_win columns are what each model said on average.
+
+| Model | Pole P_win | Pole won | Favourite P_win | Favourite won | P_win of winner | Races |
+|---|---|---|---|---|---|---|
+| B0 grid slot | 0.463 | 0.667 | 0.463 | 0.667 | 0.357 | 24 |
+| B1 logistic | 0.211 | 0.667 | 0.242 | 0.458 | 0.208 | 24 |
+| M1 strength | 0.210 | 0.667 | 0.240 | 0.500 | 0.207 | 24 |
+
+Best Plackett-Luce temperature per group of places (scores fitted once on 2018-2023, measured on 2024-2025; beta = 1: the model's own scale is right for those places, beta > 1: the model is too flat there):
+
+| Model | 1 | 2-3 | 4-10 | 11-30 |
+|---|---|---|---|---|
+| B1 logistic | 1.94 | 1.46 | 1.13 | 0.20 |
+| M1 strength | 2.08 | 1.51 | 1.15 | 0.20 |
+
 ## Recommendation for reports/final_config.json (not changed in Phase 15)
 
 No B0 + B1 / B0 + M1 pool passes gate_v2 after qualifying. Recommendation: keep the plain grid baseline (B0) at the quali moment, as final_config.json already does.
@@ -1045,15 +1062,26 @@ Re-check: V1 GARCH passes gate_v2 against B0 at 'practice'; worth a dedicated ph
 
 | validation | model | seconds |
 |---|---|---|
-| cpcv | D1 reliability | 87 |
-| cpcv | E1 Hedge | 776 |
-| cpcv | G1 GP pace | 118 |
-| cpcv | H1 HMM regime | 144 |
-| cpcv | PF1 particle | 150 |
-| cpcv | R1 Glicko-2 | 154 |
-| cpcv | S1 circuit EB | 128 |
-| cpcv | T1 Thurstone | 180 |
-| cpcv | V1 GARCH | 110 |
-| walk_forward | all | 725 |
-Total: 42.9 min.
+| cpcv | B0 grid slot | 116 |
+| cpcv | B1 logistic | 376 |
+| cpcv | B1 stagewise | 261 |
+| cpcv | B2 LightGBM | 729 |
+| cpcv | D1 reliability | 91 |
+| cpcv | E1 Hedge | 639 |
+| cpcv | G1 GP pace | 144 |
+| cpcv | H1 HMM regime | 119 |
+| cpcv | M1 stagewise | 3572 |
+| cpcv | M1 strength | 5785 |
+| cpcv | M4 Bayesian | 1613 |
+| cpcv | PF1 particle | 142 |
+| cpcv | POOL-linear B0+B1 | 164 |
+| cpcv | POOL-linear B0+M1 | 935 |
+| cpcv | POOL-log B0+B1 | 168 |
+| cpcv | POOL-log B0+M1 | 206 |
+| cpcv | R1 Glicko-2 | 121 |
+| cpcv | S1 circuit EB | 121 |
+| cpcv | T1 Thurstone | 198 |
+| cpcv | V1 GARCH | 128 |
+| walk_forward | all | 2953 |
+Total: 309.7 min.
 
