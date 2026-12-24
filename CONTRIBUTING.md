@@ -19,6 +19,10 @@ every phase from 15 to 30 (and to outside contributions).
    "No model passes the gate" is a valid, honest result.
 3. **2026 is locked** until Phase 30. `LockedSeasonError` must stay; nothing (backtest,
    CPCV, gate, ensemble) may read 2026 results before then.
+   Phase 30 ends the lock the only honest way: `final-2026.yml` runs the ONE final
+   evaluation and writes `reports/FINAL_RUN.json`; from then on `released_seasons()`
+   treats 2026 as ordinary data. Phases 31-38 (real-world info, in-race, strategy,
+   physics) follow rules 1, 4, 5 and 6; rule 2 applies to anything that changes predictions.
 4. **Log every experiment** (name, params, score) in `reports/experiments.csv`, with its
    per-race losses in `reports/experiments/<experiment_id>.csv` (small text files,
    committed; never Parquet). Run `pitwall-f1 validate` or `run_backtest(...)` and the

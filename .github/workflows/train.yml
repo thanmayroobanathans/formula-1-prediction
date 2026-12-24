@@ -7,6 +7,9 @@
 # Phase 16: a second matrix (validate-p16) runs the new candidates (stagewise PL on B1
 # and M1, the M4 Bayesian model) one job per model and moment; the same report job
 # merges every validate-* log and gates them against the champion with gate_v2.
+# Phases 19-29: a third matrix (validate-p19) runs the new algorithm families (H1 HMM,
+# R1 Glicko-2, G1 GP, PF1 particle filter, T1 Thurstone, E1 Hedge, D1 reliability,
+# S1 circuit EB, V1 GARCH), one job per model and moment, into the same report and gate.
 # Phase 18: with input optimize=true ONLY the optimiser runs: SHARDS parallel slices of
 # pitwall/predict/optimize_until_target.py (<= 270 min each, inside a 300-min job), a merge
 # job that commits reports/opt_checkpoint.json, experiments.csv, best_checkpoint.json,
@@ -30,6 +33,10 @@ on:
         default: true
       phase16:
         description: "Validate the Phase 16 candidates (stagewise PL, M4 Bayesian)"
+        type: boolean
+        default: true
+      phase19:
+        description: "Validate the Phase 19-29 candidates (9 new algorithm families)"
         type: boolean
         default: true
       optimize:
@@ -233,11 +240,58 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  validate-p19:
+    # Phases 19-29 candidates, one job per (model, moment): 27 jobs. They are fast (a
+    # rating pass + one linear Plackett-Luce fit per retrain); E1 Hedge fits 3 experts.
+    needs: dataset
+    if: ${{ github.event_name == 'schedule' || (inputs.phase19 && !inputs.optimize) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        moment: [pre, practice, quali]
+        model: [h1, r1, g1, pf1, t1, e1, d1, s1, v1]
+        include:
+          - {model: h1, name: "H1 HMM regime"}
+          - {model: r1, name: "R1 Glicko-2"}
+          - {model: g1, name: "G1 GP pace"}
+          - {model: pf1, name: "PF1 particle"}
+          - {model: t1, name: "T1 Thurstone"}
+          - {model: e1, name: "E1 Hedge"}
+          - {model: d1, name: "D1 reliability"}
+          - {model: s1, name: "S1 circuit EB"}
+          - {model: v1, name: "V1 GARCH"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e ".[ml]"
+      - uses: actions/download-artifact@v4
+        with:
+          name: dataset
+          path: artifacts
+      - name: Walk-forward + CPCV, one candidate at one moment
+        run: |
+          pitwall-f1 -v validate --models "${{ matrix.name }}" --moments ${{ matrix.moment }} \
+            --sensitivity --no-pools --dataset artifacts/dataset.parquet \
+            --log artifacts/validate-p19-${{ matrix.model }}-${{ matrix.moment }}/experiments.csv \
+            --no-report
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: validate-p19-${{ matrix.model }}-${{ matrix.moment }}
+          path: artifacts/validate-p19-${{ matrix.model }}-${{ matrix.moment }}
+          if-no-files-found: ignore
+          retention-days: 7
+
   validate-report:
     # After the backtest commit (assemble), so the two never push the log at once.
     # Runs if either validation matrix produced logs (a failed M4 job does not block it).
-    needs: [validate, validate-p16, assemble]
-    if: ${{ always() && !inputs.optimize && (needs.validate.result == 'success' || needs.validate-p16.result != 'skipped') }}
+    needs: [validate, validate-p16, validate-p19, assemble]
+    if: ${{ always() && !inputs.optimize && (needs.validate.result == 'success' || needs.validate-p16.result != 'skipped' || needs.validate-p19.result != 'skipped') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
