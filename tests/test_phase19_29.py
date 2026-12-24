@@ -241,3 +241,12 @@ def test_hedge_race_loss_handles_no_winner():
                          "P_podium": [1.0, 1.0]})
     race = pd.DataFrame({"DriverId": ["a", "b"], "Finish": [np.nan, np.nan]})
     assert race_loss(pred, race) >= 0
+
+
+def test_report_skips_empty_side_files(tmp_path):
+    """A run with only new candidates leaves no front-of-grid rows; the report must not
+    crash on an empty side file (seen in the first validate-p19 run)."""
+    from pitwall.predict.validation_report import FRONT_FILE, front_of_grid_section
+    (tmp_path / FRONT_FILE).write_text("\n")
+    assert front_of_grid_section(tmp_path) == []
+    assert front_of_grid_section(tmp_path / "missing") == []

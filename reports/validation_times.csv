@@ -1,74 +1,55 @@
 moment,model,validation,embargo,seconds
-practice,all,walk_forward,,9.9
-practice,B1 stagewise,cpcv,10.0,75.8
-pre,all,walk_forward,,9.9
-pre,B1 stagewise,cpcv,10.0,73.7
-quali,all,walk_forward,,16.9
-quali,B1 stagewise,cpcv,10.0,119.0
-practice,all,walk_forward,,343.6
-practice,M1 stagewise,cpcv,10.0,1641.6
-pre,all,walk_forward,,246.2
-pre,M1 stagewise,cpcv,10.0,1218.6
-quali,all,walk_forward,,163.3
-quali,M1 stagewise,cpcv,10.0,790.2
-practice,all,walk_forward,,441.3
-practice,M4 Bayesian,cpcv,10.0,572.3
-pre,all,walk_forward,,362.0
-pre,M4 Bayesian,cpcv,10.0,460.8
-quali,all,walk_forward,,437.7
-quali,M4 Bayesian,cpcv,10.0,548.6
-practice,all,walk_forward,,100.6
-practice,B0 grid slot,cpcv,10.0,11.3
-practice,B1 logistic,cpcv,10.0,34.9
-practice,M1 strength,cpcv,10.0,560.7
-practice,B2 LightGBM,cpcv,10.0,64.2
-practice,B0 grid slot,cpcv,0.0,11.0
-practice,B1 logistic,cpcv,0.0,34.4
-practice,M1 strength,cpcv,0.0,554.5
-practice,B2 LightGBM,cpcv,0.0,65.8
-practice,B0 grid slot,cpcv,1.0,11.6
-practice,B1 logistic,cpcv,1.0,35.8
-practice,M1 strength,cpcv,1.0,560.4
-practice,B2 LightGBM,cpcv,1.0,67.4
-practice,B0 grid slot,cpcv,3.0,11.4
-practice,B1 logistic,cpcv,3.0,35.7
-practice,M1 strength,cpcv,3.0,608.7
-practice,B2 LightGBM,cpcv,3.0,69.1
-pre,all,walk_forward,,63.6
-pre,B0 grid slot,cpcv,10.0,7.8
-pre,B1 logistic,cpcv,10.0,26.1
-pre,M1 strength,cpcv,10.0,338.8
-pre,B2 LightGBM,cpcv,10.0,49.0
-pre,B0 grid slot,cpcv,0.0,7.8
-pre,B1 logistic,cpcv,0.0,25.5
-pre,M1 strength,cpcv,0.0,351.4
-pre,B2 LightGBM,cpcv,0.0,50.6
-pre,B0 grid slot,cpcv,1.0,7.7
-pre,B1 logistic,cpcv,1.0,25.5
-pre,M1 strength,cpcv,1.0,343.9
-pre,B2 LightGBM,cpcv,1.0,51.6
-pre,B0 grid slot,cpcv,3.0,7.6
-pre,B1 logistic,cpcv,3.0,25.3
-pre,M1 strength,cpcv,3.0,368.1
-pre,B2 LightGBM,cpcv,3.0,50.6
-quali,all,walk_forward,,47.3
-quali,B0 grid slot,cpcv,10.0,5.8
-quali,B1 logistic,cpcv,10.0,18.5
-quali,M1 strength,cpcv,10.0,218.6
-quali,B2 LightGBM,cpcv,10.0,38.2
-quali,B0 grid slot,cpcv,0.0,5.4
-quali,B1 logistic,cpcv,0.0,19.6
-quali,M1 strength,cpcv,0.0,245.5
-quali,B2 LightGBM,cpcv,0.0,42.3
-quali,B0 grid slot,cpcv,1.0,5.4
-quali,B1 logistic,cpcv,1.0,19.4
-quali,M1 strength,cpcv,1.0,225.8
-quali,B2 LightGBM,cpcv,1.0,40.6
-quali,B0 grid slot,cpcv,3.0,6.0
-quali,B1 logistic,cpcv,3.0,20.1
-quali,M1 strength,cpcv,3.0,250.6
-quali,B2 LightGBM,cpcv,3.0,40.8
-quali,POOL-linear B0+B1,cpcv,10.0,97.9
-quali,POOL-log B0+B1,cpcv,10.0,99.4
-quali,POOL-linear B0+M1,cpcv,10.0,448.9
-quali,POOL-log B0+M1,cpcv,10.0,122.6
+practice,all,walk_forward,,3.0
+practice,D1 reliability,cpcv,10.0,35.8
+pre,all,walk_forward,,2.5
+pre,D1 reliability,cpcv,10.0,25.8
+quali,all,walk_forward,,2.3
+quali,D1 reliability,cpcv,10.0,25.8
+practice,all,walk_forward,,172.2
+practice,E1 Hedge,cpcv,10.0,282.0
+pre,all,walk_forward,,171.7
+pre,E1 Hedge,cpcv,10.0,284.2
+quali,all,walk_forward,,126.8
+quali,E1 Hedge,cpcv,10.0,209.9
+practice,all,walk_forward,,11.2
+practice,G1 GP pace,cpcv,10.0,46.8
+pre,all,walk_forward,,7.8
+pre,G1 GP pace,cpcv,10.0,33.3
+quali,all,walk_forward,,9.4
+quali,G1 GP pace,cpcv,10.0,38.1
+practice,all,walk_forward,,10.3
+practice,H1 HMM regime,cpcv,10.0,55.1
+pre,all,walk_forward,,5.2
+pre,H1 HMM regime,cpcv,10.0,31.6
+quali,all,walk_forward,,10.6
+quali,H1 HMM regime,cpcv,10.0,57.1
+practice,all,walk_forward,,11.3
+practice,PF1 particle,cpcv,10.0,49.0
+pre,all,walk_forward,,9.7
+pre,PF1 particle,cpcv,10.0,43.2
+quali,all,walk_forward,,13.5
+quali,PF1 particle,cpcv,10.0,58.0
+practice,all,walk_forward,,8.4
+practice,R1 Glicko-2,cpcv,10.0,47.4
+pre,all,walk_forward,,9.5
+pre,R1 Glicko-2,cpcv,10.0,53.2
+quali,all,walk_forward,,9.7
+quali,R1 Glicko-2,cpcv,10.0,53.6
+practice,all,walk_forward,,6.7
+practice,S1 circuit EB,cpcv,10.0,37.8
+pre,all,walk_forward,,6.1
+pre,S1 circuit EB,cpcv,10.0,34.7
+quali,all,walk_forward,,9.7
+quali,S1 circuit EB,cpcv,10.0,55.0
+practice,all,walk_forward,,28.6
+practice,T1 Thurstone,cpcv,10.0,56.7
+pre,all,walk_forward,,40.4
+pre,T1 Thurstone,cpcv,10.0,77.5
+quali,all,walk_forward,,22.8
+quali,T1 Thurstone,cpcv,10.0,45.8
+practice,all,walk_forward,,5.7
+practice,V1 GARCH,cpcv,10.0,39.6
+pre,all,walk_forward,,4.3
+pre,V1 GARCH,cpcv,10.0,30.7
+quali,all,walk_forward,,5.7
+quali,V1 GARCH,cpcv,10.0,39.8
