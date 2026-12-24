@@ -282,7 +282,7 @@ def test_advi_continues_once_before_giving_up(data, monkeypatch):
 
 def test_stagewise_is_its_own_family_and_phase_16_is_logged():
     from pitwall.predict.experiments import PHASE, is_validated_phase, model_family
-    assert PHASE == "16"
+    assert int(PHASE) >= 16          # later phases bump it (Phase 19: "19")
     assert model_family("B1 stagewise") == model_family("M1 stagewise") == "stagewise PL"
     assert model_family("B1 logistic") == "B1" and model_family("M4 Bayesian") == "M4"
     assert is_validated_phase(pd.Series(["<=14", "15", "16", ""])).tolist() == \

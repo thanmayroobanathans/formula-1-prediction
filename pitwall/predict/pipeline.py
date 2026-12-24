@@ -18,6 +18,7 @@ import numpy as np
 import pandas as pd
 
 from ..errors import DataNotAvailableError
+from . import availability
 from .backtest import REPORTS_DIR, check_lock, check_no_future, git_hash, strip_outcomes
 from .calibration import apply_platt, fit_platt, fit_temperature, temper
 from .ensemble import L2_TO_EQUAL, MIN_TRAIN_RACES, build_stacks, fit_weights, pool
@@ -26,6 +27,10 @@ from .models import (
     NeuralRanker, RaceSimulator, StagewiseModel, StrengthModel, XGBoostRanker, unified_model,
 )
 from .models.base import check_consistency, position_matrix, prediction_frame
+from .models.hedge import HedgeModel
+from .models.reliability import ReliabilityModel
+from .models.thurstone import ThurstoneModel
+from .ratings import RATING_MODELS, rating_model
 
 CONFIG_PATH = REPORTS_DIR / "final_config.json"
 
@@ -109,7 +114,12 @@ def model_factories(n_seeds: int, extra: dict[str, Any] | None = None
             "M4 stagewise": lambda: StagewiseModel(BayesianModel, "M4 stagewise"),
             # Phase 17: ONE model for every moment (slot effects + strength + stages)
             "U1 unified": unified_model,
-            "U1 tuned": lambda: unified_model(name="U1 tuned", **tuned)}
+            "U1 tuned": lambda: unified_model(name="U1 tuned", **tuned),
+            # Phases 19-29: new algorithm families (each gated by gate_v2 before use)
+            **{name: (lambda n=name: rating_model(n)) for name in RATING_MODELS},
+            "T1 Thurstone": ThurstoneModel,                       # Phase 23
+            "E1 Hedge": HedgeModel,                               # Phase 24
+            "D1 reliability": ReliabilityModel}                   # Phase 27
 
 
 class FinalPipeline:
@@ -118,6 +128,7 @@ class FinalPipeline:
     def __init__(self, config: PipelineConfig, history: pd.DataFrame | None = None) -> None:
         self.config = config
         self.history = history  # backtest predictions with labels, for weights/calibration
+        self.status_path = availability.STATUS_PATH  # Phase 31 (tests point it elsewhere)
 
     def predict(self, data: pd.DataFrame, race_id: int, moment: str,
                 final: bool = False, live: bool = False) -> pd.DataFrame:
@@ -144,13 +155,28 @@ class FinalPipeline:
         if unknown:
             raise ValueError(f"Unknown models {unknown}. Known: {', '.join(factories)}.")
         visible = strip_outcomes(race)
-        preds = [factories[m]().fit(train).predict(visible) for m in choice.models]
-        if len(preds) == 1 or choice.method == "single":
-            out = preds[0]
-        else:
-            out = self._combine(preds, visible, moment, date, choice)
+        if live:  # Phase 31: injuries, illness, substitutes from data/driver_status.csv
+            status = availability.active_status(availability.load_status(self.status_path),
+                                                date)
+            plan = availability.scenarios(visible, status)
+            if len(plan) > 1 or plan[0].note != "as entered":
+                out = availability.mix(
+                    [self._predict_visible(train, sc.rows, moment, date, choice, factories)
+                     for sc in plan], [sc.weight for sc in plan])
+                check_consistency(out)
+                return out
+        out = self._predict_visible(train, visible, moment, date, choice, factories)
         check_consistency(out)
         return out
+
+    def _predict_visible(self, train: pd.DataFrame, visible: pd.DataFrame, moment: str,
+                         date: pd.Timestamp, choice: MomentChoice,
+                         factories: dict[str, Callable[[], Any]]) -> pd.DataFrame:
+        """Fit the configured models on train and predict one line-up."""
+        preds = [factories[m]().fit(train).predict(visible) for m in choice.models]
+        if len(preds) == 1 or choice.method == "single":
+            return preds[0]
+        return self._combine(preds, visible, moment, date, choice)
 
     def _combine(self, preds: list[pd.DataFrame], race: pd.DataFrame, moment: str,
                  date: pd.Timestamp, choice: MomentChoice) -> pd.DataFrame:
