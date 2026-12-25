@@ -1,25 +1,49 @@
 moment,model,validation,embargo,seconds
-practice,all,walk_forward,,174.5
-practice,X5 M1sw fine,cpcv,10.0,876.2
-pre,all,walk_forward,,349.9
-pre,X5 M1sw fine,cpcv,10.0,1686.8
-quali,all,walk_forward,,162.2
-quali,X5 M1sw fine,cpcv,10.0,850.7
-practice,all,walk_forward,,365.8
-practice,X6 stack M1+B1,cpcv,10.0,853.1
-pre,all,walk_forward,,824.9
-pre,X6 stack M1+B1,cpcv,10.0,1987.0
-quali,all,walk_forward,,351.0
-quali,X6 stack M1+B1,cpcv,10.0,869.8
-practice,all,walk_forward,,18.0
-practice,X7 slot sw,cpcv,10.0,94.9
-pre,all,walk_forward,,21.6
-pre,X7 slot sw,cpcv,10.0,112.4
-quali,all,walk_forward,,17.5
-quali,X7 slot sw,cpcv,10.0,95.3
-practice,all,walk_forward,,378.3
-practice,X8 stack M1+slot,cpcv,10.0,867.0
-pre,all,walk_forward,,446.4
-pre,X8 stack M1+slot,cpcv,10.0,1099.9
-quali,all,walk_forward,,393.0
-quali,X8 stack M1+slot,cpcv,10.0,903.0
+practice,all,walk_forward,,206.8
+practice,F1 M1sw+ext,cpcv,10.0,1033.2
+pre,all,walk_forward,,165.2
+pre,F1 M1sw+ext,cpcv,10.0,784.3
+quali,all,walk_forward,,140.3
+quali,F1 M1sw+ext,cpcv,10.0,647.8
+practice,all,walk_forward,,17.1
+practice,F2 B1sw+ext,cpcv,10.0,113.2
+pre,all,walk_forward,,8.1
+pre,F2 B1sw+ext,cpcv,10.0,60.1
+quali,all,walk_forward,,11.9
+quali,F2 B1sw+ext,cpcv,10.0,81.7
+practice,all,walk_forward,,31.4
+practice,F3 T1+ext,cpcv,10.0,57.4
+pre,all,walk_forward,,28.1
+pre,F3 T1+ext,cpcv,10.0,51.8
+quali,all,walk_forward,,41.7
+quali,F3 T1+ext,cpcv,10.0,81.8
+practice,all,walk_forward,,899.7
+practice,F4 stack ext,cpcv,10.0,2144.9
+pre,all,walk_forward,,495.1
+pre,F4 stack ext,cpcv,10.0,1188.5
+quali,all,walk_forward,,855.0
+quali,F4 stack ext,cpcv,10.0,2028.0
+practice,all,walk_forward,,213.6
+practice,G1 M1sw+ext2,cpcv,10.0,1037.9
+pre,all,walk_forward,,231.1
+pre,G1 M1sw+ext2,cpcv,10.0,1074.9
+quali,all,walk_forward,,164.5
+quali,G1 M1sw+ext2,cpcv,10.0,786.0
+practice,all,walk_forward,,15.3
+practice,G2 B1sw+ext2,cpcv,10.0,97.1
+pre,all,walk_forward,,10.3
+pre,G2 B1sw+ext2,cpcv,10.0,69.0
+quali,all,walk_forward,,11.4
+quali,G2 B1sw+ext2,cpcv,10.0,70.7
+practice,all,walk_forward,,37.5
+practice,G3 LGBM+ext2,cpcv,10.0,71.4
+pre,all,walk_forward,,22.6
+pre,G3 LGBM+ext2,cpcv,10.0,39.3
+quali,all,walk_forward,,30.4
+quali,G3 LGBM+ext2,cpcv,10.0,52.0
+practice,all,walk_forward,,41.7
+practice,G4 T1+ext2,cpcv,10.0,81.7
+pre,all,walk_forward,,37.9
+pre,G4 T1+ext2,cpcv,10.0,73.4
+quali,all,walk_forward,,44.0
+quali,G4 T1+ext2,cpcv,10.0,84.1
