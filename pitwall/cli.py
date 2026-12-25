@@ -27,7 +27,9 @@ MODEL_CHOICES = ["B0 grid slot", "B1 logistic", "B2 LightGBM", "B3 XGBoost", "B4
 FAST_MODELS = ["B0 grid slot", "B1 logistic", "M1 strength"]
 # Phases 19-29 candidates: selectable, but not in the default "all models" backtest list
 NEW_MODELS = ["H1 HMM regime", "R1 Glicko-2", "G1 GP pace", "PF1 particle", "T1 Thurstone",
-              "E1 Hedge", "D1 reliability", "S1 circuit EB", "V1 GARCH"]
+              "E1 Hedge", "D1 reliability", "S1 circuit EB", "V1 GARCH",
+              # cross-target combinations
+              "X1 M1sw+team", "X2 M1sw+team+DNF", "X3 Hedge stagewise", "X4 Hedge grid"]
 DEFAULT_EMBARGO = 10  # = predict.validation.DEFAULT_EMBARGO (not imported: keeps --help fast)
 
 

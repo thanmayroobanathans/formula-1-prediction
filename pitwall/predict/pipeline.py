@@ -27,6 +27,7 @@ from .models import (
     NeuralRanker, RaceSimulator, StagewiseModel, StrengthModel, XGBoostRanker, unified_model,
 )
 from .models.base import check_consistency, position_matrix, prediction_frame
+from .models.cross import StagewiseTeamModel
 from .models.hedge import HedgeModel
 from .models.reliability import ReliabilityModel
 from .models.thurstone import ThurstoneModel
@@ -119,7 +120,15 @@ def model_factories(n_seeds: int, extra: dict[str, Any] | None = None
             **{name: (lambda n=name: rating_model(n)) for name in RATING_MODELS},
             "T1 Thurstone": ThurstoneModel,                       # Phase 23
             "E1 Hedge": HedgeModel,                               # Phase 24
-            "D1 reliability": ReliabilityModel}                   # Phase 27
+            "D1 reliability": ReliabilityModel,                   # Phase 27
+            # cross-target: the best of Phases 16-29 combined (models/cross.py)
+            "X1 M1sw+team": lambda: StagewiseTeamModel(StrengthModel, "X1 M1sw+team"),
+            "X2 M1sw+team+DNF": lambda: StagewiseTeamModel(StrengthModel, "X2 M1sw+team+DNF",
+                                                           reliability=True),
+            "X3 Hedge stagewise": lambda: HedgeModel(
+                ("M1 stagewise", "T1 Thurstone", "B1 stagewise"), name="X3 Hedge stagewise"),
+            "X4 Hedge grid": lambda: HedgeModel(
+                ("B0 grid slot", "M1 stagewise", "T1 Thurstone"), name="X4 Hedge grid")}
 
 
 class FinalPipeline:

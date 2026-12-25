@@ -125,7 +125,9 @@ def stage_index(n_places: int, stages: tuple[int, ...] = DEFAULT_STAGES) -> np.n
 def simulate_positions_staged(scores: np.ndarray, p_dnf: np.ndarray, n_sims: int,
                               rng: np.random.Generator, multipliers: np.ndarray,
                               stages: tuple[int, ...] = DEFAULT_STAGES,
-                              score_sd: np.ndarray | None = None) -> np.ndarray:
+                              score_sd: np.ndarray | None = None,
+                              teams: np.ndarray | None = None,
+                              team_sd: float = 0.0) -> np.ndarray:
     """Stagewise Plackett-Luce Monte Carlo (Phase 16).
 
     Ordinary Plackett-Luce uses one temperature for every place. Here each STAGE of
@@ -133,12 +135,18 @@ def simulate_positions_staged(scores: np.ndarray, p_dnf: np.ndarray, n_sims: int
     stage s are filled, best first, from softmax(multiplier_s * score) over the drivers
     not placed yet (Gumbel trick: the top-m keys of multiplier * score + Gumbel noise
     are a Plackett-Luce draw of m places). Retired drivers go to the back.
+    With teams and team_sd > 0 (cross-target X models), every simulated race also gives
+    each team one shared Gaussian shock of size team_sd: team-mates' luck moves together.
     """
     n = len(scores)
     strength = np.asarray(scores, float)[None, :]
     if score_sd is not None:
         strength = strength + np.asarray(score_sd, float)[None, :] * rng.standard_normal(
             (n_sims, n))
+    if teams is not None and team_sd > 0:
+        codes = np.unique(np.asarray(teams).astype(str), return_inverse=True)[1]
+        shock = rng.standard_normal((n_sims, int(codes.max()) + 1))[:, codes]
+        strength = strength + team_sd * shock
     retired = rng.random((n_sims, n)) < np.asarray(p_dnf, float)[None, :]
     placed = np.zeros((n_sims, n), dtype=bool)
     order = np.empty((n_sims, n), dtype=np.int64)

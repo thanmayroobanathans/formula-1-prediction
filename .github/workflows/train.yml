@@ -35,6 +35,9 @@ on:
         description: "Validate the Phase 16 candidates (stagewise PL, M4 Bayesian)"
         type: boolean
         default: true
+      custom:
+        description: "Validate ONLY these models (comma-separated names, e.g. 'X1 M1sw+team, X3 Hedge stagewise'); skips the backtest"
+        default: ""
       phase19:
         description: "Validate the Phase 19-29 candidates (9 new algorithm families)"
         type: boolean
@@ -84,7 +87,7 @@ jobs:
 
   m2-seed:
     needs: dataset
-    if: ${{ !inputs.fast && !inputs.optimize }}
+    if: ${{ !inputs.fast && !inputs.optimize && !inputs.custom }}
     runs-on: ubuntu-latest
     timeout-minutes: 340
     strategy:
@@ -116,7 +119,7 @@ jobs:
 
   assemble:
     needs: [dataset, m2-seed]
-    if: ${{ always() && needs.dataset.result == 'success' && !inputs.optimize }}
+    if: ${{ always() && needs.dataset.result == 'success' && !inputs.optimize && !inputs.custom }}
     runs-on: ubuntu-latest
     timeout-minutes: 300
     permissions:
@@ -287,11 +290,63 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  custom-matrix:
+    # Cross-target rounds: any list of models, one validation job per (model, moment).
+    if: ${{ inputs.custom != '' && !inputs.optimize }}
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - id: m
+        env:
+          CUSTOM: ${{ inputs.custom }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os, re
+          models = [m.strip() for m in os.environ["CUSTOM"].split(",") if m.strip()]
+          include = [{"name": m, "slug": re.sub(r"[^A-Za-z0-9]+", "-", m).strip("-").lower(),
+                      "moment": mo} for m in models for mo in ("pre", "practice", "quali")]
+          print("matrix=" + json.dumps({"include": include}))
+          PY
+
+  validate-custom:
+    needs: [dataset, custom-matrix]
+    if: ${{ inputs.custom != '' && !inputs.optimize }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.custom-matrix.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e ".[ml]"
+      - uses: actions/download-artifact@v4
+        with:
+          name: dataset
+          path: artifacts
+      - name: Walk-forward + CPCV, one model at one moment
+        run: |
+          pitwall-f1 -v validate --models "${{ matrix.name }}" --moments ${{ matrix.moment }} \
+            --sensitivity --no-pools --dataset artifacts/dataset.parquet \
+            --log artifacts/validate-x-${{ matrix.slug }}-${{ matrix.moment }}/experiments.csv \
+            --no-report
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: validate-x-${{ matrix.slug }}-${{ matrix.moment }}
+          path: artifacts/validate-x-${{ matrix.slug }}-${{ matrix.moment }}
+          if-no-files-found: ignore
+          retention-days: 7
+
   validate-report:
     # After the backtest commit (assemble), so the two never push the log at once.
     # Runs if either validation matrix produced logs (a failed M4 job does not block it).
-    needs: [validate, validate-p16, validate-p19, assemble]
-    if: ${{ always() && !inputs.optimize && (needs.validate.result == 'success' || needs.validate-p16.result != 'skipped' || needs.validate-p19.result != 'skipped') }}
+    needs: [validate, validate-p16, validate-p19, validate-custom, assemble]
+    if: ${{ always() && !inputs.optimize && (needs.validate.result == 'success' || needs.validate-p16.result != 'skipped' || needs.validate-p19.result != 'skipped' || needs.validate-custom.result != 'skipped') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
