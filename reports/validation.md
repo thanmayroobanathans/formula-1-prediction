@@ -1,6 +1,6 @@
 # pitwall validation (Phase 15)
 
-Generated 2026-12-24 (git b78c6b6). Data fingerprint(s): 068b0bc501f2, 1264e0ce8cbb, 1b99ba66e3d5, 40e791bea0de, 5ea64a7fcd96, 6f091d0bcf72, 857515c02cf8, 9b8652b5d9d6, a96f44977aff. 2026 is never used.
+Generated 2026-12-25 (git 0c6c40a). Data fingerprint(s): 068b0bc501f2, 1264e0ce8cbb, 1b99ba66e3d5, 40e791bea0de, 5ea64a7fcd96, 6f091d0bcf72, 857515c02cf8, 9b8652b5d9d6, a96f44977aff. 2026 is never used.
 
 - **Walk-forward** (primary, time-honest): every race of 2024-2025 predicted by models trained only on earlier races. The gate season is 2025.
 - **CPCV** (robustness check): races 2018-2025 in 8 time blocks, every pair of blocks as test (28 splits), 10-race embargo after each test block, assembled into 7 full backtest paths. Log loss = binary log loss over driver rows.
@@ -28,6 +28,10 @@ Generated 2026-12-24 (git b78c6b6). Data fingerprint(s): 068b0bc501f2, 1264e0ce8
 | S1 circuit EB | 0.1445 | 0.1429 | 0.1324 | 0.1302 | 0.1329 | 0.1338 | 0.2798 | 0.2751 | 0.2796 | 0.2836 |
 | T1 Thurstone | 0.1382 | 0.1354 | 0.1198 | 0.1177 | 0.1195 | 0.1222 | 0.2618 | 0.2586 | 0.2636 | 0.2638 |
 | V1 GARCH | 0.1440 | 0.1423 | 0.1325 | 0.1303 | 0.1326 | 0.1344 | 0.2804 | 0.2755 | 0.2800 | 0.2855 |
+| X1 M1sw+team | 0.1346 | 0.1280 | 0.1162 | 0.1151 | 0.1161 | 0.1180 | 0.2592 | 0.2566 | 0.2590 | 0.2626 |
+| X2 M1sw+team+DNF | 0.1344 | 0.1277 | 0.1167 | 0.1156 | 0.1165 | 0.1184 | 0.2596 | 0.2568 | 0.2592 | 0.2633 |
+| X3 Hedge stagewise | 0.1372 | 0.1329 | 0.1163 | 0.1150 | 0.1165 | 0.1176 | 0.2572 | 0.2544 | 0.2572 | 0.2594 |
+| X4 Hedge grid | 0.1379 | 0.1345 | 0.1170 | 0.1151 | 0.1171 | 0.1190 | 0.2580 | 0.2542 | 0.2584 | 0.2606 |
 
 ![CPCV paths, pre](validation_cpcv_pre.png)
 
@@ -53,6 +57,10 @@ Generated 2026-12-24 (git b78c6b6). Data fingerprint(s): 068b0bc501f2, 1264e0ce8
 | S1 circuit EB | 0.1445 | 0.1429 | 0.1323 | 0.1301 | 0.1328 | 0.1338 | 0.2800 | 0.2752 | 0.2796 | 0.2839 |
 | T1 Thurstone | 0.1376 | 0.1331 | 0.1208 | 0.1189 | 0.1204 | 0.1242 | 0.2629 | 0.2588 | 0.2637 | 0.2680 |
 | V1 GARCH | 0.1441 | 0.1423 | 0.1324 | 0.1301 | 0.1324 | 0.1344 | 0.2806 | 0.2756 | 0.2800 | 0.2858 |
+| X1 M1sw+team | 0.1346 | 0.1275 | 0.1161 | 0.1149 | 0.1159 | 0.1180 | 0.2595 | 0.2567 | 0.2592 | 0.2632 |
+| X2 M1sw+team+DNF | 0.1341 | 0.1272 | 0.1164 | 0.1152 | 0.1162 | 0.1182 | 0.2597 | 0.2567 | 0.2594 | 0.2637 |
+| X3 Hedge stagewise | 0.1369 | 0.1316 | 0.1165 | 0.1152 | 0.1164 | 0.1177 | 0.2581 | 0.2554 | 0.2586 | 0.2597 |
+| X4 Hedge grid | 0.1371 | 0.1322 | 0.1176 | 0.1157 | 0.1175 | 0.1192 | 0.2593 | 0.2554 | 0.2597 | 0.2615 |
 
 ![CPCV paths, practice](validation_cpcv_practice.png)
 
@@ -82,6 +90,10 @@ Generated 2026-12-24 (git b78c6b6). Data fingerprint(s): 068b0bc501f2, 1264e0ce8
 | S1 circuit EB | 0.1308 | 0.1252 | 0.1217 | 0.1194 | 0.1224 | 0.1230 | 0.2442 | 0.2398 | 0.2455 | 0.2468 |
 | T1 Thurstone | 0.1161 | 0.1019 | 0.1049 | 0.1027 | 0.1040 | 0.1084 | 0.2241 | 0.2214 | 0.2241 | 0.2276 |
 | V1 GARCH | 0.1308 | 0.1253 | 0.1215 | 0.1195 | 0.1219 | 0.1229 | 0.2444 | 0.2400 | 0.2449 | 0.2476 |
+| X1 M1sw+team | 0.1168 | 0.1001 | 0.1020 | 0.1011 | 0.1022 | 0.1028 | 0.2215 | 0.2196 | 0.2218 | 0.2228 |
+| X2 M1sw+team+DNF | 0.1163 | 0.1005 | 0.1023 | 0.1016 | 0.1024 | 0.1031 | 0.2214 | 0.2197 | 0.2214 | 0.2230 |
+| X3 Hedge stagewise | 0.1172 | 0.1011 | 0.1021 | 0.1014 | 0.1018 | 0.1034 | 0.2206 | 0.2190 | 0.2205 | 0.2221 |
+| X4 Hedge grid | 0.1175 | 0.1019 | 0.1031 | 0.1014 | 0.1028 | 0.1057 | 0.2218 | 0.2201 | 0.2210 | 0.2245 |
 
 ![CPCV paths, quali](validation_cpcv_quali.png)
 
@@ -135,6 +147,10 @@ Required: the 95% paired-bootstrap CI of (candidate - B0) on 2025 entirely below
 | pre | S1 circuit EB | 1 | fail |
 | pre | T1 Thurstone | 1 | fail |
 | pre | V1 GARCH | 1 | fail |
+| pre | X1 M1sw+team | 2 | fail |
+| pre | X2 M1sw+team+DNF | 2 | fail |
+| pre | X3 Hedge stagewise | 1 | fail |
+| pre | X4 Hedge grid | 1 | fail |
 | practice | B1 logistic | 1 | PASS |
 | practice | B2 LightGBM | 1 | PASS |
 | practice | M1 strength | 2 | PASS |
@@ -152,6 +168,10 @@ Required: the 95% paired-bootstrap CI of (candidate - B0) on 2025 entirely below
 | practice | S1 circuit EB | 1 | PASS |
 | practice | T1 Thurstone | 1 | PASS |
 | practice | V1 GARCH | 1 | PASS |
+| practice | X1 M1sw+team | 2 | PASS |
+| practice | X2 M1sw+team+DNF | 2 | PASS |
+| practice | X3 Hedge stagewise | 1 | PASS |
+| practice | X4 Hedge grid | 1 | PASS |
 | quali | POOL-linear B0+B1 | 12 | fail |
 | quali | POOL-log B0+B1 | 12 | fail |
 | quali | POOL-linear B0+M1 | 12 | fail |
@@ -173,6 +193,10 @@ Required: the 95% paired-bootstrap CI of (candidate - B0) on 2025 entirely below
 | quali | S1 circuit EB | 1 | fail |
 | quali | T1 Thurstone | 1 | fail |
 | quali | V1 GARCH | 1 | fail |
+| quali | X1 M1sw+team | 2 | fail |
+| quali | X2 M1sw+team+DNF | 2 | fail |
+| quali | X3 Hedge stagewise | 1 | fail |
+| quali | X4 Hedge grid | 1 | fail |
 
 ### Gate: B1 logistic vs B0 grid slot (pre)
 
@@ -395,6 +419,58 @@ Required: the 95% paired-bootstrap CI of (candidate - B0) on 2025 entirely below
 
 **Decision:** V1 GARCH does NOT pass the gate against B0 grid slot at 'pre' (failed: win LL: 95% CI on 2025 entirely below 0; podium LL: 95% CI on 2025 entirely below 0). Keep the incumbent; move the candidate to lab/.
 
+### Gate: X1 M1sw+team vs B0 grid slot (pre)
+
+| Check | Role | Result | Detail |
+|---|---|---|---|
+| win LL: 95% CI on 2025 entirely below 0 | required | fail | -0.0115 [-0.0253, +0.0023] over 24 races |
+| podium LL: 95% CI on 2025 entirely below 0 | required | pass | -0.0222 [-0.0357, -0.0086] over 24 races |
+| win LL: deflated p < 0.05 | context | fail | per-race score +0.321 over 24 races; the best of 2 useless tries would reach about +0.108 by luck; deflated p = 0.163 (required once >= 10 trials; now 2) |
+| win LL: CPCV median path better | required | pass | median 0.1161 vs 0.1355; better on 7 of 7 paths |
+| win LL: Diebold-Mariano (HLN) | context | fail | statistic -1.57, one-sided p = 0.065 (two-sided 0.129), 24 races |
+| win LL: block bootstrap (3 races) | context | pass | -0.0115 [-0.0219, -0.0016] |
+
+**Decision:** X1 M1sw+team does NOT pass the gate against B0 grid slot at 'pre' (failed: win LL: 95% CI on 2025 entirely below 0). Keep the incumbent; move the candidate to lab/.
+
+### Gate: X2 M1sw+team+DNF vs B0 grid slot (pre)
+
+| Check | Role | Result | Detail |
+|---|---|---|---|
+| win LL: 95% CI on 2025 entirely below 0 | required | fail | -0.0117 [-0.0253, +0.0019] over 24 races |
+| podium LL: 95% CI on 2025 entirely below 0 | required | pass | -0.0225 [-0.0356, -0.0093] over 24 races |
+| win LL: deflated p < 0.05 | context | fail | per-race score +0.333 over 24 races; the best of 2 useless tries would reach about +0.108 by luck; deflated p = 0.149 (required once >= 10 trials; now 2) |
+| win LL: CPCV median path better | required | pass | median 0.1165 vs 0.1355; better on 7 of 7 paths |
+| win LL: Diebold-Mariano (HLN) | context | fail | statistic -1.63, one-sided p = 0.058 (two-sided 0.116), 24 races |
+| win LL: block bootstrap (3 races) | context | pass | -0.0117 [-0.0222, -0.0020] |
+
+**Decision:** X2 M1sw+team+DNF does NOT pass the gate against B0 grid slot at 'pre' (failed: win LL: 95% CI on 2025 entirely below 0). Keep the incumbent; move the candidate to lab/.
+
+### Gate: X3 Hedge stagewise vs B0 grid slot (pre)
+
+| Check | Role | Result | Detail |
+|---|---|---|---|
+| win LL: 95% CI on 2025 entirely below 0 | required | fail | -0.0065 [-0.0196, +0.0070] over 24 races |
+| podium LL: 95% CI on 2025 entirely below 0 | required | fail | -0.0145 [-0.0286, +0.0004] over 24 races |
+| win LL: deflated p < 0.05 | context | fail | per-race score +0.190 over 24 races; the best of 1 useless tries would reach about +0.000 by luck; deflated p = 0.188 (required once >= 10 trials; now 1) |
+| win LL: CPCV median path better | required | pass | median 0.1165 vs 0.1355; better on 7 of 7 paths |
+| win LL: Diebold-Mariano (HLN) | context | fail | statistic -0.93, one-sided p = 0.181 (two-sided 0.363), 24 races |
+| win LL: block bootstrap (3 races) | context | fail | -0.0065 [-0.0190, +0.0076] |
+
+**Decision:** X3 Hedge stagewise does NOT pass the gate against B0 grid slot at 'pre' (failed: win LL: 95% CI on 2025 entirely below 0; podium LL: 95% CI on 2025 entirely below 0). Keep the incumbent; move the candidate to lab/.
+
+### Gate: X4 Hedge grid vs B0 grid slot (pre)
+
+| Check | Role | Result | Detail |
+|---|---|---|---|
+| win LL: 95% CI on 2025 entirely below 0 | required | fail | -0.0049 [-0.0171, +0.0083] over 24 races |
+| podium LL: 95% CI on 2025 entirely below 0 | required | fail | -0.0092 [-0.0245, +0.0073] over 24 races |
+| win LL: deflated p < 0.05 | context | fail | per-race score +0.149 over 24 races; the best of 1 useless tries would reach about +0.000 by luck; deflated p = 0.244 (required once >= 10 trials; now 1) |
+| win LL: CPCV median path better | required | pass | median 0.1171 vs 0.1355; better on 7 of 7 paths |
+| win LL: Diebold-Mariano (HLN) | context | fail | statistic -0.73, one-sided p = 0.236 (two-sided 0.472), 24 races |
+| win LL: block bootstrap (3 races) | context | fail | -0.0049 [-0.0175, +0.0088] |
+
+**Decision:** X4 Hedge grid does NOT pass the gate against B0 grid slot at 'pre' (failed: win LL: 95% CI on 2025 entirely below 0; podium LL: 95% CI on 2025 entirely below 0). Keep the incumbent; move the candidate to lab/.
+
 ### Gate: B1 logistic vs B0 grid slot (practice)
 
 | Check | Role | Result | Detail |
@@ -615,6 +691,58 @@ Required: the 95% paired-bootstrap CI of (candidate - B0) on 2025 entirely below
 | win LL: block bootstrap (3 races) | context | pass | -0.0634 [-0.0831, -0.0435] |
 
 **Decision:** V1 GARCH PASSES the gate against B0 grid slot at 'practice': every required check passed.
+
+### Gate: X1 M1sw+team vs B0 grid slot (practice)
+
+| Check | Role | Result | Detail |
+|---|---|---|---|
+| win LL: 95% CI on 2025 entirely below 0 | required | pass | -0.0782 [-0.1047, -0.0509] over 24 races |
+| podium LL: 95% CI on 2025 entirely below 0 | required | pass | -0.1696 [-0.2124, -0.1273] over 24 races |
+| win LL: deflated p < 0.05 | context | pass | per-race score +1.121 over 24 races; the best of 2 useless tries would reach about +0.108 by luck; deflated p = 0.000 (required once >= 10 trials; now 2) |
+| win LL: CPCV median path better | required | pass | median 0.1159 vs 0.1775; better on 7 of 7 paths |
+| win LL: Diebold-Mariano (HLN) | context | pass | statistic -5.49, one-sided p = 0.000 (two-sided 0.000), 24 races |
+| win LL: block bootstrap (3 races) | context | pass | -0.0782 [-0.1013, -0.0545] |
+
+**Decision:** X1 M1sw+team PASSES the gate against B0 grid slot at 'practice': every required check passed.
+
+### Gate: X2 M1sw+team+DNF vs B0 grid slot (practice)
+
+| Check | Role | Result | Detail |
+|---|---|---|---|
+| win LL: 95% CI on 2025 entirely below 0 | required | pass | -0.0785 [-0.1045, -0.0516] over 24 races |
+| podium LL: 95% CI on 2025 entirely below 0 | required | pass | -0.1699 [-0.2126, -0.1277] over 24 races |
+| win LL: deflated p < 0.05 | context | pass | per-race score +1.143 over 24 races; the best of 2 useless tries would reach about +0.108 by luck; deflated p = 0.000 (required once >= 10 trials; now 2) |
+| win LL: CPCV median path better | required | pass | median 0.1162 vs 0.1775; better on 7 of 7 paths |
+| win LL: Diebold-Mariano (HLN) | context | pass | statistic -5.60, one-sided p = 0.000 (two-sided 0.000), 24 races |
+| win LL: block bootstrap (3 races) | context | pass | -0.0785 [-0.1011, -0.0551] |
+
+**Decision:** X2 M1sw+team+DNF PASSES the gate against B0 grid slot at 'practice': every required check passed.
+
+### Gate: X3 Hedge stagewise vs B0 grid slot (practice)
+
+| Check | Role | Result | Detail |
+|---|---|---|---|
+| win LL: 95% CI on 2025 entirely below 0 | required | pass | -0.0741 [-0.1038, -0.0425] over 24 races |
+| podium LL: 95% CI on 2025 entirely below 0 | required | pass | -0.1620 [-0.2113, -0.1130] over 24 races |
+| win LL: deflated p < 0.05 | context | pass | per-race score +0.940 over 24 races; the best of 1 useless tries would reach about +0.000 by luck; deflated p = 0.001 (required once >= 10 trials; now 1) |
+| win LL: CPCV median path better | required | pass | median 0.1164 vs 0.1775; better on 7 of 7 paths |
+| win LL: Diebold-Mariano (HLN) | context | pass | statistic -4.60, one-sided p = 0.000 (two-sided 0.000), 24 races |
+| win LL: block bootstrap (3 races) | context | pass | -0.0741 [-0.0997, -0.0470] |
+
+**Decision:** X3 Hedge stagewise PASSES the gate against B0 grid slot at 'practice': every required check passed.
+
+### Gate: X4 Hedge grid vs B0 grid slot (practice)
+
+| Check | Role | Result | Detail |
+|---|---|---|---|
+| win LL: 95% CI on 2025 entirely below 0 | required | pass | -0.0736 [-0.1017, -0.0435] over 24 races |
+| podium LL: 95% CI on 2025 entirely below 0 | required | pass | -0.1559 [-0.2078, -0.1035] over 24 races |
+| win LL: deflated p < 0.05 | context | pass | per-race score +0.985 over 24 races; the best of 1 useless tries would reach about +0.000 by luck; deflated p = 0.001 (required once >= 10 trials; now 1) |
+| win LL: CPCV median path better | required | pass | median 0.1175 vs 0.1775; better on 7 of 7 paths |
+| win LL: Diebold-Mariano (HLN) | context | pass | statistic -4.83, one-sided p = 0.000 (two-sided 0.000), 24 races |
+| win LL: block bootstrap (3 races) | context | pass | -0.0736 [-0.0981, -0.0469] |
+
+**Decision:** X4 Hedge grid PASSES the gate against B0 grid slot at 'practice': every required check passed.
 
 ### Gate: POOL-linear B0+B1 vs B0 grid slot (quali)
 
@@ -889,6 +1017,58 @@ Required: the 95% paired-bootstrap CI of (candidate - B0) on 2025 entirely below
 
 **Decision:** V1 GARCH does NOT pass the gate against B0 grid slot at 'quali' (failed: win LL: 95% CI on 2025 entirely below 0; podium LL: 95% CI on 2025 entirely below 0; win LL: CPCV median path better). Keep the incumbent; move the candidate to lab/.
 
+### Gate: X1 M1sw+team vs B0 grid slot (quali)
+
+| Check | Role | Result | Detail |
+|---|---|---|---|
+| win LL: 95% CI on 2025 entirely below 0 | required | fail | +0.0041 [-0.0153, +0.0241] over 24 races |
+| podium LL: 95% CI on 2025 entirely below 0 | required | fail | -0.0029 [-0.0267, +0.0227] over 24 races |
+| win LL: deflated p < 0.05 | context | fail | per-race score -0.079 over 24 races; the best of 2 useless tries would reach about +0.108 by luck; deflated p = 0.814 (required once >= 10 trials; now 2) |
+| win LL: CPCV median path better | required | pass | median 0.1022 vs 0.1190; better on 7 of 7 paths |
+| win LL: Diebold-Mariano (HLN) | context | fail | statistic +0.39, one-sided p = 0.650 (two-sided 0.701), 24 races |
+| win LL: block bootstrap (3 races) | context | fail | +0.0041 [-0.0191, +0.0250] |
+
+**Decision:** X1 M1sw+team does NOT pass the gate against B0 grid slot at 'quali' (failed: win LL: 95% CI on 2025 entirely below 0; podium LL: 95% CI on 2025 entirely below 0). Keep the incumbent; move the candidate to lab/.
+
+### Gate: X2 M1sw+team+DNF vs B0 grid slot (quali)
+
+| Check | Role | Result | Detail |
+|---|---|---|---|
+| win LL: 95% CI on 2025 entirely below 0 | required | fail | +0.0044 [-0.0147, +0.0241] over 24 races |
+| podium LL: 95% CI on 2025 entirely below 0 | required | fail | -0.0030 [-0.0266, +0.0225] over 24 races |
+| win LL: deflated p < 0.05 | context | fail | per-race score -0.087 over 24 races; the best of 2 useless tries would reach about +0.108 by luck; deflated p = 0.824 (required once >= 10 trials; now 2) |
+| win LL: CPCV median path better | required | pass | median 0.1024 vs 0.1190; better on 7 of 7 paths |
+| win LL: Diebold-Mariano (HLN) | context | fail | statistic +0.43, one-sided p = 0.664 (two-sided 0.672), 24 races |
+| win LL: block bootstrap (3 races) | context | fail | +0.0044 [-0.0185, +0.0253] |
+
+**Decision:** X2 M1sw+team+DNF does NOT pass the gate against B0 grid slot at 'quali' (failed: win LL: 95% CI on 2025 entirely below 0; podium LL: 95% CI on 2025 entirely below 0). Keep the incumbent; move the candidate to lab/.
+
+### Gate: X3 Hedge stagewise vs B0 grid slot (quali)
+
+| Check | Role | Result | Detail |
+|---|---|---|---|
+| win LL: 95% CI on 2025 entirely below 0 | required | fail | +0.0051 [-0.0144, +0.0253] over 24 races |
+| podium LL: 95% CI on 2025 entirely below 0 | required | fail | -0.0007 [-0.0270, +0.0284] over 24 races |
+| win LL: deflated p < 0.05 | context | fail | per-race score -0.098 over 24 races; the best of 1 useless tries would reach about +0.000 by luck; deflated p = 0.682 (required once >= 10 trials; now 1) |
+| win LL: CPCV median path better | required | pass | median 0.1018 vs 0.1190; better on 7 of 7 paths |
+| win LL: Diebold-Mariano (HLN) | context | fail | statistic +0.48, one-sided p = 0.683 (two-sided 0.634), 24 races |
+| win LL: block bootstrap (3 races) | context | fail | +0.0051 [-0.0180, +0.0264] |
+
+**Decision:** X3 Hedge stagewise does NOT pass the gate against B0 grid slot at 'quali' (failed: win LL: 95% CI on 2025 entirely below 0; podium LL: 95% CI on 2025 entirely below 0). Keep the incumbent; move the candidate to lab/.
+
+### Gate: X4 Hedge grid vs B0 grid slot (quali)
+
+| Check | Role | Result | Detail |
+|---|---|---|---|
+| win LL: 95% CI on 2025 entirely below 0 | required | fail | +0.0058 [-0.0127, +0.0248] over 24 races |
+| podium LL: 95% CI on 2025 entirely below 0 | required | fail | +0.0036 [-0.0251, +0.0356] over 24 races |
+| win LL: deflated p < 0.05 | context | fail | per-race score -0.120 over 24 races; the best of 1 useless tries would reach about +0.000 by luck; deflated p = 0.716 (required once >= 10 trials; now 1) |
+| win LL: CPCV median path better | required | pass | median 0.1028 vs 0.1190; better on 7 of 7 paths |
+| win LL: Diebold-Mariano (HLN) | context | fail | statistic +0.59, one-sided p = 0.719 (two-sided 0.562), 24 races |
+| win LL: block bootstrap (3 races) | context | fail | +0.0058 [-0.0163, +0.0264] |
+
+**Decision:** X4 Hedge grid does NOT pass the gate against B0 grid slot at 'quali' (failed: win LL: 95% CI on 2025 entirely below 0; podium LL: 95% CI on 2025 entirely below 0). Keep the incumbent; move the candidate to lab/.
+
 ## Multiple testing
 
 ### Trials per family (distinct configurations, from reports/experiments.csv)
@@ -943,6 +1123,18 @@ Required: the 95% paired-bootstrap CI of (candidate - B0) on 2025 entirely below
 | V1 | practice | 1 |
 | V1 | pre | 1 |
 | V1 | quali | 1 |
+| X1 | practice | 2 |
+| X1 | pre | 2 |
+| X1 | quali | 2 |
+| X2 | practice | 2 |
+| X2 | pre | 2 |
+| X2 | quali | 2 |
+| X3 | practice | 1 |
+| X3 | pre | 1 |
+| X3 | quali | 1 |
+| X4 | practice | 1 |
+| X4 | pre | 1 |
+| X4 | quali | 1 |
 | pool | quali | 12 |
 | stagewise PL | practice | 4 |
 | stagewise PL | pre | 4 |
@@ -971,8 +1163,8 @@ p = one-sided paired-bootstrap p-value (win LL, 2025) that the candidate is bett
 | pre | M1 strength | 0.5655 | 1.0000 | no |
 | pre | M1-pure strength | 0.9923 | 1.0000 | no |
 | pre | M3 simulator | 0.9931 | 1.0000 | no |
-| pre | B1 stagewise | 0.1945 | 0.5630 | no |
-| pre | M1 stagewise | 0.0440 | 0.1344 | no |
+| pre | B1 stagewise | 0.1945 | 0.5012 | no |
+| pre | M1 stagewise | 0.0440 | 0.1334 | no |
 | pre | M4 Bayesian | 0.9022 | 1.0000 | no |
 | pre | D1 reliability | 0.6124 | 1.0000 | no |
 | pre | E1 Hedge | 0.6443 | 1.0000 | no |
@@ -981,8 +1173,12 @@ p = one-sided paired-bootstrap p-value (win LL, 2025) that the candidate is bett
 | pre | PF1 particle | 0.7456 | 1.0000 | no |
 | pre | R1 Glicko-2 | 0.6351 | 1.0000 | no |
 | pre | S1 circuit EB | 0.7268 | 1.0000 | no |
-| pre | T1 Thurstone | 0.2619 | 0.7202 | no |
+| pre | T1 Thurstone | 0.2619 | 0.6266 | no |
 | pre | V1 GARCH | 0.6763 | 1.0000 | no |
+| pre | X1 M1sw+team | 0.0538 | 0.1502 | no |
+| pre | X2 M1sw+team+DNF | 0.0458 | 0.1334 | no |
+| pre | X3 Hedge stagewise | 0.1717 | 0.4601 | no |
+| pre | X4 Hedge grid | 0.2249 | 0.5580 | no |
 | practice | B1 logistic | 0.0001 | 0.0003 | discovery |
 | practice | B2 LightGBM | 0.0001 | 0.0003 | discovery |
 | practice | M1 strength | 0.0001 | 0.0003 | discovery |
@@ -1000,6 +1196,10 @@ p = one-sided paired-bootstrap p-value (win LL, 2025) that the candidate is bett
 | practice | S1 circuit EB | 0.0001 | 0.0003 | discovery |
 | practice | T1 Thurstone | 0.0001 | 0.0003 | discovery |
 | practice | V1 GARCH | 0.0001 | 0.0003 | discovery |
+| practice | X1 M1sw+team | 0.0001 | 0.0003 | discovery |
+| practice | X2 M1sw+team+DNF | 0.0001 | 0.0003 | discovery |
+| practice | X3 Hedge stagewise | 0.0001 | 0.0003 | discovery |
+| practice | X4 Hedge grid | 0.0001 | 0.0003 | discovery |
 | quali | POOL-linear B0+B1 | 0.9795 | 1.0000 | no |
 | quali | POOL-log B0+B1 | 0.9754 | 1.0000 | no |
 | quali | POOL-linear B0+M1 | 0.9829 | 1.0000 | no |
@@ -1021,6 +1221,10 @@ p = one-sided paired-bootstrap p-value (win LL, 2025) that the candidate is bett
 | quali | S1 circuit EB | 0.9989 | 1.0000 | no |
 | quali | T1 Thurstone | 0.7367 | 1.0000 | no |
 | quali | V1 GARCH | 0.9989 | 1.0000 | no |
+| quali | X1 M1sw+team | 0.6661 | 1.0000 | no |
+| quali | X2 M1sw+team+DNF | 0.6800 | 1.0000 | no |
+| quali | X3 Hedge stagewise | 0.6968 | 1.0000 | no |
+| quali | X4 Hedge grid | 0.7352 | 1.0000 | no |
 
 ## Why B1 / M1 lose to the grid on the winner (after qualifying)
 
@@ -1057,31 +1261,19 @@ Re-check: R1 Glicko-2 passes gate_v2 against B0 at 'practice'; worth a dedicated
 Re-check: S1 circuit EB passes gate_v2 against B0 at 'practice'; worth a dedicated phase before any config change.
 Re-check: T1 Thurstone passes gate_v2 against B0 at 'practice'; worth a dedicated phase before any config change.
 Re-check: V1 GARCH passes gate_v2 against B0 at 'practice'; worth a dedicated phase before any config change.
+Re-check: X1 M1sw+team passes gate_v2 against B0 at 'practice'; worth a dedicated phase before any config change.
+Re-check: X2 M1sw+team+DNF passes gate_v2 against B0 at 'practice'; worth a dedicated phase before any config change.
+Re-check: X3 Hedge stagewise passes gate_v2 against B0 at 'practice'; worth a dedicated phase before any config change.
+Re-check: X4 Hedge grid passes gate_v2 against B0 at 'practice'; worth a dedicated phase before any config change.
 
 ## Run times (last validation run, this machine)
 
 | validation | model | seconds |
 |---|---|---|
-| cpcv | B0 grid slot | 116 |
-| cpcv | B1 logistic | 376 |
-| cpcv | B1 stagewise | 261 |
-| cpcv | B2 LightGBM | 729 |
-| cpcv | D1 reliability | 91 |
-| cpcv | E1 Hedge | 639 |
-| cpcv | G1 GP pace | 144 |
-| cpcv | H1 HMM regime | 119 |
-| cpcv | M1 stagewise | 3572 |
-| cpcv | M1 strength | 5785 |
-| cpcv | M4 Bayesian | 1613 |
-| cpcv | PF1 particle | 142 |
-| cpcv | POOL-linear B0+B1 | 164 |
-| cpcv | POOL-linear B0+M1 | 935 |
-| cpcv | POOL-log B0+B1 | 168 |
-| cpcv | POOL-log B0+M1 | 206 |
-| cpcv | R1 Glicko-2 | 121 |
-| cpcv | S1 circuit EB | 121 |
-| cpcv | T1 Thurstone | 198 |
-| cpcv | V1 GARCH | 128 |
-| walk_forward | all | 2953 |
-Total: 309.7 min.
+| cpcv | X1 M1sw+team | 3265 |
+| cpcv | X2 M1sw+team+DNF | 3113 |
+| cpcv | X3 Hedge stagewise | 5420 |
+| cpcv | X4 Hedge grid | 4854 |
+| walk_forward | all | 5056 |
+Total: 361.8 min.
 
