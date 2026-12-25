@@ -1,25 +1,49 @@
 moment,model,validation,embargo,seconds
-practice,all,walk_forward,,522.4
-practice,K1 stack M1ext+slot,cpcv,10.0,1219.2
-pre,all,walk_forward,,882.4
-pre,K1 stack M1ext+slot,cpcv,10.0,2043.1
-quali,all,walk_forward,,887.8
-quali,K1 stack M1ext+slot,cpcv,10.0,2050.6
-practice,all,walk_forward,,530.2
-practice,K2 stack M1ext2+slot,cpcv,10.0,1275.8
-pre,all,walk_forward,,676.6
-pre,K2 stack M1ext2+slot,cpcv,10.0,1602.3
-quali,all,walk_forward,,887.9
-quali,K2 stack M1ext2+slot,cpcv,10.0,2082.7
-practice,all,walk_forward,,375.1
-practice,K3 stack M1+B1+slot,cpcv,10.0,895.9
-pre,all,walk_forward,,549.7
-pre,K3 stack M1+B1+slot,cpcv,10.0,1295.3
-quali,all,walk_forward,,652.1
-quali,K3 stack M1+B1+slot,cpcv,10.0,1502.3
-practice,all,walk_forward,,442.2
-practice,K4 stack M1+slot fine,cpcv,10.0,1021.0
-pre,all,walk_forward,,817.2
-pre,K4 stack M1+slot fine,cpcv,10.0,2073.9
-quali,all,walk_forward,,395.3
-quali,K4 stack M1+slot fine,cpcv,10.0,931.8
+practice,all,walk_forward,,0.5
+practice,B0 grid slot,cpcv,10.0,7.9
+pre,all,walk_forward,,0.5
+pre,B0 grid slot,cpcv,10.0,7.6
+quali,all,walk_forward,,0.5
+quali,B0 grid slot,cpcv,10.0,7.6
+practice,all,walk_forward,,209.4
+practice,F1 M1sw+ext,cpcv,10.0,1023.4
+pre,all,walk_forward,,134.2
+pre,F1 M1sw+ext,cpcv,10.0,654.3
+quali,all,walk_forward,,212.1
+quali,F1 M1sw+ext,cpcv,10.0,1037.0
+practice,all,walk_forward,,35.6
+practice,F3 T1+ext,cpcv,10.0,67.6
+pre,all,walk_forward,,29.5
+pre,F3 T1+ext,cpcv,10.0,60.0
+quali,all,walk_forward,,22.3
+quali,F3 T1+ext,cpcv,10.0,47.3
+practice,all,walk_forward,,883.8
+practice,K1 stack M1ext+slot,cpcv,10.0,2058.3
+pre,all,walk_forward,,524.5
+pre,K1 stack M1ext+slot,cpcv,10.0,1259.9
+quali,all,walk_forward,,555.8
+quali,K1 stack M1ext+slot,cpcv,10.0,1305.9
+practice,all,walk_forward,,536.2
+practice,L1 stack M1ext+B1ext+slot,cpcv,10.0,1268.2
+pre,all,walk_forward,,361.4
+pre,L1 stack M1ext+B1ext+slot,cpcv,10.0,817.0
+quali,all,walk_forward,,532.7
+quali,L1 stack M1ext+B1ext+slot,cpcv,10.0,1267.3
+practice,all,walk_forward,,404.1
+practice,L2 K1 fine,cpcv,10.0,902.9
+pre,all,walk_forward,,896.1
+pre,L2 K1 fine,cpcv,10.0,2104.8
+quali,all,walk_forward,,887.7
+quali,L2 K1 fine,cpcv,10.0,2091.6
+practice,all,walk_forward,,274.1
+practice,L3 T1 on K1 stack,cpcv,10.0,552.9
+pre,all,walk_forward,,214.0
+pre,L3 T1 on K1 stack,cpcv,10.0,470.3
+quali,all,walk_forward,,507.7
+quali,L3 T1 on K1 stack,cpcv,10.0,1106.2
+practice,all,walk_forward,,241.8
+practice,M1 stagewise,cpcv,10.0,1197.5
+pre,all,walk_forward,,357.3
+pre,M1 stagewise,cpcv,10.0,1659.0
+quali,all,walk_forward,,143.7
+quali,M1 stagewise,cpcv,10.0,691.3
