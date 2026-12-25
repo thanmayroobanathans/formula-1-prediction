@@ -161,7 +161,17 @@ def model_factories(n_seeds: int, extra: dict[str, Any] | None = None
             "G3 LGBM+ext2": lambda: _named(LightGBMRanker(**_tuned("B2 LightGBM"), extended=2),
                                             "G3 LGBM+ext2"),
             "G4 T1+ext2": lambda: ThurstoneModel(lambda: LogisticModel(extended=2),
-                                                 name="G4 T1+ext2")}
+                                                 name="G4 T1+ext2"),
+            # cross-target round 5: build on X8 (M1 + slot scores stacked, stagewise)
+            "K1 stack M1ext+slot": lambda: StagewiseModel(lambda: StackedScores(
+                (lambda: StrengthModel(extended=1), SlotScores)), "K1 stack M1ext+slot"),
+            "K2 stack M1ext2+slot": lambda: StagewiseModel(lambda: StackedScores(
+                (lambda: StrengthModel(extended=2), SlotScores)), "K2 stack M1ext2+slot"),
+            "K3 stack M1+B1+slot": lambda: StagewiseModel(lambda: StackedScores(
+                (StrengthModel, LogisticModel, SlotScores)), "K3 stack M1+B1+slot"),
+            "K4 stack M1+slot fine": lambda: StagewiseModel(
+                lambda: StackedScores((StrengthModel, SlotScores)), "K4 stack M1+slot fine",
+                stages=FINE_STAGES)}
 
 
 class FinalPipeline:

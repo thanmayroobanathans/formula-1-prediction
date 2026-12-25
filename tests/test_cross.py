@@ -105,7 +105,9 @@ def test_extended_features_use_only_earlier_races():
     assert "grid_log" not in feature_columns("pre", extended=True)
 
 
-@pytest.mark.parametrize("name", ["F1 M1sw+ext", "F2 B1sw+ext", "F3 T1+ext", "F4 stack ext"])
+@pytest.mark.parametrize("name", ["F1 M1sw+ext", "F2 B1sw+ext", "F3 T1+ext", "F4 stack ext",
+                                  "K1 stack M1ext+slot", "K2 stack M1ext2+slot",
+                                  "K3 stack M1+B1+slot", "K4 stack M1+slot fine"])
 def test_extended_models_run(data, name):
     rows = data[data["Moment"] == "quali"]
     last = rows["RaceId"].max()
