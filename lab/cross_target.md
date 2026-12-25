@@ -39,3 +39,34 @@ champion. Before the weekend and after practice the gains are 0.0001-0.0003: noi
 Why it works: M1 knows form and car pace, the slot score knows the starting order, and
 the stack learns the mix; the stagewise temperatures then sharpen the front.
 
+## Rounds 3 and 4 (train run 51788078180) and round 5 (51793357928)
+
+| Model | pre WF 2025 | pre CPCV | practice WF 2025 | practice CPCV | quali WF 2025 | quali CPCV |
+|---|---|---|---|---|---|---|
+| Champion | 0.1272 (M1 sw) | 0.1159 | 0.1267 (M1 sw) | 0.1157 | 0.0960 (B0 grid) | 0.1189 |
+| F1 M1 sw + features L1 | 0.1228 | 0.1139 | **0.1223** | 0.1138 | 0.0850 | 0.0998 |
+| F2 B1 sw + L1 | 0.1256 | 0.1141 | 0.1252 | 0.1140 | 0.0853 | 0.1005 |
+| F3 T1 + L1 | 0.1277 | 0.1168 | 0.1273 | 0.1167 | **0.0822** | 0.1026 |
+| F4 stack M1+B1, L1 | 0.1228 | 0.1138 | 0.1224 | **0.1137** | 0.0850 | 0.0998 |
+| G1 M1 sw + L2 | 0.1239 | 0.1162 | 0.1236 | 0.1160 | 0.0879 | 0.1017 |
+| G2 B1 sw + L2 | 0.1287 | 0.1160 | 0.1285 | 0.1159 | 0.0886 | 0.1023 |
+| G3 LightGBM + L2 | 0.1559 | 0.1458 | 0.1547 | 0.1455 | 0.1259 | 0.1292 |
+| G4 T1 + L2 | 0.1302 | 0.1180 | 0.1294 | 0.1188 | 0.0875 | 0.1042 |
+| **K1 stack M1 L1 + slot** | **0.1226** | **0.1136** | **0.1223** | 0.1141 | 0.0853 | **0.0996** |
+| K2 stack M1 L2 + slot | 0.1235 | 0.1156 | 0.1237 | 0.1163 | 0.0882 | 0.1016 |
+| K3 stack M1+B1+slot | 0.1269 | 0.1158 | 0.1267 | 0.1161 | 0.0895 | 0.0989 |
+| K4 X8 with six stages | 0.1269 | 0.1158 | 0.1266 | 0.1162 | 0.0896 | 0.0988 |
+
+- **The level-1 features are the biggest gain of the whole project so far**: about
+  -0.0045 win LL before the weekend and after practice (0.1272 -> 0.1226) and -0.011
+  after qualifying (0.0960 -> 0.0850), on both validations.
+- Level 2 (places gained, consistency, season share, title gap, grid x passing) makes
+  things worse than level 1 alone: too many weak columns for ~200 training races.
+- LightGBM ranks far behind (0.156): the trees overfit at this data size.
+- Gate not run: rounds 3+ use a rebuilt dataset (new columns, new data hash), so the
+  B0 and M1 runs logged on the old dataset cannot be paired with them. Round 6 re-runs
+  B0 grid slot and M1 stagewise on the same dataset so gate_v2 can judge K1/F1/F3.
+
+## Round 6 (queued)
+References B0 grid slot and M1 stagewise on the new dataset; L1 stack of M1 L1 + B1 L1 +
+slot; L2 K1 with six stages; L3 T1 Thurstonian noise on the K1 stack.

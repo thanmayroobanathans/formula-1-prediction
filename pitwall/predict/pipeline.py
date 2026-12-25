@@ -171,7 +171,16 @@ def model_factories(n_seeds: int, extra: dict[str, Any] | None = None
                 (StrengthModel, LogisticModel, SlotScores)), "K3 stack M1+B1+slot"),
             "K4 stack M1+slot fine": lambda: StagewiseModel(
                 lambda: StackedScores((StrengthModel, SlotScores)), "K4 stack M1+slot fine",
-                stages=FINE_STAGES)}
+                stages=FINE_STAGES),
+            # cross-target round 6: around K1 (feature level 1 + slot stack, the best so far)
+            "L1 stack M1ext+B1ext+slot": lambda: StagewiseModel(lambda: StackedScores(
+                (lambda: StrengthModel(extended=1), lambda: LogisticModel(extended=1),
+                 SlotScores)), "L1 stack M1ext+B1ext+slot"),
+            "L2 K1 fine": lambda: StagewiseModel(lambda: StackedScores(
+                (lambda: StrengthModel(extended=1), SlotScores)), "L2 K1 fine",
+                stages=FINE_STAGES),
+            "L3 T1 on K1 stack": lambda: ThurstoneModel(lambda: StackedScores(
+                (lambda: StrengthModel(extended=1), SlotScores)), name="L3 T1 on K1 stack")}
 
 
 class FinalPipeline:
