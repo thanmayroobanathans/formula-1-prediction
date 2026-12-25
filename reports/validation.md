@@ -1,6 +1,6 @@
 # pitwall validation (Phase 15)
 
-Generated 2026-12-25 (git f2073d7). Data fingerprint(s): 068b0bc501f2, 1264e0ce8cbb, 1b99ba66e3d5, 40e791bea0de, 5ea64a7fcd96, 6f091d0bcf72, 857515c02cf8, 9b8652b5d9d6, a96f44977aff, cc48b6836798, ee773045a21c, ee9b3a315966. 2026 is never used.
+Generated 2026-12-25 (git fc6d746). Data fingerprint(s): 068b0bc501f2, 1264e0ce8cbb, 1b99ba66e3d5, 40e791bea0de, 5ea64a7fcd96, 6f091d0bcf72, 857515c02cf8, 9b8652b5d9d6, a96f44977aff, cc48b6836798, ee773045a21c, ee9b3a315966. 2026 is never used.
 
 - **Walk-forward** (primary, time-honest): every race of 2024-2025 predicted by models trained only on earlier races. The gate season is 2025.
 - **CPCV** (robustness check): races 2018-2025 in 8 time blocks, every pair of blocks as test (28 splits), 10-race embargo after each test block, assembled into 7 full backtest paths. Log loss = binary log loss over driver rows.
@@ -18,6 +18,10 @@ Generated 2026-12-25 (git f2073d7). Data fingerprint(s): 068b0bc501f2, 1264e0ce8
 | G2 B1sw+ext2 | 0.1381 | 0.1287 | 0.1160 | 0.1148 | 0.1160 | 0.1172 | 0.2550 | 0.2530 | 0.2552 | 0.2569 |
 | G3 LGBM+ext2 | 0.1566 | 0.1559 | 0.1458 | 0.1438 | 0.1467 | 0.1478 | 0.3061 | 0.3027 | 0.3068 | 0.3090 |
 | G4 T1+ext2 | 0.1404 | 0.1302 | 0.1180 | 0.1166 | 0.1178 | 0.1198 | 0.2549 | 0.2523 | 0.2560 | 0.2572 |
+| K1 stack M1ext+slot | 0.1320 | 0.1226 | 0.1136 | 0.1129 | 0.1134 | 0.1149 | 0.2568 | 0.2545 | 0.2564 | 0.2606 |
+| K2 stack M1ext2+slot | 0.1353 | 0.1235 | 0.1156 | 0.1145 | 0.1156 | 0.1171 | 0.2557 | 0.2531 | 0.2555 | 0.2594 |
+| K3 stack M1+B1+slot | 0.1339 | 0.1269 | 0.1158 | 0.1148 | 0.1156 | 0.1175 | 0.2589 | 0.2563 | 0.2586 | 0.2624 |
+| K4 stack M1+slot fine | 0.1340 | 0.1269 | 0.1158 | 0.1148 | 0.1156 | 0.1174 | 0.2590 | 0.2564 | 0.2587 | 0.2625 |
 
 ![CPCV paths, pre](validation_cpcv_pre.png)
 
@@ -33,6 +37,10 @@ Generated 2026-12-25 (git f2073d7). Data fingerprint(s): 068b0bc501f2, 1264e0ce8
 | G2 B1sw+ext2 | 0.1383 | 0.1285 | 0.1159 | 0.1147 | 0.1160 | 0.1171 | 0.2551 | 0.2531 | 0.2552 | 0.2570 |
 | G3 LGBM+ext2 | 0.1554 | 0.1547 | 0.1455 | 0.1423 | 0.1468 | 0.1475 | 0.3058 | 0.2994 | 0.3072 | 0.3098 |
 | G4 T1+ext2 | 0.1394 | 0.1294 | 0.1188 | 0.1166 | 0.1178 | 0.1222 | 0.2558 | 0.2523 | 0.2566 | 0.2589 |
+| K1 stack M1ext+slot | 0.1329 | 0.1223 | 0.1141 | 0.1133 | 0.1139 | 0.1155 | 0.2576 | 0.2547 | 0.2570 | 0.2620 |
+| K2 stack M1ext2+slot | 0.1363 | 0.1237 | 0.1163 | 0.1151 | 0.1161 | 0.1182 | 0.2566 | 0.2534 | 0.2561 | 0.2608 |
+| K3 stack M1+B1+slot | 0.1350 | 0.1267 | 0.1161 | 0.1148 | 0.1160 | 0.1180 | 0.2594 | 0.2562 | 0.2591 | 0.2633 |
+| K4 stack M1+slot fine | 0.1349 | 0.1266 | 0.1162 | 0.1149 | 0.1161 | 0.1181 | 0.2598 | 0.2565 | 0.2594 | 0.2640 |
 
 ![CPCV paths, practice](validation_cpcv_practice.png)
 
@@ -48,6 +56,10 @@ Generated 2026-12-25 (git f2073d7). Data fingerprint(s): 068b0bc501f2, 1264e0ce8
 | G2 B1sw+ext2 | 0.1111 | 0.0886 | 0.1023 | 0.1001 | 0.1029 | 0.1039 | 0.2200 | 0.2187 | 0.2203 | 0.2210 |
 | G3 LGBM+ext2 | 0.1321 | 0.1259 | 0.1292 | 0.1254 | 0.1297 | 0.1314 | 0.2712 | 0.2664 | 0.2717 | 0.2752 |
 | G4 T1+ext2 | 0.1137 | 0.0875 | 0.1042 | 0.1013 | 0.1032 | 0.1075 | 0.2200 | 0.2181 | 0.2191 | 0.2235 |
+| K1 stack M1ext+slot | 0.1064 | 0.0853 | 0.0996 | 0.0984 | 0.0997 | 0.1005 | 0.2194 | 0.2177 | 0.2193 | 0.2210 |
+| K2 stack M1ext2+slot | 0.1099 | 0.0882 | 0.1016 | 0.0998 | 0.1020 | 0.1030 | 0.2192 | 0.2176 | 0.2196 | 0.2205 |
+| K3 stack M1+B1+slot | 0.1078 | 0.0895 | 0.0989 | 0.0985 | 0.0987 | 0.0997 | 0.2163 | 0.2151 | 0.2166 | 0.2173 |
+| K4 stack M1+slot fine | 0.1078 | 0.0896 | 0.0988 | 0.0984 | 0.0986 | 0.0995 | 0.2163 | 0.2152 | 0.2165 | 0.2173 |
 
 ![CPCV paths, quali](validation_cpcv_quali.png)
 
@@ -132,6 +144,18 @@ No gate could be run (no matching experiments).
 | H1 | practice | 1 |
 | H1 | pre | 1 |
 | H1 | quali | 1 |
+| K1 | practice | 2 |
+| K1 | pre | 2 |
+| K1 | quali | 2 |
+| K2 | practice | 2 |
+| K2 | pre | 2 |
+| K2 | quali | 2 |
+| K3 | practice | 2 |
+| K3 | pre | 2 |
+| K3 | quali | 2 |
+| K4 | practice | 2 |
+| K4 | pre | 2 |
+| K4 | quali | 2 |
 | M1 | practice | 2 |
 | M1 | pre | 2 |
 | M1 | quali | 2 |
@@ -228,14 +252,10 @@ No pool was gated.
 
 | validation | model | seconds |
 |---|---|---|
-| cpcv | F1 M1sw+ext | 2465 |
-| cpcv | F2 B1sw+ext | 255 |
-| cpcv | F3 T1+ext | 191 |
-| cpcv | F4 stack ext | 5361 |
-| cpcv | G1 M1sw+ext2 | 2899 |
-| cpcv | G2 B1sw+ext2 | 237 |
-| cpcv | G3 LGBM+ext2 | 163 |
-| cpcv | G4 T1+ext2 | 239 |
-| walk_forward | all | 3761 |
-Total: 259.5 min.
+| cpcv | K1 stack M1ext+slot | 5313 |
+| cpcv | K2 stack M1ext2+slot | 4961 |
+| cpcv | K3 stack M1+B1+slot | 3694 |
+| cpcv | K4 stack M1+slot fine | 4027 |
+| walk_forward | all | 7619 |
+Total: 426.9 min.
 
