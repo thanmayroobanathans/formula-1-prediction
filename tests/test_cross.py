@@ -54,3 +54,24 @@ def test_cross_models_are_registered():
     names = model_factories(1)
     for n in ("X1 M1sw+team", "X2 M1sw+team+DNF", "X3 Hedge stagewise", "X4 Hedge grid"):
         assert n in names
+
+
+@pytest.mark.parametrize("name", ["X5 M1sw fine", "X6 stack M1+B1", "X7 slot sw",
+                                  "X8 stack M1+slot"])
+@pytest.mark.parametrize("moment", ["pre", "quali"])
+def test_round2_models_predict_valid_tables(data, name, moment):
+    rows = data[data["Moment"] == moment]
+    last = rows["RaceId"].max()
+    train, race = rows[rows["RaceId"] != last], rows[rows["RaceId"] == last].drop(columns=["Finish"])
+    model = model_factories(1)[name]().fit(train)
+    check_consistency(model.predict(race))
+    assert model.params()["stages"]
+
+
+def test_stacked_scores_report_their_weights(data):
+    from pitwall.predict.models.cross import SlotScores, StackedScores
+    rows = data[data["Moment"] == "quali"]
+    stack = StackedScores((LogisticModel, SlotScores)).fit(rows)
+    assert len(stack.params()["weights"]) == 2
+    s = stack.race_scores(rows[rows["RaceId"] == rows["RaceId"].max()])
+    assert s.spread is None and ((s.p_dnf > 0) & (s.p_dnf < 1)).all()

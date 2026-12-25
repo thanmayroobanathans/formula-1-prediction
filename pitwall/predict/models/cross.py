@@ -21,6 +21,7 @@ import numpy as np
 import pandas as pd
 
 from .base import DEFAULT_STAGES, N_SIMS, prediction_frame, simulate_positions_staged
+from .logistic import LogisticModel
 from .reliability import ReliabilityModel
 from .stagewise import FOLDS, StagewiseModel
 from .thurstone import race_loglik
@@ -96,3 +97,84 @@ class StagewiseTeamModel(StagewiseModel):
             s.scale * np.asarray(s.scores, float), p_dnf, self.n_sims, rng, self.multipliers_,
             self.stages, spread, teams=race["TeamId"].to_numpy(), team_sd=self.team_sd_)
         return prediction_frame(race, positions, p_dnf)
+
+
+# ---------- round 2: stacked scores, slot scores, finer stages ----------
+
+class SlotScores:
+    """B0's ordering as a score model: score = -log(slot), one weight fitted by linear
+    Plackett-Luce, P(DNF) from the empirical-Bayes reliability tables (D1)."""
+
+    name = "slot score"
+
+    def __init__(self, l2: float = 1.0) -> None:
+        self.l2 = l2
+
+    def params(self) -> dict[str, Any]:
+        return {"l2": self.l2}
+
+    def _feature(self, rows: pd.DataFrame) -> np.ndarray:
+        from .grid import slots   # local: grid imports base, like this module
+        return -np.log(slots(rows, self.moment_).astype(float))[:, None]
+
+    def fit(self, train: pd.DataFrame) -> SlotScores:
+        from .base import moment_of
+        from .logistic import fit_linear_plackett_luce
+        self.moment_ = moment_of(train)
+        self.weights_ = fit_linear_plackett_luce(
+            self._feature(train), train["RaceId"].to_numpy(), train["Finish"].to_numpy(float),
+            self.l2)
+        self.dnf_ = ReliabilityModel(LogisticModel).fit(train)
+        return self
+
+    def race_scores(self, race: pd.DataFrame) -> Any:
+        from .base import RaceScores
+        return RaceScores(self._feature(race) @ self.weights_, None, self.dnf_.p_dnf(race), 1.0)
+
+
+class StackedScores:
+    """Several score models' (scaled) scores as features of one linear Plackett-Luce:
+    the stack learns how much to trust each. Spreads add in quadrature."""
+
+    name = "stacked scores"
+
+    def __init__(self, bases: tuple[Callable[[], Any], ...], l2: float = 1.0) -> None:
+        self.bases, self.l2 = tuple(bases), l2
+
+    def params(self) -> dict[str, Any]:
+        out: dict[str, Any] = {"l2": self.l2, "bases": [b().name for b in self.bases]}
+        if hasattr(self, "weights_"):
+            out["weights"] = [round(float(w), 4) for w in self.weights_]
+        return out
+
+    def _matrix(self, race: pd.DataFrame) -> tuple[np.ndarray, list[Any]]:
+        parts = [m.race_scores(race) for m in self.models_]
+        cols = [s.scale * np.asarray(s.scores, float) for s in parts]
+        return np.column_stack(cols), parts
+
+    def fit(self, train: pd.DataFrame) -> StackedScores:
+        from .logistic import fit_linear_plackett_luce
+        self.models_ = [b().fit(train) for b in self.bases]
+        blocks, ids, fin = [], [], []
+        for race_id, race in train.groupby("RaceId", sort=False):
+            blocks.append(self._matrix(race)[0])
+            ids.append(np.full(len(race), race_id))
+            fin.append(race["Finish"].to_numpy(float))
+        self.weights_ = fit_linear_plackett_luce(np.vstack(blocks), np.concatenate(ids),
+                                                 np.concatenate(fin), self.l2)
+        return self
+
+    def race_scores(self, race: pd.DataFrame) -> Any:
+        from .base import RaceScores
+        x, parts = self._matrix(race)
+        spread2 = np.zeros(len(race))
+        has_spread = False
+        for w, s in zip(self.weights_, parts):
+            if s.spread is not None:
+                has_spread = True
+                spread2 += (w * s.scale * np.asarray(s.spread, float)) ** 2
+        p_dnf = np.mean([np.asarray(s.p_dnf, float) for s in parts], axis=0)
+        return RaceScores(x @ self.weights_, np.sqrt(spread2) if has_spread else None, p_dnf, 1.0)
+
+
+FINE_STAGES = (1, 2, 3, 6, 10)   # 1st | 2nd | 3rd | 4th-6th | 7th-10th | 11th+

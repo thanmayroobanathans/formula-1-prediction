@@ -29,7 +29,8 @@ FAST_MODELS = ["B0 grid slot", "B1 logistic", "M1 strength"]
 NEW_MODELS = ["H1 HMM regime", "R1 Glicko-2", "G1 GP pace", "PF1 particle", "T1 Thurstone",
               "E1 Hedge", "D1 reliability", "S1 circuit EB", "V1 GARCH",
               # cross-target combinations
-              "X1 M1sw+team", "X2 M1sw+team+DNF", "X3 Hedge stagewise", "X4 Hedge grid"]
+              "X1 M1sw+team", "X2 M1sw+team+DNF", "X3 Hedge stagewise", "X4 Hedge grid",
+              "X5 M1sw fine", "X6 stack M1+B1", "X7 slot sw", "X8 stack M1+slot"]
 DEFAULT_EMBARGO = 10  # = predict.validation.DEFAULT_EMBARGO (not imported: keeps --help fast)
 
 
