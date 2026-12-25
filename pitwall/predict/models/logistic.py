@@ -57,7 +57,8 @@ class LogisticModel:
     name = "B1 logistic"
 
     def __init__(self, l2: float = 1.0, dnf_c: float = 0.5, n_sims: int = N_SIMS,
-                 seed: int = 0) -> None:
+                 seed: int = 0, extended: bool = False) -> None:
+        self.extended = extended  # cross-target: + EXTENDED features
         self.l2 = l2          # L2 penalty on the ranking weights (bigger = more cautious)
         self.dnf_c = dnf_c    # inverse L2 strength of the DNF logistic regression
         self.n_sims = n_sims
@@ -65,14 +66,15 @@ class LogisticModel:
 
     def params(self) -> dict[str, Any]:
         """Settings logged with each experiment."""
-        return {"l2": self.l2, "dnf_c": self.dnf_c, "n_sims": self.n_sims, "seed": self.seed}
+        out = {"l2": self.l2, "dnf_c": self.dnf_c, "n_sims": self.n_sims, "seed": self.seed}
+        return {**out, "extended": True} if self.extended else out
 
     def fit(self, train: pd.DataFrame) -> LogisticModel:
         """Standardise, fit the ranking weights, then the DNF model."""
         preprocessing = require("sklearn.preprocessing", "B1 LogisticModel")
         linear = require("sklearn.linear_model", "B1 LogisticModel")
         self.moment_ = moment_of(train)
-        self.features_ = features_of(train)
+        self.features_ = features_of(train, self.extended)
         raw = design_matrix(train, self.features_)
         self.scaler_ = preprocessing.StandardScaler().fit(raw)
         z = standardise(self.scaler_, raw)

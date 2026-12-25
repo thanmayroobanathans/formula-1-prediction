@@ -55,9 +55,11 @@ def moment_of(rows: pd.DataFrame) -> str:
     return str(moments[0])
 
 
-def features_of(rows: pd.DataFrame) -> list[str]:
-    """Feature columns allowed at these rows' moment."""
-    return feature_columns(moment_of(rows))
+def features_of(rows: pd.DataFrame, extended: bool = False) -> list[str]:
+    """Feature columns allowed at these rows' moment (extended: + the cross-target set,
+    only the columns the rows actually have)."""
+    cols = feature_columns(moment_of(rows), extended)
+    return [c for c in cols if c in rows.columns] if extended else cols
 
 
 Z_CLIP: float | None = 5.0  # standardised inputs are clipped to +-Z_CLIP (None = off)

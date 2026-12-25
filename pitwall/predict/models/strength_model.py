@@ -36,7 +36,8 @@ class StrengthModel:
 
     def __init__(self, pure: bool = False, l2: float = 1.0, dnf_c: float = 0.5,
                  n_sims: int = N_SIMS, seed: int = 0, params: StrengthParams | None = None,
-                 maxiter: int = 60, use_score_sd: bool = True) -> None:
+                 maxiter: int = 60, use_score_sd: bool = True, extended: bool = False) -> None:
+        self.extended = extended  # cross-target: + EXTENDED features
         self.name = "M1-pure strength" if pure else "M1 strength"
         self.pure = pure
         self.l2 = l2
@@ -52,6 +53,8 @@ class StrengthModel:
         out: dict[str, Any] = {"pure": self.pure, "l2": self.l2, "dnf_c": self.dnf_c,
                                "n_sims": self.n_sims, "seed": self.seed,
                                "maxiter": self.maxiter, "use_score_sd": self.use_score_sd}
+        if self.extended:
+            out["extended"] = True
         if hasattr(self, "params_"):
             out["strength"] = {k: round(v, 6) for k, v in asdict(self.params_).items()}
         return out
@@ -64,7 +67,7 @@ class StrengthModel:
         self.strength_ = StrengthFeatures(self.fixed_params, self.maxiter)
         rows = self.strength_.fit(train)
         self.params_, self.filter_ = self.strength_.params_, self.strength_.filter_
-        self.features_ = features_of(train) + ([] if self.pure else STRENGTH_FEATURES)
+        self.features_ = features_of(train, self.extended) + ([] if self.pure else STRENGTH_FEATURES)
         raw = design_matrix(rows, self.features_)
         self.scaler_ = preprocessing.StandardScaler().fit(raw)
         z = standardise(self.scaler_, raw)

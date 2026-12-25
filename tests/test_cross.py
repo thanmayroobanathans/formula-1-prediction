@@ -75,3 +75,39 @@ def test_stacked_scores_report_their_weights(data):
     assert len(stack.params()["weights"]) == 2
     s = stack.race_scores(rows[rows["RaceId"] == rows["RaceId"].max()])
     assert s.spread is None and ((s.p_dnf > 0) & (s.p_dnf < 1)).all()
+
+
+def test_extended_features_use_only_earlier_races():
+    import pandas as pd
+
+    from pitwall.predict.dataset import EXTENDED, feature_columns
+    from pitwall.predict.features import add_extended_features
+    rows = []
+    for r in range(4):
+        for d, (team, fin, grid) in enumerate([("t", 1, 1), ("t", 2, 3), ("u", 3, 2), ("u", 4, 4)]):
+            rows.append({"RaceId": r, "Date": pd.Timestamp(2025, 3, 1) + pd.Timedelta(days=7 * r),
+                         "DriverId": f"d{d}", "TeamId": team, "Finish": float(fin),
+                         "FinishForAverage": float(fin), "Grid": float(grid)})
+    df = add_extended_features(pd.DataFrame(rows))
+    first = df[df["RaceId"] == 0]
+    assert first["driver_win_rate_10"].isna().all()           # nothing known yet
+    assert first["team_best_finish_3"].isna().all()
+    later = df[(df["RaceId"] == 3) & (df["DriverId"] == "d0")].iloc[0]
+    assert later["driver_win_rate_10"] == 1.0 and later["teammate_ahead_rate_10"] == 1.0
+    assert later["driver_avg_grid_5"] == 1.0 and later["team_best_finish_3"] == 1.0
+    flipped = pd.DataFrame(rows)
+    flipped.loc[flipped["RaceId"] == 3, "Finish"] = flipped.loc[flipped["RaceId"] == 3, "Finish"][::-1].to_numpy()
+    flipped["FinishForAverage"] = flipped["Finish"]
+    again = add_extended_features(flipped)
+    same = df["RaceId"] == 3
+    assert df.loc[same, "driver_win_rate_10"].equals(again.loc[same, "driver_win_rate_10"])
+    assert feature_columns("quali", extended=True)[-2:] == EXTENDED["quali"][-2:]
+    assert "grid_log" not in feature_columns("pre", extended=True)
+
+
+@pytest.mark.parametrize("name", ["F1 M1sw+ext", "F2 B1sw+ext", "F3 T1+ext", "F4 stack ext"])
+def test_extended_models_run(data, name):
+    rows = data[data["Moment"] == "quali"]
+    last = rows["RaceId"].max()
+    train, race = rows[rows["RaceId"] != last], rows[rows["RaceId"] == last].drop(columns=["Finish"])
+    check_consistency(model_factories(1)[name]().fit(train).predict(race))

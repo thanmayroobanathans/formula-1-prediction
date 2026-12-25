@@ -136,7 +136,17 @@ def model_factories(n_seeds: int, extra: dict[str, Any] | None = None
                 lambda: StackedScores((StrengthModel, LogisticModel)), "X6 stack M1+B1"),
             "X7 slot sw": lambda: StagewiseModel(SlotScores, "X7 slot sw"),
             "X8 stack M1+slot": lambda: StagewiseModel(
-                lambda: StackedScores((StrengthModel, SlotScores)), "X8 stack M1+slot")}
+                lambda: StackedScores((StrengthModel, SlotScores)), "X8 stack M1+slot"),
+            # cross-target round 3: the extended feature set (dataset.EXTENDED)
+            "F1 M1sw+ext": lambda: StagewiseModel(lambda: StrengthModel(extended=True),
+                                                  "F1 M1sw+ext"),
+            "F2 B1sw+ext": lambda: StagewiseModel(lambda: LogisticModel(extended=True),
+                                                  "F2 B1sw+ext"),
+            "F3 T1+ext": lambda: ThurstoneModel(lambda: LogisticModel(extended=True),
+                                                name="F3 T1+ext"),
+            "F4 stack ext": lambda: StagewiseModel(lambda: StackedScores(
+                (lambda: StrengthModel(extended=True), lambda: LogisticModel(extended=True))),
+                "F4 stack ext")}
 
 
 class FinalPipeline:

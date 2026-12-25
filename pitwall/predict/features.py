@@ -67,7 +67,35 @@ def add_history_features(hist: History) -> pd.DataFrame:
     df["team_pit_delta_10"] = asof(df, pit_table(hist), "PitDelta10", by="TeamId")
     df = df.merge(era_table(hist.races), on="RaceId", how="left")
     df["sprint_weekend"] = df["HasSprint"].astype(int)
-    return df
+    return add_extended_features(df)
+
+
+def add_extended_features(df: pd.DataFrame) -> pd.DataFrame:
+    """Cross-target feature set (not used by the champion; models opt in with
+    extended=True). Every one uses only earlier races (past_only / as-of)."""
+    finish = df["FinishForAverage"]
+    df["_podium"] = (df["Finish"] <= 3).astype(float)
+    df["_win"] = (df["Finish"] == 1).astype(float)
+    team_mean = df.groupby(["RaceId", "TeamId"])["FinishForAverage"].transform("mean")
+    team_n = df.groupby(["RaceId", "TeamId"])["FinishForAverage"].transform("count")
+    # beat the team-mate(s): finish better than the mean of the OTHER car(s) of the team
+    others = (team_mean * team_n - finish) / (team_n - 1).where(team_n > 1)
+    df["_ahead"] = np.where(others.isna(), np.nan, (finish < others).astype(float))
+    df["driver_avg_finish_3"] = running(df, "DriverId", "FinishForAverage", 3, past_only=True)
+    df["driver_podium_rate_10"] = running(df, "DriverId", "_podium", 10, past_only=True)
+    df["driver_win_rate_10"] = running(df, "DriverId", "_win", 10, past_only=True)
+    df["driver_form_trend"] = df["driver_avg_finish_3"] - running(
+        df, "DriverId", "FinishForAverage", 10, past_only=True)
+    df["teammate_ahead_rate_10"] = running(df, "DriverId", "_ahead", 10, past_only=True)
+    df["driver_avg_grid_5"] = running(df, "DriverId", "Grid", 5, past_only=True)
+    teams = (df.groupby(["TeamId", "RaceId"], sort=False)
+             .agg(Date=("Date", "first"), Best=("FinishForAverage", "min"), GridMean=("Grid", "mean"))
+             .reset_index().sort_values("Date"))
+    teams["Best3"] = running(teams, "TeamId", "Best", 3)
+    teams["Grid5"] = running(teams, "TeamId", "GridMean", 5)
+    df["team_best_finish_3"] = asof(df, teams, "Best3", by="TeamId")
+    df["team_avg_grid_5"] = asof(df, teams, "Grid5", by="TeamId")
+    return df.drop(columns=["_podium", "_win", "_ahead"])
 
 
 def champ_points_before(df: pd.DataFrame, hist: History) -> pd.Series:
@@ -143,6 +171,8 @@ def add_quali_features(df: pd.DataFrame) -> pd.DataFrame:
     out["teammate_quali_gap_pct"] = teammate
     out["grid"] = out["Grid"]
     out["pit_lane_start"] = out["PitLaneStart"]
+    out["grid_log"] = np.log(out["Grid"].clip(lower=1.0))      # extended set (quali)
+    out["front_row"] = (out["Grid"] <= 2).astype(float)
     return out
 
 
