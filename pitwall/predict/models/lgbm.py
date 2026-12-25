@@ -32,7 +32,8 @@ class LightGBMRanker:
 
     def __init__(self, n_estimators: int = 300, learning_rate: float = 0.05,
                  num_leaves: int = 15, min_child_samples: int = 20, folds: int = 3,
-                 n_sims: int = N_SIMS, seed: int = 0) -> None:
+                 n_sims: int = N_SIMS, seed: int = 0, extended: int = 0) -> None:
+        self.extended = extended  # cross-target feature level
         self.n_estimators = n_estimators
         self.learning_rate = learning_rate
         self.num_leaves = num_leaves
@@ -51,7 +52,7 @@ class LightGBMRanker:
         """Ranker on all rows, temperature out-of-fold, then the DNF classifier."""
         lgb = require("lightgbm", "B2 LightGBMRanker")
         self.moment_ = moment_of(train)
-        self.features_ = features_of(train)
+        self.features_ = features_of(train, self.extended)
         self.ranker_ = self._fit_ranker(train)
         self.scale_ = out_of_fold_scale(train, self._fit_and_score, self.folds, self.seed)
         classifier = lgb.LGBMClassifier(n_estimators=150, num_leaves=7, min_child_samples=40,

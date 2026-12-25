@@ -36,7 +36,7 @@ class StrengthModel:
 
     def __init__(self, pure: bool = False, l2: float = 1.0, dnf_c: float = 0.5,
                  n_sims: int = N_SIMS, seed: int = 0, params: StrengthParams | None = None,
-                 maxiter: int = 60, use_score_sd: bool = True, extended: bool = False) -> None:
+                 maxiter: int = 60, use_score_sd: bool = True, extended: int | bool = 0) -> None:
         self.extended = extended  # cross-target: + EXTENDED features
         self.name = "M1-pure strength" if pure else "M1 strength"
         self.pure = pure
@@ -54,7 +54,7 @@ class StrengthModel:
                                "n_sims": self.n_sims, "seed": self.seed,
                                "maxiter": self.maxiter, "use_score_sd": self.use_score_sd}
         if self.extended:
-            out["extended"] = True
+            out["extended"] = int(self.extended)
         if hasattr(self, "params_"):
             out["strength"] = {k: round(v, 6) for k, v in asdict(self.params_).items()}
         return out

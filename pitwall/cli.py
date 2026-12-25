@@ -31,7 +31,8 @@ NEW_MODELS = ["H1 HMM regime", "R1 Glicko-2", "G1 GP pace", "PF1 particle", "T1 
               # cross-target combinations
               "X1 M1sw+team", "X2 M1sw+team+DNF", "X3 Hedge stagewise", "X4 Hedge grid",
               "X5 M1sw fine", "X6 stack M1+B1", "X7 slot sw", "X8 stack M1+slot",
-              "F1 M1sw+ext", "F2 B1sw+ext", "F3 T1+ext", "F4 stack ext"]
+              "F1 M1sw+ext", "F2 B1sw+ext", "F3 T1+ext", "F4 stack ext",
+              "G1 M1sw+ext2", "G2 B1sw+ext2", "G3 LGBM+ext2", "G4 T1+ext2"]
 DEFAULT_EMBARGO = 10  # = predict.validation.DEFAULT_EMBARGO (not imported: keeps --help fast)
 
 

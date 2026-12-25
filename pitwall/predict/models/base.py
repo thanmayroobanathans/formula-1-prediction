@@ -55,7 +55,7 @@ def moment_of(rows: pd.DataFrame) -> str:
     return str(moments[0])
 
 
-def features_of(rows: pd.DataFrame, extended: bool = False) -> list[str]:
+def features_of(rows: pd.DataFrame, extended: int | bool = 0) -> list[str]:
     """Feature columns allowed at these rows' moment (extended: + the cross-target set,
     only the columns the rows actually have)."""
     cols = feature_columns(moment_of(rows), extended)

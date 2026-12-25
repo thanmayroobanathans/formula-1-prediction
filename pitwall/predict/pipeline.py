@@ -95,6 +95,12 @@ def _tuned(name: str) -> dict[str, Any]:
     return {k: v for k, v in tuned_params(name).items() if not k.startswith("_")}
 
 
+def _named(model: Any, name: str) -> Any:
+    """Give a model instance its own name (a class-level name stays shared)."""
+    model.name = name
+    return model
+
+
 def model_factories(n_seeds: int, extra: dict[str, Any] | None = None
                     ) -> dict[str, Callable[[], Any]]:
     """Model name (as in the backtest) -> a fresh, unfitted model. `extra` is the config's
@@ -146,7 +152,16 @@ def model_factories(n_seeds: int, extra: dict[str, Any] | None = None
                                                 name="F3 T1+ext"),
             "F4 stack ext": lambda: StagewiseModel(lambda: StackedScores(
                 (lambda: StrengthModel(extended=True), lambda: LogisticModel(extended=True))),
-                "F4 stack ext")}
+                "F4 stack ext"),
+            # cross-target round 4: feature level 2 (dataset.EXTENDED2)
+            "G1 M1sw+ext2": lambda: StagewiseModel(lambda: StrengthModel(extended=2),
+                                                   "G1 M1sw+ext2"),
+            "G2 B1sw+ext2": lambda: StagewiseModel(lambda: LogisticModel(extended=2),
+                                                   "G2 B1sw+ext2"),
+            "G3 LGBM+ext2": lambda: _named(LightGBMRanker(**_tuned("B2 LightGBM"), extended=2),
+                                            "G3 LGBM+ext2"),
+            "G4 T1+ext2": lambda: ThurstoneModel(lambda: LogisticModel(extended=2),
+                                                 name="G4 T1+ext2")}
 
 
 class FinalPipeline:

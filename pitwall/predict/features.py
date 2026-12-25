@@ -95,7 +95,30 @@ def add_extended_features(df: pd.DataFrame) -> pd.DataFrame:
     teams["Grid5"] = running(teams, "TeamId", "GridMean", 5)
     df["team_best_finish_3"] = asof(df, teams, "Best3", by="TeamId")
     df["team_avg_grid_5"] = asof(df, teams, "Grid5", by="TeamId")
-    return df.drop(columns=["_podium", "_win", "_ahead"])
+    # level 2 (round 4): racecraft, consistency, season form, title pressure
+    df["_gained"] = df["Grid"] - finish
+    df["driver_places_gained_10"] = running(df, "DriverId", "_gained", 10, past_only=True)
+    df["driver_finish_std_10"] = running(df, "DriverId", "FinishForAverage", 10, "std",
+                                         past_only=True)
+    if {"Year", "Points"} <= set(df.columns):
+        df["team_season_share"] = _season_share(df)
+    if "champ_points_before" in df:
+        leader = df.groupby("RaceId")["champ_points_before"].transform("max")
+        df["champ_gap_to_leader"] = leader - df["champ_points_before"]
+    return df.drop(columns=["_podium", "_win", "_ahead", "_gained"])
+
+
+def _season_share(df: pd.DataFrame) -> pd.Series:
+    """Team's share of all points scored so far this season, BEFORE this race."""
+    season = (df.groupby(["Year", "TeamId", "RaceId"], sort=False)
+              .agg(Date=("Date", "first"), P=("Points", "sum")).reset_index().sort_values("Date"))
+    season["TeamSeason"] = season.groupby(["Year", "TeamId"])["P"].cumsum()
+    totals = season.groupby(["Year", "RaceId"], sort=False).agg(
+        Date=("Date", "first"), P=("P", "sum")).reset_index().sort_values("Date")
+    totals["AllSeason"] = totals.groupby("Year")["P"].cumsum()
+    team_pts = asof(df, season, "TeamSeason", by=["Year", "TeamId"])
+    all_pts = asof(df, totals, "AllSeason", by="Year")
+    return (team_pts / all_pts.where(all_pts > 0)).fillna(0.0)
 
 
 def champ_points_before(df: pd.DataFrame, hist: History) -> pd.Series:
@@ -173,6 +196,8 @@ def add_quali_features(df: pd.DataFrame) -> pd.DataFrame:
     out["pit_lane_start"] = out["PitLaneStart"]
     out["grid_log"] = np.log(out["Grid"].clip(lower=1.0))      # extended set (quali)
     out["front_row"] = (out["Grid"] <= 2).astype(float)
+    if "circuit_places_moved" in out:        # level 2: grid matters more where passing is hard
+        out["grid_x_overtaking"] = out["grid_log"] / out["circuit_places_moved"].clip(lower=0.5)
     return out
 
 

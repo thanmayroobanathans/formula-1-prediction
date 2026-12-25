@@ -111,3 +111,25 @@ def test_extended_models_run(data, name):
     last = rows["RaceId"].max()
     train, race = rows[rows["RaceId"] != last], rows[rows["RaceId"] == last].drop(columns=["Finish"])
     check_consistency(model_factories(1)[name]().fit(train).predict(race))
+
+
+def test_level2_features_are_past_only():
+    import pandas as pd
+
+    from pitwall.predict.dataset import feature_columns
+    from pitwall.predict.features import add_extended_features
+    rows = []
+    for r in range(3):
+        for d, (team, fin, grid) in enumerate([("t", 1, 3), ("u", 2, 1)]):
+            rows.append({"RaceId": r, "Year": 2025, "Date": pd.Timestamp(2025, 3, 1 + 7 * r),
+                         "DriverId": f"d{d}", "TeamId": team, "Finish": float(fin),
+                         "FinishForAverage": float(fin), "Grid": float(grid),
+                         "Points": 25.0 if fin == 1 else 18.0, "champ_points_before": 25.0 * r})
+    df = add_extended_features(pd.DataFrame(rows))
+    first = df[df["RaceId"] == 0]
+    assert first["driver_places_gained_10"].isna().all() and (first["team_season_share"] == 0).all()
+    d0 = df[(df["RaceId"] == 2) & (df["DriverId"] == "d0")].iloc[0]
+    assert d0["driver_places_gained_10"] == 2.0
+    assert d0["team_season_share"] == pytest.approx(50 / 86)
+    assert "grid_x_overtaking" in feature_columns("quali", 2)
+    assert "grid_x_overtaking" not in feature_columns("practice", 2)
