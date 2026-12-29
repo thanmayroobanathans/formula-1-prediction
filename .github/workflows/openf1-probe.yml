@@ -1,0 +1,44 @@
+# One-off check of OpenF1 location answers for a long race (Monaco 2026): how many rows,
+# until when, and whether date filters work. Safe to delete.
+name: openf1-probe
+on:
+  push:
+    branches: ["claude/**"]
+    paths: [".github/workflows/openf1-probe.yml"]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: |
+          python3 - <<'PY'
+          import json, time, urllib.request, urllib.parse
+          B = "https://api.openf1.org/v1/"
+          def get(q):
+              time.sleep(2.5)
+              try:
+                  with urllib.request.urlopen(B + q, timeout=120) as r:
+                      return json.load(r)
+              except Exception as e:
+                  return str(e)
+          s = [x for x in get("sessions?year=2026&session_name=Race") if "Monaco" in (x.get("location") or "") or x.get("circuit_short_name") == "Monte Carlo"]
+          print("session", s)
+          key = s[0]["session_key"]
+          print("race", s[0]["date_start"], s[0]["date_end"])
+          laps = get(f"laps?session_key={key}&driver_number=1")
+          print("laps of car 1:", len(laps), laps[0].get("date_start") if laps else None, laps[-1].get("date_start") if laps else None)
+          rows = get(f"location?session_key={key}&driver_number=1")
+          print("location rows:", len(rows) if isinstance(rows, list) else rows)
+          if isinstance(rows, list) and rows:
+              print("first", rows[0]["date"], "last", rows[-1]["date"])
+              last = rows[-1]["date"]
+              for q in (f"location?session_key={key}&driver_number=1&date>{last}",
+                        f"location?session_key={key}&driver_number=1&" + urllib.parse.urlencode({"date>": last})):
+                  more = get(q)
+                  print(q[-60:], "->", len(more) if isinstance(more, list) else more,
+                        more[0]["date"] if isinstance(more, list) and more else "")
+          for q in (f"position?session_key={key}&driver_number=1", f"intervals?session_key={key}&driver_number=1"):
+              r = get(q); print(q, len(r) if isinstance(r, list) else r, r[-1]["date"] if isinstance(r, list) and r else "")
+          PY
