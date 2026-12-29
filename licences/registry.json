@@ -35,10 +35,11 @@
    "url": "https://openf1.org",
    "licence": "CC BY-NC-SA 4.0",
    "licenceUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-   "attribution": "Practice pace, tyre stints, race control and track weather: OpenF1, CC BY-NC-SA 4.0.",
+   "attribution": "Practice pace, tyre stints, race control, track weather and the race replays (car positions, running order, gaps): OpenF1, CC BY-NC-SA 4.0.",
    "commercial": false,
    "usedBy": [
-    "engine"
+    "engine",
+    "site"
    ]
   },
   {
@@ -220,6 +221,19 @@
    "licence": "OFL-1.1",
    "licenceUrl": "https://github.com/Omnibus-Type/Archivo/blob/master/OFL.txt",
    "attribution": "Typeface: Archivo by Omnibus-Type (SIL Open Font License 1.1), via Fontsource.",
+   "commercial": true,
+   "usedBy": [
+    "site"
+   ]
+  },
+  {
+   "id": "f1-race-replay",
+   "kind": "library",
+   "name": "f1-race-replay (Tom Shaw)",
+   "url": "https://github.com/IAmTomShaw/f1-race-replay",
+   "licence": "MIT",
+   "licenceUrl": "https://github.com/IAmTomShaw/f1-race-replay",
+   "attribution": "Race replay layout (track map, leaderboard with tyres, safety car ahead of the leader, playback) after f1-race-replay by Tom Shaw, MIT. Rewritten for the browser; no code copied.",
    "commercial": true,
    "usedBy": [
     "site"
