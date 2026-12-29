@@ -250,7 +250,9 @@ class Player {
         const p = rp.position(r.n, this.t);
         if (!p) continue;
         const [sx, sy] = this.toScreen(v, p[0], p[1]);
-        const lx = sx + 10, ly = sy - 10;
+        const w = ctx.measureText(r.code).width;
+        const lx = sx + 10 + w > W - 4 ? sx - 10 - w : sx + 10; // flip left at the right edge
+        const ly = Math.max(sy - 10, 10);
         if (placed.some(([x, y]) => Math.abs(x - lx) < 34 && Math.abs(y - ly) < 14)) continue;
         placed.push([lx, ly]);
         ctx.fillText(r.code, lx, ly);
