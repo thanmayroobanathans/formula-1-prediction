@@ -146,8 +146,7 @@ podium log loss on 2025, every time, and the 24-race interval is about +-0.010 w
 The gain is steady but too small to clear a 95% interval on one season. Changing the
 noise tuning moves nothing; only a clearly bigger podium gain would pass.
 
-## Round 9 (planned)
-Aim for a bigger podium gain, not a steadier one: Q1 P1 with 40,000 final simulations
-(less Monte Carlo noise in podium chances), Q2 P1 with team-shared noise in the
-Thurstone draws (teammates' luck is shared). Waits until the weekly main run has started
-(one pending train run at a time).
+## Round 9 (queued)
+Less Monte Carlo noise in P1's podium chances (team-shared noise is already in T1 via
+rho): Q1 P1 with 40,000 final simulations instead of the default, Q2 the same plus 10,000
+tuning simulations. References P1, M1 stagewise, B0 grid slot.

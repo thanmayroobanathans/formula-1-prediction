@@ -203,6 +203,14 @@ def model_factories(n_seeds: int, extra: dict[str, Any] | None = None
                 holdout=0.4),
             "P3 L3 tune 10k sims": lambda: ThurstoneModel(lambda: StackedScores(
                 (lambda: StrengthModel(extended=1), SlotScores)), name="P3 L3 tune 10k sims",
+                tune_sims=10_000),
+            # cross-target round 9: less Monte Carlo noise in P1's podium chances
+            "Q1 P1 40k sims": lambda: ThurstoneModel(lambda: StackedScores(
+                (lambda: StrengthModel(extended=1), lambda: LogisticModel(extended=1),
+                 SlotScores)), name="Q1 P1 40k sims", n_sims=40_000),
+            "Q2 P1 40k sims tune 10k": lambda: ThurstoneModel(lambda: StackedScores(
+                (lambda: StrengthModel(extended=1), lambda: LogisticModel(extended=1),
+                 SlotScores)), name="Q2 P1 40k sims tune 10k", n_sims=40_000,
                 tune_sims=10_000)}
 
 
