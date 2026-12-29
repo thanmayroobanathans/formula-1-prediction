@@ -121,8 +121,33 @@ Results, walk-forward 2025 win log loss (podium in brackets), CPCV win median:
   the podium CI again (pre -0.0071 [-0.0173, +0.0034]). N2 the same pattern. F3, L3 and N4
   at quali pass win and CPCV, fail podium. No promotion.
 
-## Round 8 (queued)
+## Round 8 (run 52512119378)
 The podium interval is what blocks L3. Steadier noise tuning, one change at a time:
 P1 Thurstone on the wider L1 stack (M1 L1 + B1 L1 + slot); P2 L3 tuned on 40% of the
 training races instead of 25%; P3 L3 with 10,000 tuning simulations instead of 3,000.
 References L3, M1 stagewise, B0 grid slot (same dataset as round 7).
+
+Results, walk-forward 2025 win log loss (podium), CPCV win median:
+
+| model | pre | pre CPCV | practice | quali |
+|---|---|---|---|---|
+| P1 T1 on L1 stack | **0.1200** (0.2337) | 0.1139 | **0.1191** | 0.0827 |
+| L3 T1 on K1 stack | 0.1201 (0.2336) | 0.1140 | 0.1200 | 0.0829 |
+| P3 L3 tune 10k sims | 0.1206 (0.2339) | 0.1140 | 0.1202 | **0.0824** |
+| P2 L3 holdout 0.4 | 0.1228 (0.2427) | 0.1160 | 0.1219 | 0.0830 |
+| M1 stagewise / B0 grid slot | 0.1272 (0.2408) | 0.1159 | 0.1266 | 0.0960 |
+
+gate_v2: P1 and P3 pass the win CI (P1 pre -0.0072 [-0.0122, -0.0024], practice -0.0076
+[-0.0129, -0.0026]) and CPCV, and fail the podium CI exactly like L3 (P1 pre -0.0071
+[-0.0171, +0.0032]). At quali, P3 and P1 pass win and CPCV, fail podium. No promotion.
+
+What the last three rounds say: every Thurstone-on-stack model gains about 0.007 in
+podium log loss on 2025, every time, and the 24-race interval is about +-0.010 wide.
+The gain is steady but too small to clear a 95% interval on one season. Changing the
+noise tuning moves nothing; only a clearly bigger podium gain would pass.
+
+## Round 9 (planned)
+Aim for a bigger podium gain, not a steadier one: Q1 P1 with 40,000 final simulations
+(less Monte Carlo noise in podium chances), Q2 P1 with team-shared noise in the
+Thurstone draws (teammates' luck is shared). Waits until the weekly main run has started
+(one pending train run at a time).
