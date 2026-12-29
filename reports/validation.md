@@ -1,6 +1,6 @@
 # pitwall validation (Phase 15)
 
-Generated 2026-12-29 (git 0d29c3e). Data fingerprint(s): 068b0bc501f2, 1264e0ce8cbb, 1b99ba66e3d5, 40e791bea0de, 5ea64a7fcd96, 6f091d0bcf72, 857515c02cf8, 9b8652b5d9d6, a96f44977aff, afd9efb4e671, c7cf4c111017, cc48b6836798, ee773045a21c, ee9b3a315966, fef83897a80a. 2026 is never used.
+Generated 2026-12-29 (git eb8e448). Data fingerprint(s): 068b0bc501f2, 1264e0ce8cbb, 1b99ba66e3d5, 40e791bea0de, 5ea64a7fcd96, 6f091d0bcf72, 857515c02cf8, 9b8652b5d9d6, a96f44977aff, afd9efb4e671, c7cf4c111017, cc48b6836798, ee773045a21c, ee9b3a315966, fef83897a80a. 2026 is never used.
 
 - **Walk-forward** (primary, time-honest): every race of 2024-2025 predicted by models trained only on earlier races. The gate season is 2025.
 - **CPCV** (robustness check): races 2018-2025 in 8 time blocks, every pair of blocks as test (28 splits), 10-race embargo after each test block, assembled into 7 full backtest paths. Log loss = binary log loss over driver rows.
@@ -14,7 +14,7 @@ Generated 2026-12-29 (git 0d29c3e). Data fingerprint(s): 068b0bc501f2, 1264e0ce8
 | F3 T1+ext | 0.1368 | 0.1277 | 0.1168 | 0.1142 | 0.1161 | 0.1200 | 0.2555 | 0.2533 | 0.2550 | 0.2585 |
 | K1 stack M1ext+slot | 0.1320 | 0.1226 | 0.1136 | 0.1129 | 0.1134 | 0.1149 | 0.2568 | 0.2545 | 0.2564 | 0.2606 |
 | L3 T1 on K1 stack | 0.1318 | 0.1201 | 0.1140 | 0.1130 | 0.1140 | 0.1154 | 0.2536 | 0.2514 | 0.2527 | 0.2564 |
-| M1 stagewise | 0.1343 | 0.1272 | 0.1159 | 0.1149 | 0.1157 | 0.1176 | 0.2589 | 0.2563 | 0.2585 | 0.2624 |
+| M1 stagewise | 0.1343 | 0.1272 | 0.1159 | 0.1149 | 0.1157 | 0.1176 | 0.2589 | 0.2563 | 0.2586 | 0.2624 |
 | N2 T1 on N1 stack | 0.1330 | 0.1209 | 0.1143 | 0.1132 | 0.1141 | 0.1157 | 0.2528 | 0.2504 | 0.2524 | 0.2557 |
 | N3 T1+ext3 | 0.1378 | 0.1289 | 0.1159 | 0.1142 | 0.1162 | 0.1177 | 0.2542 | 0.2522 | 0.2528 | 0.2570 |
 | N4 L3 fine noise | 0.1336 | 0.1236 | 0.1145 | 0.1135 | 0.1141 | 0.1161 | 0.2538 | 0.2515 | 0.2536 | 0.2580 |
@@ -37,8 +37,8 @@ Generated 2026-12-29 (git 0d29c3e). Data fingerprint(s): 068b0bc501f2, 1264e0ce8
 | P1 T1 on L1 stack | 0.1318 | 0.1200 | 0.1139 | 0.1130 | 0.1141 | 0.1145 | 0.2537 | 0.2519 | 0.2530 | 0.2561 |
 | P2 L3 holdout 0.4 | 0.1328 | 0.1228 | 0.1160 | 0.1141 | 0.1153 | 0.1183 | 0.2568 | 0.2541 | 0.2574 | 0.2590 |
 | P3 L3 tune 10k sims | 0.1323 | 0.1206 | 0.1140 | 0.1132 | 0.1140 | 0.1147 | 0.2535 | 0.2513 | 0.2526 | 0.2560 |
-| Q1 P1 40k sims | 0.1318 | 0.1200 | — | — | — | — | — | — | — | — |
-| Q2 P1 40k sims tune 10k | 0.1323 | 0.1205 | — | — | — | — | — | — | — | — |
+| Q1 P1 40k sims | 0.1318 | 0.1200 | 0.1138 | 0.1130 | 0.1140 | 0.1144 | 0.2538 | 0.2519 | 0.2531 | 0.2562 |
+| Q2 P1 40k sims tune 10k | 0.1323 | 0.1205 | 0.1142 | 0.1131 | 0.1143 | 0.1155 | 0.2543 | 0.2530 | 0.2536 | 0.2561 |
 
 ![CPCV paths, pre](validation_cpcv_pre.png)
 
@@ -73,8 +73,8 @@ Generated 2026-12-29 (git 0d29c3e). Data fingerprint(s): 068b0bc501f2, 1264e0ce8
 | P1 T1 on L1 stack | 0.1325 | 0.1191 | 0.1151 | 0.1137 | 0.1148 | 0.1176 | 0.2548 | 0.2512 | 0.2554 | 0.2570 |
 | P2 L3 holdout 0.4 | 0.1334 | 0.1219 | 0.1172 | 0.1146 | 0.1168 | 0.1210 | 0.2596 | 0.2564 | 0.2590 | 0.2633 |
 | P3 L3 tune 10k sims | 0.1324 | 0.1202 | 0.1154 | 0.1141 | 0.1149 | 0.1177 | 0.2557 | 0.2516 | 0.2568 | 0.2589 |
-| Q1 P1 40k sims | 0.1324 | 0.1191 | — | — | — | — | — | — | — | — |
-| Q2 P1 40k sims tune 10k | 0.1331 | 0.1202 | — | — | — | — | — | — | — | — |
+| Q1 P1 40k sims | 0.1324 | 0.1191 | 0.1150 | 0.1137 | 0.1147 | 0.1175 | 0.2549 | 0.2513 | 0.2554 | 0.2571 |
+| Q2 P1 40k sims tune 10k | 0.1331 | 0.1202 | 0.1152 | 0.1133 | 0.1156 | 0.1175 | 0.2559 | 0.2516 | 0.2567 | 0.2592 |
 
 ![CPCV paths, practice](validation_cpcv_practice.png)
 
@@ -113,8 +113,8 @@ Generated 2026-12-29 (git 0d29c3e). Data fingerprint(s): 068b0bc501f2, 1264e0ce8
 | P1 T1 on L1 stack | 0.1076 | 0.0827 | 0.1008 | 0.0991 | 0.1009 | 0.1025 | 0.2181 | 0.2162 | 0.2184 | 0.2205 |
 | P2 L3 holdout 0.4 | 0.1067 | 0.0830 | 0.1005 | 0.0989 | 0.1004 | 0.1020 | 0.2179 | 0.2162 | 0.2175 | 0.2206 |
 | P3 L3 tune 10k sims | 0.1065 | 0.0824 | 0.1004 | 0.0987 | 0.1004 | 0.1022 | 0.2176 | 0.2158 | 0.2174 | 0.2204 |
-| Q1 P1 40k sims | 0.1072 | 0.0824 | — | — | — | — | — | — | — | — |
-| Q2 P1 40k sims tune 10k | 0.1071 | 0.0819 | — | — | — | — | — | — | — | — |
+| Q1 P1 40k sims | 0.1070 | 0.0824 | 0.1005 | 0.0988 | 0.1003 | 0.1021 | 0.2181 | 0.2162 | 0.2184 | 0.2205 |
+| Q2 P1 40k sims tune 10k | 0.1071 | 0.0819 | 0.1003 | 0.0986 | 0.1004 | 0.1020 | 0.2179 | 0.2161 | 0.2178 | 0.2206 |
 
 ![CPCV paths, quali](validation_cpcv_quali.png)
 
@@ -177,8 +177,8 @@ Required: the 95% paired-bootstrap CI of (candidate - B0) on 2025 entirely below
 | pre | P1 T1 on L1 stack | 1 | PASS |
 | pre | P2 L3 holdout 0.4 | 1 | PASS |
 | pre | P3 L3 tune 10k sims | 1 | PASS |
-| pre | Q1 P1 40k sims | 1 | fail |
-| pre | Q2 P1 40k sims tune 10k | 1 | fail |
+| pre | Q1 P1 40k sims | 1 | PASS |
+| pre | Q2 P1 40k sims tune 10k | 1 | PASS |
 | practice | F3 T1+ext | 1 | PASS |
 | practice | K1 stack M1ext+slot | 3 | PASS |
 | practice | L3 T1 on K1 stack | 1 | PASS |
@@ -205,8 +205,8 @@ Required: the 95% paired-bootstrap CI of (candidate - B0) on 2025 entirely below
 | practice | P1 T1 on L1 stack | 1 | PASS |
 | practice | P2 L3 holdout 0.4 | 1 | PASS |
 | practice | P3 L3 tune 10k sims | 1 | PASS |
-| practice | Q1 P1 40k sims | 1 | fail |
-| practice | Q2 P1 40k sims tune 10k | 1 | fail |
+| practice | Q1 P1 40k sims | 1 | PASS |
+| practice | Q2 P1 40k sims tune 10k | 1 | PASS |
 | quali | POOL-linear B0+B1 | 12 | fail |
 | quali | POOL-log B0+B1 | 12 | fail |
 | quali | POOL-linear B0+M1 | 12 | fail |
@@ -585,24 +585,24 @@ Required: the 95% paired-bootstrap CI of (candidate - B0) on 2025 entirely below
 | win LL: 95% CI on 2025 entirely below 0 | required | pass | -0.0194 [-0.0325, -0.0060] over 24 races |
 | podium LL: 95% CI on 2025 entirely below 0 | required | pass | -0.0295 [-0.0472, -0.0097] over 24 races |
 | win LL: deflated p < 0.05 | context | pass | per-race score +0.559 over 24 races; the best of 1 useless tries would reach about +0.000 by luck; deflated p = 0.007 (required once >= 10 trials; now 1) |
-| win LL: CPCV median path better | required | fail | no CPCV run logged for Q1 P1 40k sims: run pitwall-f1 validate |
+| win LL: CPCV median path better | required | pass | median 0.1140 vs 0.1355; better on 7 of 7 paths |
 | win LL: Diebold-Mariano (HLN) | context | pass | statistic -2.74, one-sided p = 0.006 (two-sided 0.012), 24 races |
 | win LL: block bootstrap (3 races) | context | pass | -0.0194 [-0.0321, -0.0078] |
 
-**Decision:** Q1 P1 40k sims does NOT pass the gate against B0 grid slot at 'pre' (failed: win LL: CPCV median path better). Keep the incumbent; move the candidate to lab/.
+**Decision:** Q1 P1 40k sims PASSES the gate against B0 grid slot at 'pre': every required check passed.
 
 ### Gate: Q2 P1 40k sims tune 10k vs B0 grid slot (pre)
 
 | Check | Role | Result | Detail |
 |---|---|---|---|
-| win LL: 95% CI on 2025 entirely below 0 | required | pass | -0.0188 [-0.0321, -0.0053] over 24 races |
-| podium LL: 95% CI on 2025 entirely below 0 | required | pass | -0.0291 [-0.0469, -0.0095] over 24 races |
-| win LL: deflated p < 0.05 | context | pass | per-race score +0.541 over 24 races; the best of 1 useless tries would reach about +0.000 by luck; deflated p = 0.008 (required once >= 10 trials; now 1) |
-| win LL: CPCV median path better | required | fail | no CPCV run logged for Q2 P1 40k sims tune 10k: run pitwall-f1 validate |
-| win LL: Diebold-Mariano (HLN) | context | pass | statistic -2.65, one-sided p = 0.007 (two-sided 0.014), 24 races |
-| win LL: block bootstrap (3 races) | context | pass | -0.0188 [-0.0316, -0.0073] |
+| win LL: 95% CI on 2025 entirely below 0 | required | pass | -0.0189 [-0.0321, -0.0053] over 24 races |
+| podium LL: 95% CI on 2025 entirely below 0 | required | pass | -0.0292 [-0.0468, -0.0095] over 24 races |
+| win LL: deflated p < 0.05 | context | pass | per-race score +0.542 over 24 races; the best of 1 useless tries would reach about +0.000 by luck; deflated p = 0.008 (required once >= 10 trials; now 1) |
+| win LL: CPCV median path better | required | pass | median 0.1143 vs 0.1355; better on 7 of 7 paths |
+| win LL: Diebold-Mariano (HLN) | context | pass | statistic -2.66, one-sided p = 0.007 (two-sided 0.014), 24 races |
+| win LL: block bootstrap (3 races) | context | pass | -0.0189 [-0.0316, -0.0073] |
 
-**Decision:** Q2 P1 40k sims tune 10k does NOT pass the gate against B0 grid slot at 'pre' (failed: win LL: CPCV median path better). Keep the incumbent; move the candidate to lab/.
+**Decision:** Q2 P1 40k sims tune 10k PASSES the gate against B0 grid slot at 'pre': every required check passed.
 
 ### Gate: F3 T1+ext vs B0 grid slot (practice)
 
@@ -908,8 +908,8 @@ Required: the 95% paired-bootstrap CI of (candidate - B0) on 2025 entirely below
 | Check | Role | Result | Detail |
 |---|---|---|---|
 | win LL: 95% CI on 2025 entirely below 0 | required | pass | -0.0867 [-0.1120, -0.0602] over 24 races |
-| podium LL: 95% CI on 2025 entirely below 0 | required | pass | -0.1770 [-0.2228, -0.1298] over 24 races |
-| win LL: deflated p < 0.05 | context | pass | per-race score +1.296 over 24 races; the best of 1 useless tries would reach about +0.000 by luck; deflated p = 0.000 (required once >= 10 trials; now 1) |
+| podium LL: 95% CI on 2025 entirely below 0 | required | pass | -0.1771 [-0.2228, -0.1299] over 24 races |
+| win LL: deflated p < 0.05 | context | pass | per-race score +1.297 over 24 races; the best of 1 useless tries would reach about +0.000 by luck; deflated p = 0.000 (required once >= 10 trials; now 1) |
 | win LL: CPCV median path better | required | pass | median 0.1148 vs 0.1775; better on 7 of 7 paths |
 | win LL: Diebold-Mariano (HLN) | context | pass | statistic -6.35, one-sided p = 0.000 (two-sided 0.000), 24 races |
 | win LL: block bootstrap (3 races) | context | pass | -0.0867 [-0.1093, -0.0635] |
@@ -949,11 +949,11 @@ Required: the 95% paired-bootstrap CI of (candidate - B0) on 2025 entirely below
 | win LL: 95% CI on 2025 entirely below 0 | required | pass | -0.0868 [-0.1120, -0.0603] over 24 races |
 | podium LL: 95% CI on 2025 entirely below 0 | required | pass | -0.1763 [-0.2223, -0.1287] over 24 races |
 | win LL: deflated p < 0.05 | context | pass | per-race score +1.297 over 24 races; the best of 1 useless tries would reach about +0.000 by luck; deflated p = 0.000 (required once >= 10 trials; now 1) |
-| win LL: CPCV median path better | required | fail | no CPCV run logged for Q1 P1 40k sims: run pitwall-f1 validate |
+| win LL: CPCV median path better | required | pass | median 0.1147 vs 0.1775; better on 7 of 7 paths |
 | win LL: Diebold-Mariano (HLN) | context | pass | statistic -6.35, one-sided p = 0.000 (two-sided 0.000), 24 races |
 | win LL: block bootstrap (3 races) | context | pass | -0.0868 [-0.1093, -0.0637] |
 
-**Decision:** Q1 P1 40k sims does NOT pass the gate against B0 grid slot at 'practice' (failed: win LL: CPCV median path better). Keep the incumbent; move the candidate to lab/.
+**Decision:** Q1 P1 40k sims PASSES the gate against B0 grid slot at 'practice': every required check passed.
 
 ### Gate: Q2 P1 40k sims tune 10k vs B0 grid slot (practice)
 
@@ -962,11 +962,11 @@ Required: the 95% paired-bootstrap CI of (candidate - B0) on 2025 entirely below
 | win LL: 95% CI on 2025 entirely below 0 | required | pass | -0.0856 [-0.1112, -0.0590] over 24 races |
 | podium LL: 95% CI on 2025 entirely below 0 | required | pass | -0.1765 [-0.2224, -0.1289] over 24 races |
 | win LL: deflated p < 0.05 | context | pass | per-race score +1.269 over 24 races; the best of 1 useless tries would reach about +0.000 by luck; deflated p = 0.000 (required once >= 10 trials; now 1) |
-| win LL: CPCV median path better | required | fail | no CPCV run logged for Q2 P1 40k sims tune 10k: run pitwall-f1 validate |
+| win LL: CPCV median path better | required | pass | median 0.1156 vs 0.1775; better on 7 of 7 paths |
 | win LL: Diebold-Mariano (HLN) | context | pass | statistic -6.22, one-sided p = 0.000 (two-sided 0.000), 24 races |
 | win LL: block bootstrap (3 races) | context | pass | -0.0856 [-0.1086, -0.0620] |
 
-**Decision:** Q2 P1 40k sims tune 10k does NOT pass the gate against B0 grid slot at 'practice' (failed: win LL: CPCV median path better). Keep the incumbent; move the candidate to lab/.
+**Decision:** Q2 P1 40k sims tune 10k PASSES the gate against B0 grid slot at 'practice': every required check passed.
 
 ### Gate: POOL-linear B0+B1 vs B0 grid slot (quali)
 
@@ -1363,13 +1363,13 @@ Required: the 95% paired-bootstrap CI of (candidate - B0) on 2025 entirely below
 | Check | Role | Result | Detail |
 |---|---|---|---|
 | win LL: 95% CI on 2025 entirely below 0 | required | pass | -0.0135 [-0.0233, -0.0038] over 24 races |
-| podium LL: 95% CI on 2025 entirely below 0 | required | fail | -0.0041 [-0.0301, +0.0287] over 24 races |
-| win LL: deflated p < 0.05 | context | pass | per-race score +0.536 over 24 races; the best of 1 useless tries would reach about +0.000 by luck; deflated p = 0.009 (required once >= 10 trials; now 1) |
-| win LL: CPCV median path better | required | fail | no CPCV run logged for Q1 P1 40k sims: run pitwall-f1 validate |
+| podium LL: 95% CI on 2025 entirely below 0 | required | fail | -0.0041 [-0.0302, +0.0287] over 24 races |
+| win LL: deflated p < 0.05 | context | pass | per-race score +0.535 over 24 races; the best of 1 useless tries would reach about +0.000 by luck; deflated p = 0.009 (required once >= 10 trials; now 1) |
+| win LL: CPCV median path better | required | pass | median 0.1003 vs 0.1190; better on 7 of 7 paths |
 | win LL: Diebold-Mariano (HLN) | context | pass | statistic -2.62, one-sided p = 0.008 (two-sided 0.015), 24 races |
 | win LL: block bootstrap (3 races) | context | pass | -0.0135 [-0.0243, -0.0034] |
 
-**Decision:** Q1 P1 40k sims does NOT pass the gate against B0 grid slot at 'quali' (failed: podium LL: 95% CI on 2025 entirely below 0; win LL: CPCV median path better). Keep the incumbent; move the candidate to lab/.
+**Decision:** Q1 P1 40k sims does NOT pass the gate against B0 grid slot at 'quali' (failed: podium LL: 95% CI on 2025 entirely below 0). Keep the incumbent; move the candidate to lab/.
 
 ### Gate: Q2 P1 40k sims tune 10k vs B0 grid slot (quali)
 
@@ -1378,11 +1378,11 @@ Required: the 95% paired-bootstrap CI of (candidate - B0) on 2025 entirely below
 | win LL: 95% CI on 2025 entirely below 0 | required | pass | -0.0141 [-0.0238, -0.0044] over 24 races |
 | podium LL: 95% CI on 2025 entirely below 0 | required | fail | -0.0041 [-0.0298, +0.0284] over 24 races |
 | win LL: deflated p < 0.05 | context | pass | per-race score +0.560 over 24 races; the best of 1 useless tries would reach about +0.000 by luck; deflated p = 0.007 (required once >= 10 trials; now 1) |
-| win LL: CPCV median path better | required | fail | no CPCV run logged for Q2 P1 40k sims tune 10k: run pitwall-f1 validate |
+| win LL: CPCV median path better | required | pass | median 0.1004 vs 0.1190; better on 7 of 7 paths |
 | win LL: Diebold-Mariano (HLN) | context | pass | statistic -2.74, one-sided p = 0.006 (two-sided 0.012), 24 races |
 | win LL: block bootstrap (3 races) | context | pass | -0.0141 [-0.0247, -0.0043] |
 
-**Decision:** Q2 P1 40k sims tune 10k does NOT pass the gate against B0 grid slot at 'quali' (failed: podium LL: 95% CI on 2025 entirely below 0; win LL: CPCV median path better). Keep the incumbent; move the candidate to lab/.
+**Decision:** Q2 P1 40k sims tune 10k does NOT pass the gate against B0 grid slot at 'quali' (failed: podium LL: 95% CI on 2025 entirely below 0). Keep the incumbent; move the candidate to lab/.
 
 ## Multiple testing
 
@@ -1587,7 +1587,7 @@ p = one-sided paired-bootstrap p-value (win LL, 2025) that the candidate is bett
 | pre | P2 L3 holdout 0.4 | 0.0100 | 0.0191 | discovery |
 | pre | P3 L3 tune 10k sims | 0.0027 | 0.0070 | discovery |
 | pre | Q1 P1 40k sims | 0.0020 | 0.0053 | discovery |
-| pre | Q2 P1 40k sims tune 10k | 0.0030 | 0.0073 | discovery |
+| pre | Q2 P1 40k sims tune 10k | 0.0029 | 0.0071 | discovery |
 | practice | F3 T1+ext | 0.0001 | 0.0003 | discovery |
 | practice | K1 stack M1ext+slot | 0.0001 | 0.0003 | discovery |
 | practice | L3 T1 on K1 stack | 0.0001 | 0.0003 | discovery |
@@ -1676,6 +1676,8 @@ Re-check: N1 stack M1ext3+slot passes gate_v2 against B0 at 'pre'; worth a dedic
 Re-check: P1 T1 on L1 stack passes gate_v2 against B0 at 'pre'; worth a dedicated phase before any config change.
 Re-check: P2 L3 holdout 0.4 passes gate_v2 against B0 at 'pre'; worth a dedicated phase before any config change.
 Re-check: P3 L3 tune 10k sims passes gate_v2 against B0 at 'pre'; worth a dedicated phase before any config change.
+Re-check: Q1 P1 40k sims passes gate_v2 against B0 at 'pre'; worth a dedicated phase before any config change.
+Re-check: Q2 P1 40k sims tune 10k passes gate_v2 against B0 at 'pre'; worth a dedicated phase before any config change.
 Re-check: F3 T1+ext passes gate_v2 against B0 at 'practice'; worth a dedicated phase before any config change.
 Re-check: K1 stack M1ext+slot passes gate_v2 against B0 at 'practice'; worth a dedicated phase before any config change.
 Re-check: L3 T1 on K1 stack passes gate_v2 against B0 at 'practice'; worth a dedicated phase before any config change.
@@ -1702,13 +1704,36 @@ Re-check: B2 LightGBM passes gate_v2 against B0 at 'practice'; worth a dedicated
 Re-check: P1 T1 on L1 stack passes gate_v2 against B0 at 'practice'; worth a dedicated phase before any config change.
 Re-check: P2 L3 holdout 0.4 passes gate_v2 against B0 at 'practice'; worth a dedicated phase before any config change.
 Re-check: P3 L3 tune 10k sims passes gate_v2 against B0 at 'practice'; worth a dedicated phase before any config change.
+Re-check: Q1 P1 40k sims passes gate_v2 against B0 at 'practice'; worth a dedicated phase before any config change.
+Re-check: Q2 P1 40k sims tune 10k passes gate_v2 against B0 at 'practice'; worth a dedicated phase before any config change.
 
 ## Run times (last validation run, this machine)
 
 | validation | model | seconds |
 |---|---|---|
-| cpcv | B0 grid slot | 17 |
-| cpcv | B1 stagewise | 222 |
-| walk_forward | all | 32 |
-Total: 4.5 min.
+| cpcv | B0 grid slot | 106 |
+| cpcv | B1 logistic | 248 |
+| cpcv | B1 stagewise | 281 |
+| cpcv | B2 LightGBM | 514 |
+| cpcv | D1 reliability | 100 |
+| cpcv | E1 Hedge | 585 |
+| cpcv | G1 GP pace | 143 |
+| cpcv | H1 HMM regime | 120 |
+| cpcv | M1 stagewise | 6256 |
+| cpcv | M1 strength | 3210 |
+| cpcv | M4 Bayesian | 1640 |
+| cpcv | P1 T1 on L1 stack | 1855 |
+| cpcv | PF1 particle | 153 |
+| cpcv | POOL-linear B0+B1 | 80 |
+| cpcv | POOL-linear B0+M1 | 363 |
+| cpcv | POOL-log B0+B1 | 77 |
+| cpcv | POOL-log B0+M1 | 94 |
+| cpcv | Q1 P1 40k sims | 2180 |
+| cpcv | Q2 P1 40k sims tune 10k | 1775 |
+| cpcv | R1 Glicko-2 | 128 |
+| cpcv | S1 circuit EB | 122 |
+| cpcv | T1 Thurstone | 143 |
+| cpcv | V1 GARCH | 136 |
+| walk_forward | all | 6162 |
+Total: 441.2 min.
 
