@@ -12,7 +12,8 @@ chances use only what was known at that moment: positions, gaps, tyres used so f
 
 File layout (version 1), times in seconds from the start of lap 1:
   meta     race id, name, laps, step (seconds between car samples), oddsLogLoss (mean
-           -log P(winner) of the lap-by-lap odds)
+           -log P(winner) of the lap-by-lap odds), mapCoverage (share of the race with
+           car positions: OpenF1's location feed has holes for some races)
   drivers  [{n, code, name, team, colour}]
   track    [x0, y0, x1, y1, ...] one lap of the winner's fastest lap (metres)
   cars     {n: {x: [...], y: [...]}} one sample per `step`; the first value and the one
@@ -198,7 +199,7 @@ def _track(data: RaceData, t0: float, per: dict, winner: int | None) -> list[int
         clean = [(secs, start) for lap, start, secs in per[n]
                  if secs and lap > 1 and (n, lap) not in pit_laps and (n, lap - 1) not in pit_laps]
         rows = data.locations.get(n) or []
-        for secs, start in sorted(clean)[:3]:
+        for secs, start in sorted(clean):  # fastest first; feeds can have holes
             pts = []
             for r in rows:
                 if not r.get("Time") or r.get("X") is None or (r["X"] == 0 and r["Y"] == 0):
@@ -487,6 +488,10 @@ def build_replay(data: RaceData, race: Record | None = None, step: float = 1.0,
     for n in numbers:
         xs, ys = _sample_car(data.locations.get(n) or [], t0, grid)
         cars[str(n)] = {"x": xs, "y": ys}
+    win_x = cars.get(str(winner), {}).get("x", [])
+    win_end = int(ends.get(winner, end) / step) if winner is not None else len(win_x)
+    seen = sum(v is not None for v in win_x[:win_end + 1])
+    coverage = round(seen / max(min(win_end + 1, len(win_x)), 1), 3) if win_x else 0.0
     gap_ev = _interval_events(data, t0)
     periods, messages = _control(data, t0, end, per)
     table = lap_table(data, per, order, gap_ev, total_laps)
@@ -515,6 +520,7 @@ def build_replay(data: RaceData, race: Record | None = None, step: float = 1.0,
                  "start": dt.datetime.fromtimestamp(t0, dt.timezone.utc).isoformat(),
                  "duration": _r1(end), "step": step, "gapStep": gap_step,
                  "winner": winner, "oddsLogLoss": odds_log_loss(odds, winner),
+                 "mapCoverage": coverage,
                  "credit": CREDIT},
         "drivers": drivers,
         "track": _track(data, t0, per, winner),

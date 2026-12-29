@@ -8,7 +8,7 @@ export const ReplaySchema = z.object({
   meta: z.object({
     id: z.string(), year: z.number(), round: z.number(), name: z.string(), circuit: z.string(),
     date: z.string(), laps: z.number(), duration: z.number(), step: z.number(), gapStep: z.number(),
-    winner: z.number().nullable(), oddsLogLoss: z.number().nullable().optional(), credit: z.string(),
+    winner: z.number().nullable(), oddsLogLoss: z.number().nullable().optional(), mapCoverage: z.number().optional(), credit: z.string(),
   }),
   drivers: z.array(z.object({ n: z.number(), code: z.string(), name: z.string(), team: z.string(), colour: z.string() })),
   track: z.array(z.number()),

@@ -92,6 +92,7 @@ class Player {
   private rows = $<HTMLTableSectionElement>("rp-rows");
   private credit = $<HTMLParagraphElement>("rp-credit");
   private msg = $<HTMLParagraphElement>("rp-msg");
+  private gapNote = $<HTMLParagraphElement>("rp-gap-note");
 
   constructor() {
     this.play.addEventListener("click", () => this.setPlaying(!this.playing));
@@ -128,6 +129,9 @@ class Player {
     this.scrub.max = String(Math.ceil(rp.duration));
     this.scrub.value = String(this.t);
     this.credit.textContent = rp.file.meta.credit;
+    const cover = rp.file.meta.mapCoverage ?? 1;
+    this.gapNote.hidden = cover >= 0.8;
+    this.gapNote.textContent = `OpenF1 has car positions for only ${Math.round(cover * 100)}% of this race, so cars drop off the map for part of it. The running order, gaps, tyres and win chances are complete.`;
     this.setPlaying(false);
     this.draw(true);
   }

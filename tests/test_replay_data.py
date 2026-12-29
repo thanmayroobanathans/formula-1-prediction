@@ -79,6 +79,7 @@ def test_meta_and_drivers(replay):
     assert replay["drivers"][0]["colour"] == "#3671C6"
     assert "OpenF1" in m["credit"] and "f1-race-replay" in m["credit"]
     assert 0 <= m["oddsLogLoss"] < 0.1   # the leader led all the way
+    assert m["mapCoverage"] > 0.99
 
 
 def test_car_positions_round_trip(replay):

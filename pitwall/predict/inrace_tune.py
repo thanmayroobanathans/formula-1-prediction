@@ -21,11 +21,11 @@ import pandas as pd
 from .inrace import InRaceParams, grid_prior, win_probabilities
 
 GRID: dict[str, tuple] = {
-    "lap_sd": (0.35, 0.6, 1.0, 1.5, 2.2),
+    "lap_sd": (0.15, 0.25, 0.35, 0.6, 1.0, 1.5),
     "pace_shrink": (0.0, 0.25, 0.5),
     "pace_horizon": (3, 8, 15, None),
     "prior_weight": (0.3, 0.6, 0.9),
-    "grid_power": (1.0, 1.6, 2.2),
+    "grid_power": (1.0, 1.6, 2.2, 3.0, 4.0),
     "sc_per_lap": (0.012, 0.03),
     "pit_loss": (21.0,),
 }

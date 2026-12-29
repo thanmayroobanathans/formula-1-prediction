@@ -174,6 +174,7 @@ p { margin: 0 0 12px; }
 .rp-flag { position: absolute; top: 12px; left: 0; margin: 0; padding: 6px 12px; border-radius: 6px; font-weight: 800;
   font-stretch: 112%; background: var(--medium); color: #111418; }
 .rp-flag[data-kind="RED"] { background: var(--soft); }
+.rp-note { margin: 6px 0 0; padding-left: 10px; border-left: 3px solid var(--medium); max-width: 70ch; }
 .rp-msg { min-height: 1.6em; margin: 6px 0 0; color: var(--muted); font-variant-numeric: tabular-nums; }
 .rp-table th, .rp-table td { padding: 5px 8px; font-size: 15px; }
 .rp-table td:first-child { width: 40px; }
