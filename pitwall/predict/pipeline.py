@@ -110,6 +110,11 @@ def _K1() -> Any:
         (lambda: StrengthModel(extended=1), SlotScores)), "K1 stack M1ext+slot")
 
 
+def _F3() -> Any:
+    """F3 T1+ext (cross-target round 3), for the round 11 mixes."""
+    return ThurstoneModel(lambda: LogisticModel(extended=True), name="F3 T1+ext")
+
+
 def _named(model: Any, name: str) -> Any:
     """Give a model instance its own name (a class-level name stays shared)."""
     model.name = name
@@ -229,7 +234,12 @@ def model_factories(n_seeds: int, extra: dict[str, Any] | None = None
                 tune_sims=10_000),
             # cross-target round 10: average two families (Thurstone stack + stagewise PL)
             "R1 mix P1+K1": lambda: MixModel((_P1, _K1), (0.5, 0.5), "R1 mix P1+K1"),
-            "R2 mix P1 0.7+K1": lambda: MixModel((_P1, _K1), (0.7, 0.3), "R2 mix P1 0.7+K1")}
+            "R2 mix P1 0.7+K1": lambda: MixModel((_P1, _K1), (0.7, 0.3), "R2 mix P1 0.7+K1"),
+            # cross-target round 11: a third family member (T1 on the logistic L1 base)
+            "S1 mix P1+K1+F3": lambda: MixModel((_P1, _K1, _F3), (1 / 3, 1 / 3, 1 / 3),
+                                                "S1 mix P1+K1+F3"),
+            "S2 mix P1 0.5+K1+F3": lambda: MixModel((_P1, _K1, _F3), (0.5, 0.25, 0.25),
+                                                    "S2 mix P1 0.5+K1+F3")}
 
 
 class FinalPipeline:

@@ -38,7 +38,8 @@ NEW_MODELS = ["H1 HMM regime", "R1 Glicko-2", "G1 GP pace", "PF1 particle", "T1 
               "L3 T1 on K1 stack", "N1 stack M1ext3+slot", "N2 T1 on N1 stack", "N3 T1+ext3",
               "N4 L3 fine noise", "N5 L3 podium tuned", "P1 T1 on L1 stack",
               "P2 L3 holdout 0.4", "P3 L3 tune 10k sims", "Q1 P1 40k sims",
-              "Q2 P1 40k sims tune 10k", "R1 mix P1+K1", "R2 mix P1 0.7+K1"]
+              "Q2 P1 40k sims tune 10k", "R1 mix P1+K1", "R2 mix P1 0.7+K1",
+              "S1 mix P1+K1+F3", "S2 mix P1 0.5+K1+F3"]
 DEFAULT_EMBARGO = 10  # = predict.validation.DEFAULT_EMBARGO (not imported: keeps --help fast)
 
 

@@ -162,8 +162,27 @@ Results (WF 2025 win, podium in brackets; CPCV win median):
 More simulations change nothing: the Monte Carlo noise was already small. Gates as before:
 win CI and CPCV pass, podium CI fails (Q1 pre -0.0067 [-0.0169, +0.0037]). No promotion.
 
-## Round 10 (queued)
+## Round 10 (run 52568841722)
 A different kind of change: average two model families that make different mistakes.
 R1 is a 50/50 mix of P1 (Thurstone noise on the L1 stack) and K1 (stagewise
 Plackett-Luce on the K1 stack); R2 the same at 70/30. References P1, K1, M1 stagewise,
 B0 grid slot.
+
+Results (WF 2025 win, podium in brackets; CPCV win median):
+
+| model | pre | pre CPCV | practice | quali |
+|---|---|---|---|---|
+| R2 mix P1 0.7+K1 | 0.1208 (0.2340) | 0.1134 | 0.1200 | 0.0834 (0.1997) |
+| R1 mix P1+K1 | 0.1212 (0.2348) | **0.1133** | 0.1207 | 0.0839 (**0.1995**) |
+| P1 T1 on L1 stack | **0.1200** (0.2337) | 0.1139 | **0.1191** | **0.0827** (0.2054) |
+| K1 stack M1ext+slot | 0.1226 (0.2383) | 0.1136 | 0.1223 | 0.0853 |
+
+Mixing two families did what it should for the gate: the podium interval got narrower
+(R1 pre -0.0060 [-0.0135, +0.0009], R2 pre -0.0068 [-0.0151, +0.0011]; before about
++-0.010) and the best CPCV so far; the mean gain is a little smaller. Still a fail on the
+podium CI, by a hair. No promotion.
+
+## Round 11 (queued)
+A third family member in the mix: F3 (Thurstone on the logistic L1 base). S1 equal
+thirds of P1, K1, F3; S2 half P1, a quarter each K1 and F3. References P1, R1, M1
+stagewise, B0 grid slot.
