@@ -1,0 +1,166 @@
+{
+ "races": [
+  {
+   "id": "2026-23",
+   "name": "Abu Dhabi Grand Prix",
+   "date": "2026-12-06",
+   "laps": 58,
+   "winner": "VER"
+  },
+  {
+   "id": "2026-22",
+   "name": "Qatar Grand Prix",
+   "date": "2026-11-29",
+   "laps": 58,
+   "winner": "ANT"
+  },
+  {
+   "id": "2026-21",
+   "name": "Las Vegas Grand Prix",
+   "date": "2026-11-22",
+   "laps": 50,
+   "winner": "VER"
+  },
+  {
+   "id": "2026-20",
+   "name": "Brazilian Grand Prix",
+   "date": "2026-11-08",
+   "laps": 71,
+   "winner": "NOR"
+  },
+  {
+   "id": "2026-19",
+   "name": "Mexico City Grand Prix",
+   "date": "2026-11-01",
+   "laps": 71,
+   "winner": "VER"
+  },
+  {
+   "id": "2026-18",
+   "name": "United States Grand Prix",
+   "date": "2026-10-25",
+   "laps": 56,
+   "winner": "ANT"
+  },
+  {
+   "id": "2026-17",
+   "name": "Singapore Grand Prix",
+   "date": "2026-10-11",
+   "laps": 62,
+   "winner": "VER"
+  },
+  {
+   "id": "2026-16",
+   "name": "Bahrain Grand Prix in Malaysia",
+   "date": "2026-10-04",
+   "laps": 55,
+   "winner": "VER"
+  },
+  {
+   "id": "2026-15",
+   "name": "Azerbaijan Grand Prix",
+   "date": "2026-09-26",
+   "laps": 51,
+   "winner": "RUS"
+  },
+  {
+   "id": "2026-14",
+   "name": "Spanish Grand Prix",
+   "date": "2026-09-13",
+   "laps": 57,
+   "winner": "ANT"
+  },
+  {
+   "id": "2026-13",
+   "name": "Italian Grand Prix",
+   "date": "2026-09-06",
+   "laps": 53,
+   "winner": "ANT"
+  },
+  {
+   "id": "2026-12",
+   "name": "Dutch Grand Prix",
+   "date": "2026-08-23",
+   "laps": 72,
+   "winner": "NOR"
+  },
+  {
+   "id": "2026-11",
+   "name": "Hungarian Grand Prix",
+   "date": "2026-07-26",
+   "laps": 70,
+   "winner": "NOR"
+  },
+  {
+   "id": "2026-10",
+   "name": "Belgian Grand Prix",
+   "date": "2026-07-19",
+   "laps": 45,
+   "winner": "ANT"
+  },
+  {
+   "id": "2026-09",
+   "name": "British Grand Prix",
+   "date": "2026-07-05",
+   "laps": 52,
+   "winner": "LEC"
+  },
+  {
+   "id": "2026-08",
+   "name": "Austrian Grand Prix",
+   "date": "2026-06-28",
+   "laps": 71,
+   "winner": "RUS"
+  },
+  {
+   "id": "2026-07",
+   "name": "Barcelona Grand Prix",
+   "date": "2026-06-14",
+   "laps": 66,
+   "winner": "HAM"
+  },
+  {
+   "id": "2026-06",
+   "name": "Monaco Grand Prix",
+   "date": "2026-06-07",
+   "laps": 78,
+   "winner": "ANT"
+  },
+  {
+   "id": "2026-05",
+   "name": "Canadian Grand Prix",
+   "date": "2026-05-24",
+   "laps": 68,
+   "winner": "ANT"
+  },
+  {
+   "id": "2026-04",
+   "name": "Miami Grand Prix",
+   "date": "2026-05-03",
+   "laps": 57,
+   "winner": "ANT"
+  },
+  {
+   "id": "2026-03",
+   "name": "Japanese Grand Prix",
+   "date": "2026-03-29",
+   "laps": 53,
+   "winner": "ANT"
+  },
+  {
+   "id": "2026-02",
+   "name": "Chinese Grand Prix",
+   "date": "2026-03-15",
+   "laps": 56,
+   "winner": "ANT"
+  },
+  {
+   "id": "2026-01",
+   "name": "Australian Grand Prix",
+   "date": "2026-03-08",
+   "laps": 58,
+   "winner": "RUS"
+  }
+ ],
+ "credit": "Data: OpenF1 (CC BY-NC-SA 4.0), not affiliated with Formula 1. Replay design after f1-race-replay by Tom Shaw (MIT)."
+}

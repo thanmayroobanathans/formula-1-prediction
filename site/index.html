@@ -24,6 +24,7 @@
     <nav aria-label="Sections">
       <a href="#forecast">Forecast</a>
       <a href="#brief">Race brief</a>
+      <a href="#replay">Replay</a>
       <a href="#simulator">Simulator</a>
       <a href="#method">How it works</a>
     </nav>
@@ -78,6 +79,47 @@
   <p><a class="btn ghost" id="pdf-btn" href="#" target="_blank" rel="noopener" hidden>PDF race preview</a></p>
 </section>
 
+<section class="wrap section" id="replay" aria-labelledby="h-replay">
+  <div class="section-head">
+    <h2 id="h-replay">Race replay</h2>
+    <p class="muted">Watch a past race again: every car on the track map, the running order with gaps and tyres, and how the in-race model's win chances moved lap by lap. Pick a driver in the table to follow them.</p>
+  </div>
+  <p class="empty" id="rp-empty" hidden></p>
+  <div id="rp-body" aria-busy="true">
+    <div class="rp-top">
+      <label class="rp-pick">Race<select id="rp-race"></select></label>
+      <p class="rp-lap" id="rp-lap">Loading…</p>
+    </div>
+    <div class="rp-grid">
+      <div class="rp-map">
+        <canvas id="rp-map" role="img" aria-label="Track map"></canvas>
+        <p class="rp-flag" id="rp-flag" hidden></p>
+        <p class="rp-msg small" id="rp-msg"></p>
+        <p class="rp-note small" id="rp-gap-note" hidden></p>
+      </div>
+      <div class="rp-board timing">
+        <table class="drivers rp-table">
+          <caption class="sr-only">Running order</caption>
+          <thead><tr><th scope="col">Pos</th><th scope="col">Driver</th><th scope="col" class="num">Gap</th><th scope="col">Tyre</th><th scope="col" class="num">Win</th></tr></thead>
+          <tbody id="rp-rows"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="rp-controls">
+      <button class="btn primary" type="button" id="rp-play" aria-pressed="false">Play</button>
+      <div class="rp-speed" id="rp-speed" role="group" aria-label="Playback speed">
+        <button type="button" data-speed="1" aria-pressed="false">1×</button><button type="button" data-speed="4" aria-pressed="false">4×</button><button type="button" data-speed="16" aria-pressed="true">16×</button><button type="button" data-speed="64" aria-pressed="false">64×</button>
+      </div>
+      <label class="rp-scrub"><span class="sr-only">Race time</span><input type="range" id="rp-time" min="0" max="1" step="1" value="0" /></label>
+    </div>
+    <div class="plot rp-odds">
+      <div class="card-head"><span class="small muted">Win chance after each lap, from the in-race model (dashed: second car of a team)</span></div>
+      <canvas id="rp-odds" role="img" aria-label="Lines of each leading driver's win chance by lap"></canvas>
+    </div>
+    <p class="muted small" id="rp-credit"></p>
+  </div>
+</section>
+
 <section class="wrap section" id="simulator" aria-labelledby="h-sim">
   <div class="section-head"><h2 id="h-sim">Strategy simulator</h2>
   <p class="muted">Pick a race length, stops and tyres. Thousands of simulated races show how much time each strategy loses against a flat 90 s lap.</p></div>
@@ -113,7 +155,7 @@
   <div class="wrap foot">
     <span class="brand small-brand">PITWALL</span>
     <nav class="legal-links" aria-label="Legal"><a href="legal/terms.html">Terms</a><a href="legal/privacy.html">Privacy</a><a href="legal/disclaimer.html">Credits</a><a href="https://github.com/thanmayroobanathans/formula-1-prediction" rel="noopener">Source code</a></nav>
-    <p class="muted small">Statistical forecasts for information only. Not betting advice. Not affiliated with Formula 1, the FIA or any team. Race data: F1DB (CC BY 4.0).</p>
+    <p class="muted small">Statistical forecasts for information only. Not betting advice. Not affiliated with Formula 1, the FIA or any team. Race data: F1DB (CC BY 4.0). Replays: OpenF1 (CC BY-NC-SA 4.0).</p>
   </div>
 </footer>
 <script type="module" src="/src/main.ts"></script>

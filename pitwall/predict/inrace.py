@@ -38,6 +38,8 @@ class InRaceParams:
     sc_squeeze: float = 0.15      # gaps keep this share of their size after a safety car
     dnf_per_lap: float = 0.0008   # retirement chance per car per lap left
     prior_weight: float = 0.6     # weight of the pre-race prediction at the start
+    pace_horizon: int | None = None  # extrapolate recent pace this many laps at most
+    grid_power: float = 1.6       # prior from the grid when none is given: P ~ slot^-power
     n_sims: int = 20_000
     seed: int = 0
 
@@ -73,7 +75,8 @@ def win_probabilities(laps: pd.DataFrame, lap: int, total_laps: int,
     stops = now["StopsLeft"].to_numpy(float) if "StopsLeft" in now else np.zeros(len(now))
     rng = np.random.default_rng([params.seed, lap])
     n, k = params.n_sims, len(now)
-    final = gap[None, :] + drift[None, :] * left + params.pit_loss * stops[None, :]
+    ahead = left if params.pace_horizon is None else min(left, params.pace_horizon)
+    final = gap[None, :] + drift[None, :] * ahead + params.pit_loss * stops[None, :]
     final = final + params.lap_sd * np.sqrt(left) * rng.standard_normal((n, k))
     sc = rng.random(n) < 1.0 - (1.0 - params.sc_per_lap) ** left
     lead = final.min(axis=1, keepdims=True)
@@ -92,6 +95,13 @@ def win_probabilities(laps: pd.DataFrame, lap: int, total_laps: int,
         result = (1 - w) * result + w * base
         result = result / result.sum()
     return result
+
+
+def grid_prior(grid: pd.Series, power: float) -> pd.Series:
+    """A pre-race P(win) from the starting grid alone: proportional to slot^-power."""
+    slots = pd.to_numeric(grid, errors="coerce").clip(lower=1)
+    p = slots.pow(-power).fillna(0.0)
+    return p / p.sum() if p.sum() > 0 else p
 
 
 def race_timeline(laps: pd.DataFrame, total_laps: int, prior: pd.Series | None = None,

@@ -1,0 +1,26 @@
+{
+ "params": {
+  "lap_sd": 0.35,
+  "pace_window": 5,
+  "pace_shrink": 0.0,
+  "pit_loss": 21.0,
+  "sc_per_lap": 0.012,
+  "sc_squeeze": 0.15,
+  "dnf_per_lap": 0.0008,
+  "prior_weight": 0.6,
+  "pace_horizon": null,
+  "grid_power": 2.2
+ },
+ "train_races": 70,
+ "test_races": 23,
+ "train_loss": {
+  "default": 1.0867,
+  "tuned": 0.8228
+ },
+ "test_loss": {
+  "default": 1.0584,
+  "tuned": 0.7769
+ },
+ "metric": "mean over laps of -log P(eventual winner), averaged over races",
+ "summary": "In-race model tuned on 70 races: 1.0867 -> 0.8228; held-out 23 races: 1.0584 -> 0.7769.\nSettings: {\"lap_sd\": 0.35, \"pace_window\": 5, \"pace_shrink\": 0.0, \"pit_loss\": 21.0, \"sc_per_lap\": 0.012, \"sc_squeeze\": 0.15, \"dnf_per_lap\": 0.0008, \"prior_weight\": 0.6, \"pace_horizon\": null, \"grid_power\": 2.2}"
+}
