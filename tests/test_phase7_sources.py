@@ -195,7 +195,8 @@ def test_openf1_records(tmp_path):
         tmp_path, lambda url, params: FakeResponse(payload=payloads[url.rsplit("/", 1)[-1]]))
     assert client.get_sessions(2025)[0]["Name"] == "Practice 1"
     assert client.get_laps(OLD_SESSION) == [
-        {"Number": 16, "LapNumber": 3, "LapSeconds": 91.7, "PitOutLap": False}]
+        {"Number": 16, "LapNumber": 3, "LapSeconds": 91.7, "PitOutLap": False,
+         "DateStart": None}]
     assert calls[1][1] == {"session_key": 9839}
     assert client.get_pit(OLD_SESSION)[0]["LaneSeconds"] == 22.2  # older field name works
     assert client.get_stints(OLD_SESSION)[0]["Compound"] == "INTERMEDIATE"

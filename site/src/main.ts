@@ -4,6 +4,7 @@ import { loadLatest } from "./data";
 import { renderBrief } from "./dossier";
 import { renderForecast } from "./forecast";
 import { initHero } from "./hero";
+import { initReplay } from "./replayui";
 import { initSimulator } from "./simui";
 
 /* ---------- theme: saved choice, else the system setting ---------- */
@@ -21,6 +22,7 @@ themeBtn.addEventListener("click", () => {
 paintTheme();
 
 initHero();
+initReplay();
 
 /* ---------- data ---------- */
 (async () => {
