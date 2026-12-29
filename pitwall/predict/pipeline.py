@@ -193,7 +193,17 @@ def model_factories(n_seeds: int, extra: dict[str, Any] | None = None
                 sigmas=FINE_SIGMAS, rhos=FINE_RHOS),
             "N5 L3 podium tuned": lambda: ThurstoneModel(lambda: StackedScores(
                 (lambda: StrengthModel(extended=1), SlotScores)), name="N5 L3 podium tuned",
-                sigmas=FINE_SIGMAS, rhos=FINE_RHOS, podium_weight=2.0)}
+                sigmas=FINE_SIGMAS, rhos=FINE_RHOS, podium_weight=2.0),
+            # cross-target round 8: steadier noise tuning for L3, and a wider stack under it
+            "P1 T1 on L1 stack": lambda: ThurstoneModel(lambda: StackedScores(
+                (lambda: StrengthModel(extended=1), lambda: LogisticModel(extended=1),
+                 SlotScores)), name="P1 T1 on L1 stack"),
+            "P2 L3 holdout 0.4": lambda: ThurstoneModel(lambda: StackedScores(
+                (lambda: StrengthModel(extended=1), SlotScores)), name="P2 L3 holdout 0.4",
+                holdout=0.4),
+            "P3 L3 tune 10k sims": lambda: ThurstoneModel(lambda: StackedScores(
+                (lambda: StrengthModel(extended=1), SlotScores)), name="P3 L3 tune 10k sims",
+                tune_sims=10_000)}
 
 
 class FinalPipeline:

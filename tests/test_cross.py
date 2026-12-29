@@ -110,7 +110,9 @@ def test_extended_features_use_only_earlier_races():
                                   "K3 stack M1+B1+slot", "K4 stack M1+slot fine",
                                   "L1 stack M1ext+B1ext+slot", "L2 K1 fine", "L3 T1 on K1 stack",
                                   "N1 stack M1ext3+slot", "N2 T1 on N1 stack", "N3 T1+ext3",
-                                  "N4 L3 fine noise", "N5 L3 podium tuned"])
+                                  "N4 L3 fine noise", "N5 L3 podium tuned",
+                                  "P1 T1 on L1 stack", "P2 L3 holdout 0.4",
+                                  "P3 L3 tune 10k sims"])
 def test_extended_models_run(data, name):
     rows = data[data["Moment"] == "quali"]
     last = rows["RaceId"].max()

@@ -120,3 +120,9 @@ Results, walk-forward 2025 win log loss (podium in brackets), CPCV win median:
   [-0.0121, -0.0023], practice -0.0067 [-0.0121, -0.0017]) and CPCV (7/7, 5/7) but fails
   the podium CI again (pre -0.0071 [-0.0173, +0.0034]). N2 the same pattern. F3, L3 and N4
   at quali pass win and CPCV, fail podium. No promotion.
+
+## Round 8 (queued)
+The podium interval is what blocks L3. Steadier noise tuning, one change at a time:
+P1 Thurstone on the wider L1 stack (M1 L1 + B1 L1 + slot); P2 L3 tuned on 40% of the
+training races instead of 25%; P3 L3 with 10,000 tuning simulations instead of 3,000.
+References L3, M1 stagewise, B0 grid slot (same dataset as round 7).
