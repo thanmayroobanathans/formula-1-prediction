@@ -12,6 +12,7 @@ import time
 import zipfile
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import requests
 
@@ -103,6 +104,17 @@ class F1dbLoader:
     def get_race_results(self, min_year: int = 2000) -> list[Record]:
         """One record per car per race (see HistorySource)."""
         df = self._for_races("races-race-results", min_year)
+        try:
+            fast = self.table("races-fastest-laps")[["raceId", "driverId", "timeMillis",
+                                                     "gapMillis"]]
+        except (DataNotAvailableError, KeyError):  # an older or trimmed export
+            fast = pd.DataFrame(columns=["raceId", "driverId", "timeMillis", "gapMillis"])
+        fast = fast.drop_duplicates(["raceId", "driverId"]).rename(
+            columns={"timeMillis": "fastMillis", "gapMillis": "fastGapMillis"})
+        df = df.merge(fast, on=["raceId", "driverId"], how="left")
+        for col in ("gapMillis", "gapLaps"):
+            if col not in df:
+                df[col] = np.nan
         return _records(pd.DataFrame({
             "RaceId": df["raceId"], "DriverId": df["driverId"], "TeamId": df["constructorId"],
             "Number": df["driverNumber"], "Position": df["positionNumber"],
@@ -110,6 +122,9 @@ class F1dbLoader:
             "GridPosition": df["gridPositionNumber"], "GridText": df["gridPositionText"],
             "Laps": df["laps"], "TimeMillis": df["timeMillis"],
             "ReasonRetired": df["reasonRetired"], "Points": df["points"],
+            # race pace (cross-target level 3): gap to the winner, laps down, fastest lap
+            "GapMillis": df["gapMillis"], "GapLaps": df["gapLaps"],
+            "FastLapMillis": df["fastMillis"], "FastLapGapMillis": df["fastGapMillis"],
         }))
 
     def get_qualifying(self, min_year: int = 2000) -> list[Record]:

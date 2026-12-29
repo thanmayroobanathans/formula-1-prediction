@@ -67,6 +67,33 @@ the stack learns the mix; the stagewise temperatures then sharpen the front.
   B0 and M1 runs logged on the old dataset cannot be paired with them. Round 6 re-runs
   B0 grid slot and M1 stagewise on the same dataset so gate_v2 can judge K1/F1/F3.
 
-## Round 6 (queued)
+## Round 6 (run 51819146268)
 References B0 grid slot and M1 stagewise on the new dataset; L1 stack of M1 L1 + B1 L1 +
 slot; L2 K1 with six stages; L3 T1 Thurstonian noise on the K1 stack.
+
+| model | pre WF 2025 | pre CPCV | practice WF 2025 | practice CPCV | quali WF 2025 |
+|---|---|---|---|---|---|
+| L3 T1 on K1 stack | **0.1201** | 0.1141 | **0.1200** | 0.1151 | 0.0829 |
+| K1 stack M1ext+slot | 0.1226 | 0.1136 | 0.1223 | | |
+| F3 T1+ext (quali) | | | | | **0.0822** |
+| champions (M1 stagewise / B0 grid slot) | 0.1272 | | 0.1267 | | 0.0960 |
+
+gate_v2 (run locally from the logged per-race losses, same dataset hash):
+- L3 vs M1 stagewise, pre: win CI -0.0071 [-0.0121, -0.0023] passes; podium CI
+  -0.0072 [-0.0173, +0.0032] crosses 0, fails; CPCV better on 7 of 7 paths.
+- L3 vs M1 stagewise, practice: win passes, podium fails, CPCV 5 of 7.
+- F3 vs B0 grid slot, quali: win CI -0.0138 [-0.0227, -0.0047] passes; podium fails;
+  CPCV 7 of 7. K1 quali: win passes, podium fails.
+No promotion: the podium interval is the bottleneck.
+
+## Round 7 (queued)
+Two directions, one at a time on top of what works:
+- Race pace (feature level 3 = level 1 + four features, F1DB CC BY 4.0, every season):
+  driver_race_pace_5 (gap to the winner, % of race time; laps down x lap share),
+  driver_fastlap_gap_5 (own fastest lap vs the race's), team_race_pace_5 and
+  team_fastlap_gap_5 (best car). All past-only (tests/test_cross.py). Correlation with
+  the finish on 2018-2026 rows: about 0.6. Idea from the race-replay work (lap times).
+- Podium calibration of L3: N4 finer Thurstone noise grid (7 sigmas x 5 rhos), N5 the same
+  with the podium log likelihood weighted 2x when tuning.
+Models: N1 stack M1ext3+slot, N2 T1 on N1 stack, N3 T1+ext3, N4 L3 fine noise,
+N5 L3 podium tuned; references B0 grid slot, M1 stagewise, K1, L3, F3 (new dataset hash).

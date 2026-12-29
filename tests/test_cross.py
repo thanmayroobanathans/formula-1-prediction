@@ -108,7 +108,9 @@ def test_extended_features_use_only_earlier_races():
 @pytest.mark.parametrize("name", ["F1 M1sw+ext", "F2 B1sw+ext", "F3 T1+ext", "F4 stack ext",
                                   "K1 stack M1ext+slot", "K2 stack M1ext2+slot",
                                   "K3 stack M1+B1+slot", "K4 stack M1+slot fine",
-                                  "L1 stack M1ext+B1ext+slot", "L2 K1 fine", "L3 T1 on K1 stack"])
+                                  "L1 stack M1ext+B1ext+slot", "L2 K1 fine", "L3 T1 on K1 stack",
+                                  "N1 stack M1ext3+slot", "N2 T1 on N1 stack", "N3 T1+ext3",
+                                  "N4 L3 fine noise", "N5 L3 podium tuned"])
 def test_extended_models_run(data, name):
     rows = data[data["Moment"] == "quali"]
     last = rows["RaceId"].max()
@@ -136,3 +138,41 @@ def test_level2_features_are_past_only():
     assert d0["team_season_share"] == pytest.approx(50 / 86)
     assert "grid_x_overtaking" in feature_columns("quali", 2)
     assert "grid_x_overtaking" not in feature_columns("practice", 2)
+
+
+def test_race_pace_features_are_past_only():
+    import pandas as pd
+
+    from pitwall.predict.dataset import EXTENDED3_PRE, feature_columns
+    from pitwall.predict.features import add_extended_features, race_pace_gaps
+    rows = []
+    # d0 wins every race; d1 is 10 s back over 6000 s; d2 is a lap down; d3 retires
+    for r in range(3):
+        for d, (team, fin, gap, laps_down, fast) in enumerate(
+                [("t", 1, None, 0, 80_000), ("t", 2, 10_000, 0, 80_800),
+                 ("u", 3, None, 1, 81_600), ("u", None, None, None, 82_400)]):
+            rows.append({"RaceId": r, "Date": pd.Timestamp(2025, 3, 1 + 7 * r), "DriverId": f"d{d}",
+                         "TeamId": team, "Finish": fin, "FinishForAverage": fin or 4.0,
+                         "Grid": float(d + 1), "TimeMillis": 6_000_000 if fin == 1 else None,
+                         "Laps": 50 if fin else 20, "GapMillis": gap, "GapLaps": laps_down,
+                         "FastLapMillis": fast, "FastLapGapMillis": fast - 80_000})
+    df = pd.DataFrame(rows)
+    race, fastlap = race_pace_gaps(df)
+    first = race[df["RaceId"] == 0].tolist()
+    assert first[0] == 0.0 and first[1] == pytest.approx(10 / 6000 * 100)
+    assert first[2] == pytest.approx(2.0) and pd.isna(first[3])     # 1 lap of 50; DNF unknown
+    assert fastlap[df["RaceId"] == 0].tolist() == pytest.approx([0.0, 1.0, 2.0, 3.0])
+    out = add_extended_features(df)
+    assert out.loc[out["RaceId"] == 0, EXTENDED3_PRE].isna().all().all()  # nothing known yet
+    d1 = out[(out["RaceId"] == 2) & (out["DriverId"] == "d1")].iloc[0]
+    assert d1["driver_race_pace_5"] == pytest.approx(10 / 6000 * 100)
+    assert d1["team_fastlap_gap_5"] == 0.0 and d1["driver_fastlap_gap_5"] == pytest.approx(1.0)
+    # changing the last race's result must not change that race's features
+    changed = df.copy()
+    changed.loc[changed["RaceId"] == 2, "GapMillis"] = 99_000
+    changed.loc[changed["RaceId"] == 2, "FastLapMillis"] = 99_000
+    again = add_extended_features(changed)
+    last = out["RaceId"] == 2
+    assert out.loc[last, EXTENDED3_PRE].equals(again.loc[last, EXTENDED3_PRE])
+    assert "driver_race_pace_5" in feature_columns("pre", 3)
+    assert "driver_places_gained_10" not in feature_columns("pre", 3)

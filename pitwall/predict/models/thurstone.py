@@ -22,6 +22,8 @@ from .logistic import LogisticModel
 GUMBEL_SD = float(np.pi / np.sqrt(6.0))   # the noise size Plackett-Luce implies
 SIGMAS = (0.8, GUMBEL_SD, 1.6)
 RHOS = (0.0, 0.25, 0.5)
+FINE_SIGMAS = (0.6, 0.8, 1.0, GUMBEL_SD, 1.45, 1.6, 1.9)   # cross-target round 7
+FINE_RHOS = (0.0, 0.15, 0.3, 0.45, 0.6)
 
 
 def simulate_positions_thurstone(scores: np.ndarray, p_dnf: np.ndarray, n_sims: int,
@@ -47,15 +49,16 @@ def simulate_positions_thurstone(scores: np.ndarray, p_dnf: np.ndarray, n_sims: 
     return (counts + SMOOTHING) / (n_sims + SMOOTHING * n)
 
 
-def race_loglik(positions: np.ndarray, finish: np.ndarray) -> float:
-    """Win + podium log likelihood of one race's result under a position matrix."""
+def race_loglik(positions: np.ndarray, finish: np.ndarray, podium_weight: float = 1.0) -> float:
+    """Win + podium log likelihood of one race's result under a position matrix
+    (podium_weight > 1 tunes the noise more for the podium calls)."""
     finish = np.asarray(finish, float)
     win = np.clip(positions[:, 0], 1e-6, 1 - 1e-6)
     pod = np.clip(positions[:, :PODIUM].sum(axis=1), 1e-6, 1 - 1e-6)
     is_win = finish == 1
     is_pod = finish <= PODIUM
     total = float(np.log(win[is_win]).sum()) if is_win.any() else 0.0
-    return total + float(np.sum(np.where(is_pod, np.log(pod), np.log(1 - pod))))
+    return total + podium_weight * float(np.sum(np.where(is_pod, np.log(pod), np.log(1 - pod))))
 
 
 class ThurstoneModel:
@@ -63,14 +66,25 @@ class ThurstoneModel:
 
     def __init__(self, base_factory: Callable[[], Any] = LogisticModel,
                  name: str = "T1 Thurstone", holdout: float = 0.25, n_sims: int = N_SIMS,
-                 tune_sims: int = 3000, seed: int = 0) -> None:
+                 tune_sims: int = 3000, seed: int = 0,
+                 sigmas: tuple[float, ...] | None = None, rhos: tuple[float, ...] | None = None,
+                 podium_weight: float = 1.0) -> None:
         self.base_factory, self.name, self.holdout = base_factory, name, holdout
         self.n_sims, self.tune_sims, self.seed = n_sims, tune_sims, seed
+        self.sigmas, self.rhos, self.podium_weight = sigmas, rhos, podium_weight
 
     def params(self) -> dict[str, Any]:
         base = self.base_factory()
-        return {"base": getattr(base, "name", "?"), "holdout": self.holdout,
-                "n_sims": self.n_sims, "tune_sims": self.tune_sims, "seed": self.seed}
+        out = {"base": getattr(base, "name", "?"), "holdout": self.holdout,
+               "n_sims": self.n_sims, "tune_sims": self.tune_sims, "seed": self.seed}
+        # logged only when set, so older experiments keep their parameters
+        if self.sigmas is not None:
+            out["sigmas"] = list(self.sigmas)
+        if self.rhos is not None:
+            out["rhos"] = list(self.rhos)
+        if self.podium_weight != 1.0:
+            out["podium_weight"] = self.podium_weight
+        return out
 
     def _noise(self, s: RaceScores) -> tuple[np.ndarray, np.ndarray | None]:
         spread = None if s.spread is None else s.scale * np.asarray(s.spread, float)
@@ -85,8 +99,8 @@ class ThurstoneModel:
             late = train[train["RaceId"].isin(dates.index[cut:])]
             base = self.base_factory().fit(early)
             best = -np.inf
-            for sigma in SIGMAS:
-                for rho in RHOS:
+            for sigma in self.sigmas or SIGMAS:
+                for rho in self.rhos or RHOS:
                     total = 0.0
                     for race_id, race in late.groupby("RaceId"):
                         s = base.race_scores(race)
@@ -95,7 +109,8 @@ class ThurstoneModel:
                         pos = simulate_positions_thurstone(
                             scores, s.p_dnf, self.tune_sims, rng, sigma, rho,
                             race["TeamId"].to_numpy(), spread)
-                        total += race_loglik(pos, race["Finish"].to_numpy(float))
+                        total += race_loglik(pos, race["Finish"].to_numpy(float),
+                                             self.podium_weight)
                     if total > best:
                         best, self.sigma_, self.rho_ = total, sigma, rho
         self.base_ = self.base_factory().fit(train)

@@ -30,7 +30,7 @@ from .models.base import check_consistency, position_matrix, prediction_frame
 from .models.cross import FINE_STAGES, SlotScores, StackedScores, StagewiseTeamModel
 from .models.hedge import HedgeModel
 from .models.reliability import ReliabilityModel
-from .models.thurstone import ThurstoneModel
+from .models.thurstone import FINE_RHOS, FINE_SIGMAS, ThurstoneModel
 from .ratings import RATING_MODELS, rating_model
 
 CONFIG_PATH = REPORTS_DIR / "final_config.json"
@@ -180,7 +180,20 @@ def model_factories(n_seeds: int, extra: dict[str, Any] | None = None
                 (lambda: StrengthModel(extended=1), SlotScores)), "L2 K1 fine",
                 stages=FINE_STAGES),
             "L3 T1 on K1 stack": lambda: ThurstoneModel(lambda: StackedScores(
-                (lambda: StrengthModel(extended=1), SlotScores)), name="L3 T1 on K1 stack")}
+                (lambda: StrengthModel(extended=1), SlotScores)), name="L3 T1 on K1 stack"),
+            # cross-target round 7: race-pace features (level 3) and podium calibration of L3
+            "N1 stack M1ext3+slot": lambda: StagewiseModel(lambda: StackedScores(
+                (lambda: StrengthModel(extended=3), SlotScores)), "N1 stack M1ext3+slot"),
+            "N2 T1 on N1 stack": lambda: ThurstoneModel(lambda: StackedScores(
+                (lambda: StrengthModel(extended=3), SlotScores)), name="N2 T1 on N1 stack"),
+            "N3 T1+ext3": lambda: ThurstoneModel(lambda: LogisticModel(extended=3),
+                                                 name="N3 T1+ext3"),
+            "N4 L3 fine noise": lambda: ThurstoneModel(lambda: StackedScores(
+                (lambda: StrengthModel(extended=1), SlotScores)), name="N4 L3 fine noise",
+                sigmas=FINE_SIGMAS, rhos=FINE_RHOS),
+            "N5 L3 podium tuned": lambda: ThurstoneModel(lambda: StackedScores(
+                (lambda: StrengthModel(extended=1), SlotScores)), name="N5 L3 podium tuned",
+                sigmas=FINE_SIGMAS, rhos=FINE_RHOS, podium_weight=2.0)}
 
 
 class FinalPipeline:

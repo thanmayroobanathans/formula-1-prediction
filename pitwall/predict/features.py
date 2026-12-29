@@ -105,7 +105,54 @@ def add_extended_features(df: pd.DataFrame) -> pd.DataFrame:
     if "champ_points_before" in df:
         leader = df.groupby("RaceId")["champ_points_before"].transform("max")
         df["champ_gap_to_leader"] = leader - df["champ_points_before"]
+    df = add_race_pace_features(df)
     return df.drop(columns=["_podium", "_win", "_ahead", "_gained"])
+
+
+RACE_PACE_CAP = 5.0  # % ; more is a car with damage or a long delay, not pace
+
+
+def race_pace_gaps(df: pd.DataFrame) -> tuple[pd.Series, pd.Series]:
+    """This race's pace, as % behind the best (NaN when unknown, e.g. a DNF):
+
+    - race: gap to the winner over the race distance (laps down x lap share when lapped);
+    - fast lap: own fastest lap vs the race's fastest lap.
+    Free F1DB data (CC BY 4.0) for every season; used only through past_only / asof.
+    """
+    nan = pd.Series(np.nan, index=df.index)
+    race = nan.copy()
+    if {"GapMillis", "GapLaps", "TimeMillis", "Laps"} <= set(df.columns):
+        win = df["Finish"] == 1
+        win_time = pd.to_numeric(df["TimeMillis"].where(win), errors="coerce")
+        win_time = win_time.groupby(df["RaceId"]).transform("max")
+        win_laps = pd.to_numeric(df["Laps"].where(win), errors="coerce")
+        win_laps = win_laps.groupby(df["RaceId"]).transform("max")
+        gap = pd.to_numeric(df["GapMillis"], errors="coerce") / win_time * 100
+        laps_down = pd.to_numeric(df["GapLaps"], errors="coerce")
+        gap = gap.where(~(laps_down > 0), laps_down / win_laps * 100)
+        gap = gap.where(~win, 0.0)
+        race = gap.where(df["Finish"].notna()).clip(0.0, RACE_PACE_CAP)
+    fast = nan.copy()
+    if {"FastLapMillis", "FastLapGapMillis"} <= set(df.columns):
+        own = pd.to_numeric(df["FastLapMillis"], errors="coerce")
+        best = own.groupby(df["RaceId"]).transform("min")
+        fast = ((own / best - 1) * 100).clip(0.0, RACE_PACE_CAP)
+    return race, fast
+
+
+def add_race_pace_features(df: pd.DataFrame) -> pd.DataFrame:
+    """Cross-target level 3: recent race pace of the driver and the team (earlier races only)."""
+    df["_race_gap"], df["_fast_gap"] = race_pace_gaps(df)
+    df["driver_race_pace_5"] = running(df, "DriverId", "_race_gap", 5, past_only=True)
+    df["driver_fastlap_gap_5"] = running(df, "DriverId", "_fast_gap", 5, past_only=True)
+    teams = (df.groupby(["TeamId", "RaceId"], sort=False)
+             .agg(Date=("Date", "first"), Race=("_race_gap", "min"), Fast=("_fast_gap", "min"))
+             .reset_index().sort_values("Date"))
+    teams["Race5"] = running(teams, "TeamId", "Race", 5)
+    teams["Fast5"] = running(teams, "TeamId", "Fast", 5)
+    df["team_race_pace_5"] = asof(df, teams, "Race5", by="TeamId")
+    df["team_fastlap_gap_5"] = asof(df, teams, "Fast5", by="TeamId")
+    return df.drop(columns=["_race_gap", "_fast_gap"])
 
 
 def _season_share(df: pd.DataFrame) -> pd.Series:

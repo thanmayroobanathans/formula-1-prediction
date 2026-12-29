@@ -61,8 +61,13 @@ EXTENDED2_PRE = ["driver_places_gained_10", "driver_finish_std_10", "team_season
 EXTENDED2 = {"pre": EXTENDED["pre"] + EXTENDED2_PRE,
              "practice": EXTENDED["practice"] + EXTENDED2_PRE,
              "quali": EXTENDED["quali"] + EXTENDED2_PRE + ["grid_x_overtaking"]}
-EXTENDED_LEVELS = {0: {"pre": [], "practice": [], "quali": []}, 1: EXTENDED, 2: EXTENDED2}
-ALL_FEATURES = FEATURES["quali"] + EXTENDED2["quali"]
+# level 3 (round 7): level 1 + recent race pace (gap to the winner, fastest-lap gap), F1DB
+EXTENDED3_PRE = ["driver_race_pace_5", "driver_fastlap_gap_5", "team_race_pace_5",
+                 "team_fastlap_gap_5"]
+EXTENDED3 = {m: EXTENDED[m] + EXTENDED3_PRE for m in EXTENDED}
+EXTENDED_LEVELS = {0: {"pre": [], "practice": [], "quali": []}, 1: EXTENDED, 2: EXTENDED2,
+                   3: EXTENDED3}
+ALL_FEATURES = FEATURES["quali"] + EXTENDED2["quali"] + EXTENDED3_PRE
 ID_COLUMNS = ["RaceKey", "RaceId", "Year", "Round", "Date", "EventName", "CircuitId",
               "Moment", "DriverId", "Driver", "TeamId", "Number"]
 LABELS = ["Finish", "FinishOrder", "Win", "Podium", "PointsFinish", "DNF", "MechDNF", "Points"]
@@ -105,12 +110,16 @@ FILL: dict[str, float] = {
     "team_season_share": 0.0,
     "champ_gap_to_leader": 0.0,
     "grid_x_overtaking": 0.0,
+    "driver_race_pace_5": 2.0,        # level 3: about a midfield car's gap (%), assumption
+    "driver_fastlap_gap_5": 1.5,
+    "team_race_pace_5": 2.0,
+    "team_fastlap_gap_5": 1.5,
 }
 
 
 def feature_columns(moment: str, extended: int | bool = 0) -> list[str]:
     """The feature columns a model may use at a moment ('pre', 'practice' or 'quali');
-    extended 1 (or True) adds the cross-target set EXTENDED, 2 adds EXTENDED2."""
+    extended 1 (or True) adds the cross-target set EXTENDED, 2 adds EXTENDED2, 3 EXTENDED3."""
     if moment not in FEATURES:
         raise ValueError(f"Unknown moment {moment!r}. Use one of: {', '.join(MOMENTS)}.")
     return list(FEATURES[moment]) + list(EXTENDED_LEVELS[int(extended)][moment])
@@ -199,7 +208,8 @@ def _moment_frame(base: pd.DataFrame, moment: str, forecasts: pd.DataFrame) -> p
                         if moment == "quali" else practice_temp)
     df["has_track_temp"] = df["track_temp"].notna().astype(int)
     df = _fill(df)
-    hidden = [c for c in ALL_FEATURES if c not in FEATURES[moment] + EXTENDED2[moment]]
+    shown = set(FEATURES[moment]).union(*(lv[moment] for lv in EXTENDED_LEVELS.values()))
+    hidden = [c for c in ALL_FEATURES if c not in shown]
     df[hidden] = np.nan
     return df
 
