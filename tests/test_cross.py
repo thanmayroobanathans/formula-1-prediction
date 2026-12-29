@@ -115,7 +115,8 @@ def test_extended_features_use_only_earlier_races():
                                   "P3 L3 tune 10k sims", "Q1 P1 40k sims",
                                   "Q2 P1 40k sims tune 10k", "R1 mix P1+K1",
                                   "R2 mix P1 0.7+K1", "S1 mix P1+K1+F3",
-                                  "S2 mix P1 0.5+K1+F3"])
+                                  "S2 mix P1 0.5+K1+F3", "T1 mix P1 0.8+K1",
+                                  "T2 mix L3 0.7+K1"])
 def test_extended_models_run(data, name):
     rows = data[data["Moment"] == "quali"]
     last = rows["RaceId"].max()

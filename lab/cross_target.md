@@ -182,7 +182,26 @@ Mixing two families did what it should for the gate: the podium interval got nar
 +-0.010) and the best CPCV so far; the mean gain is a little smaller. Still a fail on the
 podium CI, by a hair. No promotion.
 
-## Round 11 (queued)
+## Round 11 (run 52593965813)
 A third family member in the mix: F3 (Thurstone on the logistic L1 base). S1 equal
 thirds of P1, K1, F3; S2 half P1, a quarter each K1 and F3. References P1, R1, M1
 stagewise, B0 grid slot.
+
+Results (WF 2025 win, podium in brackets; CPCV win median):
+
+| model | pre | pre CPCV | practice | quali |
+|---|---|---|---|---|
+| S2 mix P1 0.5+K1+F3 | 0.1221 (0.2365) | 0.1136 | 0.1215 | 0.0831 (0.1998) |
+| S1 mix P1+K1+F3 | 0.1229 (0.2379) | 0.1137 | 0.1224 | 0.0832 (**0.1994**) |
+| R1 mix P1+K1 (round 10) | 0.1212 (0.2348) | **0.1133** | 0.1206 | 0.0839 (0.1995) |
+| P1 T1 on L1 stack | **0.1200** (0.2337) | 0.1139 | **0.1191** | **0.0827** |
+
+F3 is the weakest member before qualifying, and adding it pulls the mixes back: S1/S2 now
+fail the win CI too at pre and practice (S2 pre -0.0051 [-0.0107, +0.0005]). At quali the
+three-way mixes pass win and CPCV, fail podium as before. No promotion.
+
+## Round 12 (queued)
+Back to two families, which worked best: T1 = 0.8 P1 + 0.2 K1 (lighter K1 share than R2),
+T2 = 0.7 L3 + 0.3 K1 (L3 instead of P1 on the Thurstone side). References P1, R2,
+M1 stagewise, B0 grid slot. If neither clears the podium CI, the remaining ideas are
+small; the next real step would be more evidence (2026 enters the gate once it unlocks).

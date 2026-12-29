@@ -110,6 +110,12 @@ def _K1() -> Any:
         (lambda: StrengthModel(extended=1), SlotScores)), "K1 stack M1ext+slot")
 
 
+def _L3() -> Any:
+    """L3 T1 on K1 stack (cross-target round 6), for the round 12 mixes."""
+    return ThurstoneModel(lambda: StackedScores(
+        (lambda: StrengthModel(extended=1), SlotScores)), name="L3 T1 on K1 stack")
+
+
 def _F3() -> Any:
     """F3 T1+ext (cross-target round 3), for the round 11 mixes."""
     return ThurstoneModel(lambda: LogisticModel(extended=True), name="F3 T1+ext")
@@ -239,7 +245,10 @@ def model_factories(n_seeds: int, extra: dict[str, Any] | None = None
             "S1 mix P1+K1+F3": lambda: MixModel((_P1, _K1, _F3), (1 / 3, 1 / 3, 1 / 3),
                                                 "S1 mix P1+K1+F3"),
             "S2 mix P1 0.5+K1+F3": lambda: MixModel((_P1, _K1, _F3), (0.5, 0.25, 0.25),
-                                                    "S2 mix P1 0.5+K1+F3")}
+                                                    "S2 mix P1 0.5+K1+F3"),
+            # cross-target round 12: two-family mixes, a lighter K1 share and L3 as the T1 side
+            "T1 mix P1 0.8+K1": lambda: MixModel((_P1, _K1), (0.8, 0.2), "T1 mix P1 0.8+K1"),
+            "T2 mix L3 0.7+K1": lambda: MixModel((_L3, _K1), (0.7, 0.3), "T2 mix L3 0.7+K1")}
 
 
 class FinalPipeline:
