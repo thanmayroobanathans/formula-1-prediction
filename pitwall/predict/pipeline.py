@@ -27,7 +27,9 @@ from .models import (
     NeuralRanker, RaceSimulator, StagewiseModel, StrengthModel, XGBoostRanker, unified_model,
 )
 from .models.base import check_consistency, position_matrix, prediction_frame
-from .models.cross import FINE_STAGES, SlotScores, StackedScores, StagewiseTeamModel
+from .models.cross import (
+    FINE_STAGES, MixModel, SlotScores, StackedScores, StagewiseTeamModel,
+)
 from .models.hedge import HedgeModel
 from .models.reliability import ReliabilityModel
 from .models.thurstone import FINE_RHOS, FINE_SIGMAS, ThurstoneModel
@@ -93,6 +95,19 @@ def _tuned(name: str) -> dict[str, Any]:
     """Optuna settings for a boosted ranker (PITWALL_GBM_PARAMS), without bookkeeping keys."""
     from .tune_gbm import tuned_params
     return {k: v for k, v in tuned_params(name).items() if not k.startswith("_")}
+
+
+def _P1() -> Any:
+    """P1 T1 on L1 stack (cross-target round 8), for the round 10 mixes."""
+    return ThurstoneModel(lambda: StackedScores(
+        (lambda: StrengthModel(extended=1), lambda: LogisticModel(extended=1), SlotScores)),
+        name="P1 T1 on L1 stack")
+
+
+def _K1() -> Any:
+    """K1 stack M1ext+slot (cross-target round 4), for the round 10 mixes."""
+    return StagewiseModel(lambda: StackedScores(
+        (lambda: StrengthModel(extended=1), SlotScores)), "K1 stack M1ext+slot")
 
 
 def _named(model: Any, name: str) -> Any:
@@ -211,7 +226,10 @@ def model_factories(n_seeds: int, extra: dict[str, Any] | None = None
             "Q2 P1 40k sims tune 10k": lambda: ThurstoneModel(lambda: StackedScores(
                 (lambda: StrengthModel(extended=1), lambda: LogisticModel(extended=1),
                  SlotScores)), name="Q2 P1 40k sims tune 10k", n_sims=40_000,
-                tune_sims=10_000)}
+                tune_sims=10_000),
+            # cross-target round 10: average two families (Thurstone stack + stagewise PL)
+            "R1 mix P1+K1": lambda: MixModel((_P1, _K1), (0.5, 0.5), "R1 mix P1+K1"),
+            "R2 mix P1 0.7+K1": lambda: MixModel((_P1, _K1), (0.7, 0.3), "R2 mix P1 0.7+K1")}
 
 
 class FinalPipeline:

@@ -146,7 +146,24 @@ podium log loss on 2025, every time, and the 24-race interval is about +-0.010 w
 The gain is steady but too small to clear a 95% interval on one season. Changing the
 noise tuning moves nothing; only a clearly bigger podium gain would pass.
 
-## Round 9 (queued)
+## Round 9 (run 52537384449)
 Less Monte Carlo noise in P1's podium chances (team-shared noise is already in T1 via
 rho): Q1 P1 with 40,000 final simulations instead of the default, Q2 the same plus 10,000
 tuning simulations. References P1, M1 stagewise, B0 grid slot.
+
+Results (WF 2025 win, podium in brackets; CPCV win median):
+
+| model | pre | pre CPCV | practice | quali |
+|---|---|---|---|---|
+| Q1 P1 40k sims | 0.1200 (0.2341) | 0.1138 | 0.1191 | 0.0824 |
+| P1 T1 on L1 stack | 0.1200 (0.2337) | 0.1139 | 0.1191 | 0.0827 |
+| Q2 P1 40k sims tune 10k | 0.1205 (0.2344) | 0.1142 | 0.1202 | **0.0819** |
+
+More simulations change nothing: the Monte Carlo noise was already small. Gates as before:
+win CI and CPCV pass, podium CI fails (Q1 pre -0.0067 [-0.0169, +0.0037]). No promotion.
+
+## Round 10 (queued)
+A different kind of change: average two model families that make different mistakes.
+R1 is a 50/50 mix of P1 (Thurstone noise on the L1 stack) and K1 (stagewise
+Plackett-Luce on the K1 stack); R2 the same at 70/30. References P1, K1, M1 stagewise,
+B0 grid slot.

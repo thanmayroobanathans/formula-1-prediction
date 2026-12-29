@@ -113,7 +113,8 @@ def test_extended_features_use_only_earlier_races():
                                   "N4 L3 fine noise", "N5 L3 podium tuned",
                                   "P1 T1 on L1 stack", "P2 L3 holdout 0.4",
                                   "P3 L3 tune 10k sims", "Q1 P1 40k sims",
-                                  "Q2 P1 40k sims tune 10k"])
+                                  "Q2 P1 40k sims tune 10k", "R1 mix P1+K1",
+                                  "R2 mix P1 0.7+K1"])
 def test_extended_models_run(data, name):
     rows = data[data["Moment"] == "quali"]
     last = rows["RaceId"].max()
@@ -179,3 +180,30 @@ def test_race_pace_features_are_past_only():
     assert out.loc[last, EXTENDED3_PRE].equals(again.loc[last, EXTENDED3_PRE])
     assert "driver_race_pace_5" in feature_columns("pre", 3)
     assert "driver_places_gained_10" not in feature_columns("pre", 3)
+
+
+def test_mix_model_averages_tables():
+    import numpy as np
+    import pandas as pd
+
+    from pitwall.predict.models.base import POSITION_PREFIX as PP
+    from pitwall.predict.models.cross import MixModel
+
+    class Fixed:
+        def __init__(self, p):
+            self.p, self.name = p, f"fixed {p}"
+
+        def fit(self, train):
+            return self
+
+        def predict(self, race):
+            return pd.DataFrame({"DriverId": ["a", "b"], "P_win": [self.p, 1 - self.p],
+                                 "P_podium": [1.0, 1.0], f"{PP}1": [self.p, 1 - self.p],
+                                 f"{PP}2": [1 - self.p, self.p]})
+
+    mix = MixModel((lambda: Fixed(0.8), lambda: Fixed(0.4)), (0.5, 0.5), "m").fit(None)
+    out = mix.predict(None)
+    assert np.allclose(out["P_win"], [0.6, 0.4]) and np.allclose(out[f"{PP}2"], [0.4, 0.6])
+    assert mix.params()["models"] == ["fixed 0.8", "fixed 0.4"]
+    with pytest.raises(ValueError):
+        MixModel((lambda: Fixed(0.5),), (0.5,), "bad")

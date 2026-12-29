@@ -178,3 +178,31 @@ class StackedScores:
 
 
 FINE_STAGES = (1, 2, 3, 6, 10)   # 1st | 2nd | 3rd | 4th-6th | 7th-10th | 11th+
+
+
+class MixModel:
+    """A fixed-weight average of other models' prediction tables (cross-target round 10).
+
+    Two good models from different families (Thurstone noise on a stack, and stagewise
+    Plackett-Luce) make different mistakes; averaging their position matrices keeps a
+    valid table and usually lowers log loss, the podium included.
+    """
+
+    def __init__(self, factories: tuple[Callable[[], Any], ...], weights: tuple[float, ...],
+                 name: str) -> None:
+        if len(factories) != len(weights) or not np.isclose(sum(weights), 1.0):
+            raise ValueError("MixModel needs one weight per model, summing to 1.")
+        self.factories, self.weights, self.name = factories, weights, name
+
+    def params(self) -> dict[str, Any]:
+        names = [getattr(f(), "name", "?") for f in self.factories]
+        return {"models": names, "weights": list(self.weights)}
+
+    def fit(self, train: pd.DataFrame) -> MixModel:
+        self.models_ = [f().fit(train) for f in self.factories]
+        return self
+
+    def predict(self, race: pd.DataFrame) -> pd.DataFrame:
+        from .hedge import mix_predictions
+        preds = [m.predict(race) for m in self.models_]
+        return mix_predictions(preds, np.asarray(self.weights, float))
