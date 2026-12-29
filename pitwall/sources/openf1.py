@@ -78,7 +78,25 @@ class OpenF1Client:
         """The cars entered in one session: Number, Driver (3 letters), FullName, Team."""
         return [_driver_record(r) for r in self._session_rows("drivers", session)]
 
-    def _session_rows(self, endpoint: str, session: Record) -> list[dict[str, Any]]:
+    def get_positions(self, session: Record) -> list[Record]:
+        """Running-order changes: one row each time a car's position changes."""
+        return [{"Time": r.get("date"), "Number": r.get("driver_number"),
+                 "Position": r.get("position")} for r in self._session_rows("position", session)]
+
+    def get_intervals(self, session: Record) -> list[Record]:
+        """Gaps to the leader and to the car ahead, about every 4 s (races only).
+
+        A lapped car's gap is text such as "+1 LAP"; it is kept as LapsDown with Gap None.
+        """
+        return [_interval_record(r) for r in self._session_rows("intervals", session)]
+
+    def get_locations(self, session: Record, number: int) -> list[Record]:
+        """One car's X/Y/Z on the track map (about 3.7 per second) for the whole session."""
+        return [{"Time": r.get("date"), "X": r.get("x"), "Y": r.get("y")}
+                for r in self._session_rows("location", session, driver_number=number)]
+
+    def _session_rows(self, endpoint: str, session: Record,
+                      **extra: Any) -> list[dict[str, Any]]:
         """Rows of one session, refusing anything still inside the (paid) live window."""
         ended = parse_utc(session["DateEnd"])
         now = self._now()
@@ -88,7 +106,7 @@ class OpenF1Client:
                 "just finished. OpenF1's free tier is historical only; try again about "
                 "an hour after the session ends.")
         max_age = None if now - ended > SETTLED_AFTER else 6 * 3600.0
-        return self._get(endpoint, {"session_key": session["SessionKey"]}, max_age)
+        return self._get(endpoint, {"session_key": session["SessionKey"], **extra}, max_age)
 
     def _get(self, endpoint: str, params: dict[str, Any],
              max_age: float | None) -> list[dict[str, Any]]:
@@ -101,12 +119,15 @@ def _session_record(r: dict[str, Any]) -> Record:
     return {"SessionKey": r.get("session_key"), "MeetingKey": r.get("meeting_key"),
             "Name": r.get("session_name"), "Type": r.get("session_type"),
             "DateStart": r.get("date_start"), "DateEnd": r.get("date_end"),
-            "Year": r.get("year"), "Cancelled": bool(r.get("is_cancelled"))}
+            "Year": r.get("year"), "Cancelled": bool(r.get("is_cancelled")),
+            "Circuit": r.get("circuit_short_name"), "Country": r.get("country_name"),
+            "Location": r.get("location")}
 
 
 def _lap_record(r: dict[str, Any]) -> Record:
     return {"Number": r.get("driver_number"), "LapNumber": r.get("lap_number"),
-            "LapSeconds": r.get("lap_duration"), "PitOutLap": bool(r.get("is_pit_out_lap"))}
+            "LapSeconds": r.get("lap_duration"), "PitOutLap": bool(r.get("is_pit_out_lap")),
+            "DateStart": r.get("date_start")}
 
 
 def _stint_record(r: dict[str, Any]) -> Record:
@@ -128,7 +149,18 @@ def _control_record(r: dict[str, Any]) -> Record:
 
 def _driver_record(r: dict[str, Any]) -> Record:
     return {"Number": r.get("driver_number"), "Driver": r.get("name_acronym"),
-            "FullName": r.get("full_name"), "Team": r.get("team_name")}
+            "FullName": r.get("full_name"), "Team": r.get("team_name"),
+            "TeamColour": r.get("team_colour")}
+
+
+def _interval_record(r: dict[str, Any]) -> Record:
+    gap = r.get("gap_to_leader")
+    down = 0
+    if isinstance(gap, str):  # "+1 LAP", "+2 LAPS"
+        digits = "".join(ch for ch in gap if ch.isdigit())
+        down, gap = (int(digits) if digits else 1), None
+    return {"Time": r.get("date"), "Number": r.get("driver_number"),
+            "Gap": None if gap is None else float(gap), "LapsDown": down}
 
 
 def _pit_record(r: dict[str, Any]) -> Record:

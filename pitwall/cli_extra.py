@@ -6,6 +6,7 @@
     pitwall-f1 strategy run --sims 100000 --out s.json   # Phase 33 (one shard)
     pitwall-f1 strategy merge shards/*.json --report reports/strategy_mc.md
     pitwall-f1 physics lap|car|tyre|aero|wishbone        # Phases 34-38 demos
+    pitwall-f1 replay-data 2025 --rounds last3           # race replays for the site (OpenF1)
 """
 from __future__ import annotations
 
@@ -50,13 +51,20 @@ def add_parsers(sub: Any) -> None:
     merge.add_argument("--report", type=Path, default=Path("reports/strategy_mc.md"))
     merge.add_argument("--json", type=Path, default=Path("reports/strategy_mc.json"))
 
+    rep = sub.add_parser("replay-data", help="race replay JSON for the site, from OpenF1")
+    rep.add_argument("year", type=int)
+    rep.add_argument("--rounds", default="all",
+                     help="'all', 'lastN', or round numbers like '1,5,22' (default all)")
+    rep.add_argument("--out", type=Path, default=Path("site/public/data/replays"))
+    rep.add_argument("--sims", type=int, default=8000, help="in-race model sims per lap")
+
     phys = sub.add_parser("physics", help="Phases 34-38: car physics demos")
     phys.add_argument("what", choices=["lap", "car", "tyre", "aero", "wishbone"])
 
 
 def handlers() -> dict[str, Any]:
     return {"conformal": _conformal, "availability": _availability, "inrace": _inrace,
-            "strategy": _strategy, "physics": _physics}
+            "strategy": _strategy, "physics": _physics, "replay-data": _replay_data}
 
 
 def _conformal(args: argparse.Namespace) -> tuple[str, int]:
@@ -65,6 +73,44 @@ def _conformal(args: argparse.Namespace) -> tuple[str, int]:
     from .predict.conformal import coverage
     result = coverage(pd.read_csv(args.history), args.alpha)
     return "\n".join(f"{k}: {v:.3f}" for k, v in result.items()), EXIT_OK
+
+
+def pick_rounds(spec: str, rounds: list[int]) -> list[int]:
+    """'all' | 'lastN' | '1,5,22' -> the chosen rounds, in order."""
+    spec = spec.strip().lower()
+    if spec == "all":
+        return rounds
+    if spec.startswith("last"):
+        return rounds[-int(spec[4:] or 1):]
+    wanted = {int(x) for x in spec.split(",") if x.strip()}
+    return [r for r in rounds if r in wanted]
+
+
+def _replay_data(args: argparse.Namespace) -> tuple[str, int]:
+    from .replay_data import build_replay, fetch_race, match_round, race_sessions, write_replay
+    from .sources.jolpica import JolpicaClient
+    from .sources.openf1 import OpenF1Client
+    client = OpenF1Client()
+    client.http.timeout = 120.0  # a whole race of one car's locations is a few MB
+    schedule = JolpicaClient().get_schedule(args.year)
+    chosen = []
+    for session in race_sessions(client, args.year):
+        race = match_round(schedule, session)
+        if race is not None:
+            chosen.append((int(race["Round"]), race, session))
+    keep = set(pick_rounds(args.rounds, [r for r, _, _ in chosen]))
+    lines = []
+    for rnd, race, session in chosen:
+        if rnd not in keep:
+            continue
+        try:
+            replay = build_replay(fetch_race(client, session), race, n_sims=args.sims)
+        except Exception as exc:  # one bad race must not lose the others
+            lines.append(f"{race['EventName']}: skipped ({type(exc).__name__}: {exc})")
+            continue
+        path = write_replay(replay, args.out)
+        lines.append(f"{race['EventName']}: {path} ({path.stat().st_size / 1e6:.1f} MB)")
+    return "\n".join(lines) or "No finished races matched.", EXIT_OK
 
 
 def _availability(args: argparse.Namespace) -> tuple[str, int]:
