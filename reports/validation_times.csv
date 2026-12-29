@@ -1,49 +1,188 @@
 moment,model,validation,embargo,seconds
-practice,all,walk_forward,,0.5
-practice,B0 grid slot,cpcv,10.0,7.9
-pre,all,walk_forward,,0.5
+practice,all,walk_forward,,16.5
+practice,B1 stagewise,cpcv,10.0,111.7
+pre,all,walk_forward,,13.5
+pre,B1 stagewise,cpcv,10.0,99.4
+quali,all,walk_forward,,8.3
+quali,B1 stagewise,cpcv,10.0,59.1
+practice,all,walk_forward,,356.2
+practice,M1 stagewise,cpcv,10.0,1673.8
+pre,all,walk_forward,,136.2
+pre,M1 stagewise,cpcv,10.0,671.8
+quali,all,walk_forward,,170.8
+quali,M1 stagewise,cpcv,10.0,825.2
+practice,all,walk_forward,,455.3
+practice,M4 Bayesian,cpcv,10.0,573.7
+pre,all,walk_forward,,442.6
+pre,M4 Bayesian,cpcv,10.0,528.3
+quali,all,walk_forward,,523.2
+quali,M4 Bayesian,cpcv,10.0,679.2
+practice,all,walk_forward,,2.5
+practice,D1 reliability,cpcv,10.0,31.8
+pre,all,walk_forward,,2.2
+pre,D1 reliability,cpcv,10.0,25.5
+quali,all,walk_forward,,3.9
+quali,D1 reliability,cpcv,10.0,43.6
+practice,all,walk_forward,,164.3
+practice,E1 Hedge,cpcv,10.0,266.9
+pre,all,walk_forward,,161.5
+pre,E1 Hedge,cpcv,10.0,263.2
+quali,all,walk_forward,,166.6
+quali,E1 Hedge,cpcv,10.0,271.5
+practice,all,walk_forward,,16.1
+practice,G1 GP pace,cpcv,10.0,59.9
+pre,all,walk_forward,,10.9
+pre,G1 GP pace,cpcv,10.0,43.3
+quali,all,walk_forward,,15.6
+quali,G1 GP pace,cpcv,10.0,58.5
+practice,all,walk_forward,,5.9
+practice,H1 HMM regime,cpcv,10.0,31.2
+pre,all,walk_forward,,5.1
+pre,H1 HMM regime,cpcv,10.0,30.8
+quali,all,walk_forward,,11.0
+quali,H1 HMM regime,cpcv,10.0,50.4
+practice,all,walk_forward,,10.3
+practice,PF1 particle,cpcv,10.0,46.2
+pre,all,walk_forward,,12.7
+pre,PF1 particle,cpcv,10.0,55.5
+quali,all,walk_forward,,6.3
+quali,PF1 particle,cpcv,10.0,30.3
+practice,all,walk_forward,,7.5
+practice,R1 Glicko-2,cpcv,10.0,37.3
+pre,all,walk_forward,,9.4
+pre,R1 Glicko-2,cpcv,10.0,50.1
+quali,all,walk_forward,,6.1
+quali,R1 Glicko-2,cpcv,10.0,30.5
+practice,all,walk_forward,,4.9
+practice,S1 circuit EB,cpcv,10.0,28.7
+pre,all,walk_forward,,6.4
+pre,S1 circuit EB,cpcv,10.0,33.3
+quali,all,walk_forward,,9.3
+quali,S1 circuit EB,cpcv,10.0,50.4
+practice,all,walk_forward,,17.3
+practice,T1 Thurstone,cpcv,10.0,36.6
+pre,all,walk_forward,,34.8
+pre,T1 Thurstone,cpcv,10.0,69.9
+quali,all,walk_forward,,35.1
+quali,T1 Thurstone,cpcv,10.0,71.5
+practice,all,walk_forward,,4.1
+practice,V1 GARCH,cpcv,10.0,25.0
+pre,all,walk_forward,,8.0
+pre,V1 GARCH,cpcv,10.0,48.8
+quali,all,walk_forward,,5.4
+quali,V1 GARCH,cpcv,10.0,35.2
+practice,all,walk_forward,,50.2
+practice,B0 grid slot,cpcv,10.0,6.6
+practice,B1 logistic,cpcv,10.0,20.8
+practice,M1 strength,cpcv,10.0,241.2
+practice,B2 LightGBM,cpcv,10.0,41.1
+practice,B0 grid slot,cpcv,0.0,6.8
+practice,B1 logistic,cpcv,0.0,21.0
+practice,M1 strength,cpcv,0.0,249.3
+practice,B2 LightGBM,cpcv,0.0,43.1
+practice,B0 grid slot,cpcv,1.0,6.9
+practice,B1 logistic,cpcv,1.0,20.6
+practice,M1 strength,cpcv,1.0,240.3
+practice,B2 LightGBM,cpcv,1.0,42.0
+practice,B0 grid slot,cpcv,3.0,6.6
+practice,B1 logistic,cpcv,3.0,20.7
+practice,M1 strength,cpcv,3.0,261.5
+practice,B2 LightGBM,cpcv,3.0,42.1
+pre,all,walk_forward,,61.1
 pre,B0 grid slot,cpcv,10.0,7.6
-quali,all,walk_forward,,0.5
-quali,B0 grid slot,cpcv,10.0,7.6
-practice,all,walk_forward,,209.4
-practice,F1 M1sw+ext,cpcv,10.0,1023.4
-pre,all,walk_forward,,134.2
-pre,F1 M1sw+ext,cpcv,10.0,654.3
-quali,all,walk_forward,,212.1
-quali,F1 M1sw+ext,cpcv,10.0,1037.0
-practice,all,walk_forward,,35.6
-practice,F3 T1+ext,cpcv,10.0,67.6
-pre,all,walk_forward,,29.5
-pre,F3 T1+ext,cpcv,10.0,60.0
-quali,all,walk_forward,,22.3
-quali,F3 T1+ext,cpcv,10.0,47.3
-practice,all,walk_forward,,883.8
-practice,K1 stack M1ext+slot,cpcv,10.0,2058.3
-pre,all,walk_forward,,524.5
-pre,K1 stack M1ext+slot,cpcv,10.0,1259.9
-quali,all,walk_forward,,555.8
-quali,K1 stack M1ext+slot,cpcv,10.0,1305.9
-practice,all,walk_forward,,536.2
-practice,L1 stack M1ext+B1ext+slot,cpcv,10.0,1268.2
-pre,all,walk_forward,,361.4
-pre,L1 stack M1ext+B1ext+slot,cpcv,10.0,817.0
-quali,all,walk_forward,,532.7
-quali,L1 stack M1ext+B1ext+slot,cpcv,10.0,1267.3
-practice,all,walk_forward,,404.1
-practice,L2 K1 fine,cpcv,10.0,902.9
-pre,all,walk_forward,,896.1
-pre,L2 K1 fine,cpcv,10.0,2104.8
-quali,all,walk_forward,,887.7
-quali,L2 K1 fine,cpcv,10.0,2091.6
-practice,all,walk_forward,,274.1
-practice,L3 T1 on K1 stack,cpcv,10.0,552.9
-pre,all,walk_forward,,214.0
-pre,L3 T1 on K1 stack,cpcv,10.0,470.3
-quali,all,walk_forward,,507.7
-quali,L3 T1 on K1 stack,cpcv,10.0,1106.2
-practice,all,walk_forward,,241.8
-practice,M1 stagewise,cpcv,10.0,1197.5
-pre,all,walk_forward,,357.3
-pre,M1 stagewise,cpcv,10.0,1659.0
-quali,all,walk_forward,,143.7
-quali,M1 stagewise,cpcv,10.0,691.3
+pre,B1 logistic,cpcv,10.0,23.2
+pre,M1 strength,cpcv,10.0,309.5
+pre,B2 LightGBM,cpcv,10.0,45.5
+pre,B0 grid slot,cpcv,0.0,7.5
+pre,B1 logistic,cpcv,0.0,23.4
+pre,M1 strength,cpcv,0.0,324.0
+pre,B2 LightGBM,cpcv,0.0,48.5
+pre,B0 grid slot,cpcv,1.0,7.9
+pre,B1 logistic,cpcv,1.0,24.7
+pre,M1 strength,cpcv,1.0,316.0
+pre,B2 LightGBM,cpcv,1.0,48.8
+pre,B0 grid slot,cpcv,3.0,7.1
+pre,B1 logistic,cpcv,3.0,23.6
+pre,M1 strength,cpcv,3.0,341.7
+pre,B2 LightGBM,cpcv,3.0,48.5
+quali,all,walk_forward,,45.9
+quali,B0 grid slot,cpcv,10.0,5.6
+quali,B1 logistic,cpcv,10.0,19.8
+quali,M1 strength,cpcv,10.0,215.8
+quali,B2 LightGBM,cpcv,10.0,40.0
+quali,B0 grid slot,cpcv,0.0,5.5
+quali,B1 logistic,cpcv,0.0,19.1
+quali,M1 strength,cpcv,0.0,217.8
+quali,B2 LightGBM,cpcv,0.0,39.9
+quali,B0 grid slot,cpcv,1.0,5.7
+quali,B1 logistic,cpcv,1.0,18.3
+quali,M1 strength,cpcv,1.0,208.4
+quali,B2 LightGBM,cpcv,1.0,39.0
+quali,B0 grid slot,cpcv,3.0,5.7
+quali,B1 logistic,cpcv,3.0,18.8
+quali,M1 strength,cpcv,3.0,228.7
+quali,B2 LightGBM,cpcv,3.0,41.0
+quali,POOL-linear B0+B1,cpcv,10.0,88.7
+quali,POOL-log B0+B1,cpcv,10.0,85.7
+quali,POOL-linear B0+M1,cpcv,10.0,392.1
+quali,POOL-log B0+M1,cpcv,10.0,106.6
+practice,all,walk_forward,,0.8
+practice,B0 grid slot,cpcv,10.0,11.0
+pre,all,walk_forward,,0.7
+pre,B0 grid slot,cpcv,10.0,10.5
+quali,all,walk_forward,,0.7
+quali,B0 grid slot,cpcv,10.0,10.6
+practice,all,walk_forward,,26.9
+practice,F3 T1+ext,cpcv,10.0,53.4
+pre,all,walk_forward,,28.0
+pre,F3 T1+ext,cpcv,10.0,55.4
+quali,all,walk_forward,,35.9
+quali,F3 T1+ext,cpcv,10.0,71.8
+practice,all,walk_forward,,429.3
+practice,K1 stack M1ext+slot,cpcv,10.0,961.4
+pre,all,walk_forward,,524.3
+pre,K1 stack M1ext+slot,cpcv,10.0,1243.8
+quali,all,walk_forward,,626.1
+quali,K1 stack M1ext+slot,cpcv,10.0,1462.3
+practice,all,walk_forward,,494.3
+practice,L3 T1 on K1 stack,cpcv,10.0,1069.8
+pre,all,walk_forward,,488.3
+pre,L3 T1 on K1 stack,cpcv,10.0,1066.5
+quali,all,walk_forward,,371.9
+quali,L3 T1 on K1 stack,cpcv,10.0,792.6
+practice,all,walk_forward,,207.8
+practice,M1 stagewise,cpcv,10.0,990.5
+pre,all,walk_forward,,156.7
+pre,M1 stagewise,cpcv,10.0,735.7
+quali,all,walk_forward,,196.8
+quali,M1 stagewise,cpcv,10.0,957.2
+practice,all,walk_forward,,518.7
+practice,N1 stack M1ext3+slot,cpcv,10.0,1263.9
+pre,all,walk_forward,,857.4
+pre,N1 stack M1ext3+slot,cpcv,10.0,1965.7
+quali,all,walk_forward,,350.6
+quali,N1 stack M1ext3+slot,cpcv,10.0,825.7
+practice,all,walk_forward,,330.9
+practice,N2 T1 on N1 stack,cpcv,10.0,704.6
+pre,all,walk_forward,,252.9
+pre,N2 T1 on N1 stack,cpcv,10.0,513.8
+quali,all,walk_forward,,299.9
+quali,N2 T1 on N1 stack,cpcv,10.0,659.5
+practice,all,walk_forward,,25.3
+practice,N3 T1+ext3,cpcv,10.0,51.9
+pre,all,walk_forward,,36.4
+pre,N3 T1+ext3,cpcv,10.0,73.1
+quali,all,walk_forward,,37.4
+quali,N3 T1+ext3,cpcv,10.0,69.9
+practice,all,walk_forward,,567.8
+practice,N4 L3 fine noise,cpcv,10.0,937.3
+pre,all,walk_forward,,530.4
+pre,N4 L3 fine noise,cpcv,10.0,887.2
+quali,all,walk_forward,,415.6
+quali,N4 L3 fine noise,cpcv,10.0,676.6
+practice,all,walk_forward,,692.4
+practice,N5 L3 podium tuned,cpcv,10.0,1242.9
+pre,all,walk_forward,,421.5
+pre,N5 L3 podium tuned,cpcv,10.0,671.9
+quali,all,walk_forward,,420.1
+quali,N5 L3 podium tuned,cpcv,10.0,669.0
