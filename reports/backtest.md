@@ -1,6 +1,6 @@
 # pitwall backtest
 
-Seasons tested: **2024, 2025**. Walk-forward: every race is predicted by models trained only on earlier races, retrained every 2 races. Generated 2026-12-24 (git b2b238e).
+Seasons tested: **2024, 2025**. Walk-forward: every race is predicted by models trained only on earlier races, retrained every 2 races. Generated 2026-12-29 (git 00f0f48).
 
 - LL = binary log loss averaged over driver rows (comparable to the 0.075 / 0.191 targets). Winner LL = mean of -log P_win of the actual winner. Lower is better for LL, Brier, RPS and ECE; higher for Spearman, Winner hit and Podium overlap.
 - Baseline: **B0 grid slot**. At the 'quali' moment it is the grid baseline.
@@ -15,7 +15,7 @@ Seasons tested: **2024, 2025**. Walk-forward: every race is predicted by models 
 | M1 strength | 0.1437 | 0.2783 | 0.5017 | 0.3305 | 1.9740 | 0.0406 | 0.1257 | 0.6189 | 0.3542 | 0.5972 | 0.0223 | 48 |
 | M1-pure strength | 0.1673 | 0.3343 | 0.5620 | 0.3308 | 2.4070 | 0.0439 | 0.1403 | 0.5793 | 0.2708 | 0.5417 | 0.0212 | 48 |
 | M3 simulator | 0.1681 | 0.3385 | 0.5738 | 0.3439 | 2.4227 | 0.0440 | 0.1440 | 0.5386 | 0.2708 | 0.5417 | 0.0184 | 48 |
-| M2-full | 0.1478 | 0.3031 | 0.5874 | 0.5952 | 2.0515 | 0.0410 | 0.1405 | 0.6116 | 0.3542 | 0.5347 | 0.0174 | 48 |
+| M2-full | 0.1478 | 0.3032 | 0.5878 | 0.5953 | 2.0523 | 0.0410 | 0.1406 | 0.6122 | 0.3542 | 0.5278 | 0.0174 | 48 |
 | Target: best open model | 0.0750 | 0.1910 | — | — | — | — | — | — | — | — | — | — |
 
 Difference vs baseline (model minus baseline; negative = better), mean per race with a 95% paired-bootstrap interval:
@@ -27,7 +27,7 @@ Difference vs baseline (model minus baseline; negative = better), mean per race 
 | M1 strength | -0.0035 [-0.0153, +0.0080] (no clear difference) | +0.0000 [-0.0124, +0.0121] (no clear difference) |
 | M1-pure strength | +0.0201 [+0.0036, +0.0376] (worse) | +0.0559 [+0.0328, +0.0805] (worse) |
 | M3 simulator | +0.0209 [+0.0049, +0.0379] (worse) | +0.0602 [+0.0365, +0.0843] (worse) |
-| M2-full | +0.0006 [-0.0119, +0.0130] (no clear difference) | +0.0247 [+0.0067, +0.0417] (worse) |
+| M2-full | +0.0007 [-0.0119, +0.0130] (no clear difference) | +0.0248 [+0.0068, +0.0418] (worse) |
 
 - B0 grid slot: win LL 0.1472 does NOT beat the 0.075 target; podium LL 0.2783 does NOT beat the 0.191 target.
 - B1 logistic: win LL 0.1437 does NOT beat the 0.075 target; podium LL 0.2776 does NOT beat the 0.191 target.
@@ -35,7 +35,7 @@ Difference vs baseline (model minus baseline; negative = better), mean per race 
 - M1 strength: win LL 0.1437 does NOT beat the 0.075 target; podium LL 0.2783 does NOT beat the 0.191 target.
 - M1-pure strength: win LL 0.1673 does NOT beat the 0.075 target; podium LL 0.3343 does NOT beat the 0.191 target.
 - M3 simulator: win LL 0.1681 does NOT beat the 0.075 target; podium LL 0.3385 does NOT beat the 0.191 target.
-- M2-full: win LL 0.1478 does NOT beat the 0.075 target; podium LL 0.3031 does NOT beat the 0.191 target.
+- M2-full: win LL 0.1478 does NOT beat the 0.075 target; podium LL 0.3032 does NOT beat the 0.191 target.
 
 ## Moment: practice
 
@@ -47,7 +47,7 @@ Difference vs baseline (model minus baseline; negative = better), mean per race 
 | M1 strength | 0.1437 | 0.2785 | 0.5052 | 0.3352 | 1.9742 | 0.0406 | 0.1265 | 0.6167 | 0.3750 | 0.5833 | 0.0205 | 48 |
 | M1-pure strength | 0.1675 | 0.3344 | 0.5630 | 0.3349 | 2.4108 | 0.0439 | 0.1407 | 0.5765 | 0.2708 | 0.5417 | 0.0194 | 48 |
 | M3 simulator | 0.1681 | 0.3365 | 0.5705 | 0.3439 | 2.4210 | 0.0440 | 0.1431 | 0.5463 | 0.2708 | 0.5417 | 0.0180 | 48 |
-| M2-full | 0.1513 | 0.3117 | 0.5913 | 0.5769 | 2.1150 | 0.0416 | 0.1425 | 0.5884 | 0.2917 | 0.5556 | 0.0249 | 48 |
+| M2-full | 0.1513 | 0.3113 | 0.5916 | 0.5759 | 2.1138 | 0.0416 | 0.1424 | 0.5880 | 0.2917 | 0.5556 | 0.0232 | 48 |
 | Target: best open model | 0.0750 | 0.1910 | — | — | — | — | — | — | — | — | — | — |
 
 Difference vs baseline (model minus baseline; negative = better), mean per race with a 95% paired-bootstrap interval:
@@ -59,7 +59,7 @@ Difference vs baseline (model minus baseline; negative = better), mean per race 
 | M1 strength | -0.0606 [-0.0792, -0.0411] (better) | -0.1515 [-0.1795, -0.1225] (better) |
 | M1-pure strength | -0.0369 [-0.0537, -0.0200] (better) | -0.0957 [-0.1218, -0.0699] (better) |
 | M3 simulator | -0.0363 [-0.0527, -0.0196] (better) | -0.0936 [-0.1192, -0.0688] (better) |
-| M2-full | -0.0530 [-0.0683, -0.0371] (better) | -0.1184 [-0.1401, -0.0967] (better) |
+| M2-full | -0.0531 [-0.0684, -0.0371] (better) | -0.1188 [-0.1404, -0.0972] (better) |
 
 - B0 grid slot: win LL 0.2043 does NOT beat the 0.075 target; podium LL 0.4300 does NOT beat the 0.191 target.
 - B1 logistic: win LL 0.1437 does NOT beat the 0.075 target; podium LL 0.2780 does NOT beat the 0.191 target.
@@ -67,7 +67,7 @@ Difference vs baseline (model minus baseline; negative = better), mean per race 
 - M1 strength: win LL 0.1437 does NOT beat the 0.075 target; podium LL 0.2785 does NOT beat the 0.191 target.
 - M1-pure strength: win LL 0.1675 does NOT beat the 0.075 target; podium LL 0.3344 does NOT beat the 0.191 target.
 - M3 simulator: win LL 0.1681 does NOT beat the 0.075 target; podium LL 0.3365 does NOT beat the 0.191 target.
-- M2-full: win LL 0.1513 does NOT beat the 0.075 target; podium LL 0.3117 does NOT beat the 0.191 target.
+- M2-full: win LL 0.1513 does NOT beat the 0.075 target; podium LL 0.3113 does NOT beat the 0.191 target.
 
 ## Moment: quali
 
@@ -79,7 +79,7 @@ Difference vs baseline (model minus baseline; negative = better), mean per race 
 | M1 strength | 0.1298 | 0.2451 | 0.4479 | 0.3241 | 1.7297 | 0.0378 | 0.1123 | 0.7079 | 0.4375 | 0.6875 | 0.0301 | 48 |
 | M1-pure strength | 0.1671 | 0.3335 | 0.5591 | 0.3242 | 2.4028 | 0.0439 | 0.1394 | 0.5953 | 0.2917 | 0.5417 | 0.0216 | 48 |
 | M3 simulator | 0.1375 | 0.2626 | 0.4727 | 0.3439 | 1.8667 | 0.0392 | 0.1178 | 0.6862 | 0.4583 | 0.6806 | 0.0351 | 48 |
-| M2-full | 0.1414 | 0.2904 | 0.5496 | 0.5025 | 1.9429 | 0.0395 | 0.1317 | 0.6701 | 0.4167 | 0.6528 | 0.0366 | 48 |
+| M2-full | 0.1417 | 0.2906 | 0.5512 | 0.5077 | 1.9471 | 0.0395 | 0.1319 | 0.6693 | 0.3958 | 0.6597 | 0.0368 | 48 |
 | Target: best open model | 0.0750 | 0.1910 | — | — | — | — | — | — | — | — | — | — |
 
 Difference vs baseline (model minus baseline; negative = better), mean per race with a 95% paired-bootstrap interval:
@@ -91,7 +91,7 @@ Difference vs baseline (model minus baseline; negative = better), mean per race 
 | M1 strength | +0.0187 [+0.0042, +0.0324] (worse) | +0.0213 [+0.0056, +0.0368] (worse) |
 | M1-pure strength | +0.0560 [+0.0374, +0.0735] (worse) | +0.1097 [+0.0821, +0.1366] (worse) |
 | M3 simulator | +0.0264 [+0.0122, +0.0400] (worse) | +0.0388 [+0.0207, +0.0557] (worse) |
-| M2-full | +0.0304 [+0.0161, +0.0443] (worse) | +0.0666 [+0.0467, +0.0862] (worse) |
+| M2-full | +0.0306 [+0.0164, +0.0445] (worse) | +0.0667 [+0.0467, +0.0864] (worse) |
 
 - B0 grid slot: win LL 0.1111 does NOT beat the 0.075 target; podium LL 0.2239 does NOT beat the 0.191 target.
 - B1 logistic: win LL 0.1297 does NOT beat the 0.075 target; podium LL 0.2448 does NOT beat the 0.191 target.
@@ -99,7 +99,7 @@ Difference vs baseline (model minus baseline; negative = better), mean per race 
 - M1 strength: win LL 0.1298 does NOT beat the 0.075 target; podium LL 0.2451 does NOT beat the 0.191 target.
 - M1-pure strength: win LL 0.1671 does NOT beat the 0.075 target; podium LL 0.3335 does NOT beat the 0.191 target.
 - M3 simulator: win LL 0.1375 does NOT beat the 0.075 target; podium LL 0.2626 does NOT beat the 0.191 target.
-- M2-full: win LL 0.1414 does NOT beat the 0.075 target; podium LL 0.2904 does NOT beat the 0.191 target.
+- M2-full: win LL 0.1417 does NOT beat the 0.075 target; podium LL 0.2906 does NOT beat the 0.191 target.
 
 ## Gate: B1 logistic
 
@@ -167,9 +167,9 @@ Candidate minus the best previous model (chosen per moment by win log loss), 95%
 
 | Moment | Best previous | Win LL | Podium LL | Both clearly better? |
 |---|---|---|---|---|
-| pre | B0 grid slot | +0.0006 [-0.0119, +0.0130] (no clear difference) | +0.0247 [+0.0067, +0.0417] (worse) | no |
-| practice | B0 grid slot | -0.0530 [-0.0683, -0.0371] (better) | -0.1184 [-0.1401, -0.0967] (better) | yes |
-| quali | B0 grid slot | +0.0304 [+0.0161, +0.0443] (worse) | +0.0666 [+0.0467, +0.0862] (worse) | no |
+| pre | B0 grid slot | +0.0007 [-0.0119, +0.0130] (no clear difference) | +0.0248 [+0.0068, +0.0418] (worse) | no |
+| practice | B0 grid slot | -0.0531 [-0.0684, -0.0371] (better) | -0.1188 [-0.1404, -0.0972] (better) | yes |
+| quali | B0 grid slot | +0.0306 [+0.0164, +0.0445] (worse) | +0.0667 [+0.0467, +0.0864] (worse) | no |
 
 **Decision:** M2-full is KEPT: clearly better than the best previous model on both win and podium log loss at: practice.
 
@@ -193,7 +193,7 @@ Candidate minus the best previous model (chosen per moment by win log loss), 95%
 - M1 strength: win LL 0.1298 does NOT beat the 0.075 target; podium LL 0.2451 does NOT beat the 0.191 target.
 - M1-pure strength: win LL 0.1671 does NOT beat the 0.075 target; podium LL 0.3335 does NOT beat the 0.191 target.
 - M3 simulator: win LL 0.1375 does NOT beat the 0.075 target; podium LL 0.2626 does NOT beat the 0.191 target.
-- M2-full: win LL 0.1478 does NOT beat the 0.075 target; podium LL 0.3031 does NOT beat the 0.191 target.
-- M2-full: win LL 0.1513 does NOT beat the 0.075 target; podium LL 0.3117 does NOT beat the 0.191 target.
-- M2-full: win LL 0.1414 does NOT beat the 0.075 target; podium LL 0.2904 does NOT beat the 0.191 target.
+- M2-full: win LL 0.1478 does NOT beat the 0.075 target; podium LL 0.3032 does NOT beat the 0.191 target.
+- M2-full: win LL 0.1513 does NOT beat the 0.075 target; podium LL 0.3113 does NOT beat the 0.191 target.
+- M2-full: win LL 0.1417 does NOT beat the 0.075 target; podium LL 0.2906 does NOT beat the 0.191 target.
 
