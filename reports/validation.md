@@ -1,6 +1,6 @@
 # pitwall validation (Phase 15)
 
-Generated 2026-12-24 (git b78c6b6). Data fingerprint(s): 068b0bc501f2, 1264e0ce8cbb, 1b99ba66e3d5, 40e791bea0de, 5ea64a7fcd96, 6f091d0bcf72, 857515c02cf8, 9b8652b5d9d6, a96f44977aff. 2026 is never used.
+Generated 2026-12-29 (git 815bcb6). Data fingerprint(s): 068b0bc501f2, 1264e0ce8cbb, 1b99ba66e3d5, 40e791bea0de, 5ea64a7fcd96, 6f091d0bcf72, 857515c02cf8, 9b8652b5d9d6, a96f44977aff. 2026 is never used.
 
 - **Walk-forward** (primary, time-honest): every race of 2024-2025 predicted by models trained only on earlier races. The gate season is 2025.
 - **CPCV** (robustness check): races 2018-2025 in 8 time blocks, every pair of blocks as test (28 splits), 10-race embargo after each test block, assembled into 7 full backtest paths. Log loss = binary log loss over driver rows.
@@ -42,7 +42,7 @@ Generated 2026-12-24 (git b78c6b6). Data fingerprint(s): 068b0bc501f2, 1264e0ce8
 | M1-pure strength | 0.1675 | 0.1630 | — | — | — | — | — | — | — | — |
 | M3 simulator | 0.1681 | 0.1635 | — | — | — | — | — | — | — | — |
 | B1 stagewise | 0.1386 | 0.1327 | 0.1166 | 0.1162 | 0.1165 | 0.1171 | 0.2595 | 0.2583 | 0.2596 | 0.2605 |
-| M1 stagewise | 0.1344 | 0.1267 | 0.1157 | 0.1146 | 0.1155 | 0.1174 | 0.2591 | 0.2563 | 0.2590 | 0.2627 |
+| M1 stagewise | 0.1344 | 0.1267 | 0.1157 | 0.1146 | 0.1155 | 0.1174 | 0.2591 | 0.2563 | 0.2589 | 0.2627 |
 | M4 Bayesian | 0.1504 | 0.1491 | 0.1683 | 0.1655 | 0.1687 | 0.1715 | 0.3532 | 0.3451 | 0.3521 | 0.3610 |
 | D1 reliability | 0.1433 | 0.1409 | 0.1300 | 0.1291 | 0.1302 | 0.1309 | 0.2728 | 0.2706 | 0.2727 | 0.2749 |
 | E1 Hedge | 0.1438 | 0.1413 | 0.1300 | 0.1292 | 0.1300 | 0.1305 | 0.2740 | 0.2725 | 0.2743 | 0.2756 |
@@ -660,7 +660,7 @@ Required: the 95% paired-bootstrap CI of (candidate - B0) on 2025 entirely below
 | Check | Role | Result | Detail |
 |---|---|---|---|
 | win LL: 95% CI on 2025 entirely below 0 | required | fail | +0.0085 [+0.0000, +0.0166] over 24 races |
-| podium LL: 95% CI on 2025 entirely below 0 | required | fail | +0.0033 [-0.0073, +0.0142] over 24 races |
+| podium LL: 95% CI on 2025 entirely below 0 | required | fail | +0.0033 [-0.0073, +0.0141] over 24 races |
 | win LL: deflated p < 0.05 | required | fail | per-race score -0.395 over 24 races; the best of 12 useless tries would reach about +0.347 by luck; deflated p = 0.999 |
 | win LL: CPCV median path better | required | pass | median 0.1138 vs 0.1190; better on 7 of 7 paths |
 | win LL: Diebold-Mariano (HLN) | context | fail | statistic +1.94, one-sided p = 0.967 (two-sided 0.065), 24 races |
@@ -1062,26 +1062,26 @@ Re-check: V1 GARCH passes gate_v2 against B0 at 'practice'; worth a dedicated ph
 
 | validation | model | seconds |
 |---|---|---|
-| cpcv | B0 grid slot | 116 |
-| cpcv | B1 logistic | 376 |
-| cpcv | B1 stagewise | 261 |
-| cpcv | B2 LightGBM | 729 |
-| cpcv | D1 reliability | 91 |
-| cpcv | E1 Hedge | 639 |
-| cpcv | G1 GP pace | 144 |
-| cpcv | H1 HMM regime | 119 |
-| cpcv | M1 stagewise | 3572 |
-| cpcv | M1 strength | 5785 |
-| cpcv | M4 Bayesian | 1613 |
-| cpcv | PF1 particle | 142 |
-| cpcv | POOL-linear B0+B1 | 164 |
-| cpcv | POOL-linear B0+M1 | 935 |
-| cpcv | POOL-log B0+B1 | 168 |
-| cpcv | POOL-log B0+M1 | 206 |
-| cpcv | R1 Glicko-2 | 121 |
-| cpcv | S1 circuit EB | 121 |
-| cpcv | T1 Thurstone | 198 |
-| cpcv | V1 GARCH | 128 |
-| walk_forward | all | 2953 |
-Total: 309.7 min.
+| cpcv | B0 grid slot | 101 |
+| cpcv | B1 logistic | 323 |
+| cpcv | B1 stagewise | 272 |
+| cpcv | B2 LightGBM | 647 |
+| cpcv | D1 reliability | 100 |
+| cpcv | E1 Hedge | 691 |
+| cpcv | G1 GP pace | 137 |
+| cpcv | H1 HMM regime | 157 |
+| cpcv | M1 stagewise | 2596 |
+| cpcv | M1 strength | 4756 |
+| cpcv | M4 Bayesian | 1443 |
+| cpcv | PF1 particle | 136 |
+| cpcv | POOL-linear B0+B1 | 156 |
+| cpcv | POOL-linear B0+M1 | 920 |
+| cpcv | POOL-log B0+B1 | 158 |
+| cpcv | POOL-log B0+M1 | 187 |
+| cpcv | R1 Glicko-2 | 105 |
+| cpcv | S1 circuit EB | 117 |
+| cpcv | T1 Thurstone | 169 |
+| cpcv | V1 GARCH | 110 |
+| walk_forward | all | 2592 |
+Total: 264.5 min.
 
