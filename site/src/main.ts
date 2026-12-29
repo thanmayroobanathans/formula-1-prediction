@@ -5,7 +5,6 @@ import { renderBrief } from "./dossier";
 import { renderForecast } from "./forecast";
 import { initHero } from "./hero";
 import { initReplay } from "./replayui";
-import { initSimulator } from "./simui";
 
 /* ---------- theme: saved choice, else the system setting ---------- */
 const root = document.documentElement;
@@ -29,5 +28,4 @@ initReplay();
   const res = await loadLatest();
   renderForecast(res.ok ? res.data : null, res.ok ? undefined : res.reason);
   await renderBrief(res.ok ? res.data : null);
-  initSimulator();
 })();

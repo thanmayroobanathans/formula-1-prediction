@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { raceStatus } from "./data";
 import { LatestSchema } from "./schema";
-import { runSimulation } from "./sim";
 
 describe("raceStatus", () => {
   const latest = { raceId: "2026-23", raceName: "Abu Dhabi Grand Prix", raceDate: "2026-12-06", session: "quali", generatedAt: "2026-12-05T18:00:00Z", drivers: [] };
@@ -39,22 +38,6 @@ describe("schema", () => {
   });
 });
 
-describe("simulator", () => {
-  const base = { laps: 50, runs: 400, seed: 1, pitLoss: 22, stints: [{ compound: "M" as const, laps: 25 }, { compound: "H" as const, laps: 25 }] };
-  it("is deterministic for a seed and the median is bracketed by p10/p90", () => {
-    const a = runSimulation(base);
-    const b = runSimulation(base);
-    expect(a.median).toEqual(b.median);
-    const i = base.laps - 1;
-    expect(a.p10[i]).toBeLessThanOrEqual(a.median[i]);
-    expect(a.median[i]).toBeLessThanOrEqual(a.p90[i]);
-  });
-  it("a pit stop on worn softs beats staying out on them", () => {
-    const stay = runSimulation({ ...base, stints: [{ compound: "S" as const, laps: 50 }] });
-    const stop = runSimulation({ ...base, stints: [{ compound: "S" as const, laps: 18 }, { compound: "M" as const, laps: 32 }] });
-    expect(stop.median[49]).toBeLessThan(stay.median[49]);
-  });
-});
 
 describe("audit fixes", () => {
   const ok = { raceId: "x", raceName: "X", generatedAt: "2026-12-05T18:00:00Z", drivers: [{ code: "VER", name: "Max", winProb: 0.4 }] };
