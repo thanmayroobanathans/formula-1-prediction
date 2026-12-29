@@ -1,6 +1,6 @@
 # pitwall validation (Phase 15)
 
-Generated 2026-12-29 (git eb8e448). Data fingerprint(s): 068b0bc501f2, 1264e0ce8cbb, 1b99ba66e3d5, 40e791bea0de, 5ea64a7fcd96, 6f091d0bcf72, 857515c02cf8, 9b8652b5d9d6, a96f44977aff, afd9efb4e671, c7cf4c111017, cc48b6836798, ee773045a21c, ee9b3a315966, fef83897a80a. 2026 is never used.
+Generated 2026-12-29 (git 2bdec51). Data fingerprint(s): 068b0bc501f2, 1264e0ce8cbb, 1b99ba66e3d5, 40e791bea0de, 5ea64a7fcd96, 6f091d0bcf72, 857515c02cf8, 9b8652b5d9d6, a96f44977aff, afd9efb4e671, c7cf4c111017, cc48b6836798, ee773045a21c, ee9b3a315966, fef83897a80a. 2026 is never used.
 
 - **Walk-forward** (primary, time-honest): every race of 2024-2025 predicted by models trained only on earlier races. The gate season is 2025.
 - **CPCV** (robustness check): races 2018-2025 in 8 time blocks, every pair of blocks as test (28 splits), 10-race embargo after each test block, assembled into 7 full backtest paths. Log loss = binary log loss over driver rows.
@@ -1711,29 +1711,12 @@ Re-check: Q2 P1 40k sims tune 10k passes gate_v2 against B0 at 'practice'; worth
 
 | validation | model | seconds |
 |---|---|---|
-| cpcv | B0 grid slot | 106 |
-| cpcv | B1 logistic | 248 |
-| cpcv | B1 stagewise | 281 |
-| cpcv | B2 LightGBM | 514 |
-| cpcv | D1 reliability | 100 |
-| cpcv | E1 Hedge | 585 |
-| cpcv | G1 GP pace | 143 |
-| cpcv | H1 HMM regime | 120 |
-| cpcv | M1 stagewise | 6256 |
-| cpcv | M1 strength | 3210 |
-| cpcv | M4 Bayesian | 1640 |
-| cpcv | P1 T1 on L1 stack | 1855 |
-| cpcv | PF1 particle | 153 |
-| cpcv | POOL-linear B0+B1 | 80 |
-| cpcv | POOL-linear B0+M1 | 363 |
-| cpcv | POOL-log B0+B1 | 77 |
-| cpcv | POOL-log B0+M1 | 94 |
-| cpcv | Q1 P1 40k sims | 2180 |
-| cpcv | Q2 P1 40k sims tune 10k | 1775 |
-| cpcv | R1 Glicko-2 | 128 |
-| cpcv | S1 circuit EB | 122 |
-| cpcv | T1 Thurstone | 143 |
-| cpcv | V1 GARCH | 136 |
-| walk_forward | all | 6162 |
-Total: 441.2 min.
+| cpcv | B0 grid slot | 21 |
+| cpcv | B1 stagewise | 282 |
+| cpcv | D1 reliability | 26 |
+| cpcv | G1 GP pace | 42 |
+| cpcv | H1 HMM regime | 30 |
+| cpcv | PF1 particle | 72 |
+| walk_forward | all | 75 |
+Total: 9.1 min.
 
