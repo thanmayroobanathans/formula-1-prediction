@@ -107,7 +107,7 @@ Results, walk-forward 2025 win log loss (podium in brackets), CPCV win median:
 | N5 L3 podium tuned | 0.1232 (0.2379) | 0.1140 | 0.1232 | 0.0854 |
 | N4 L3 fine noise | 0.1236 (0.2382) | 0.1145 | 0.1230 | 0.0838 |
 | N3 T1+ext3 | 0.1289 | 0.1159 | 0.1263 | 0.0843 |
-| N1 stack M1ext3+slot | (still running) | | 0.1235 | 0.0866 |
+| N1 stack M1ext3+slot | 0.1238 | 0.1139 | 0.1235 | 0.0866 |
 | F3 T1+ext (quali best) | | | | **0.0822** |
 | champions M1 stagewise / B0 grid slot | 0.1272 (0.2408) | 0.1159 | 0.1266 | 0.0960 |
 
