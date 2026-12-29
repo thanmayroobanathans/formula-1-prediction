@@ -5,7 +5,7 @@
 <meta name="referrer" content="strict-origin-when-cross-origin" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>PITWALL · F1 race forecasts</title>
-<meta name="description" content="Open-source Formula 1 race forecasts: win and podium probabilities for every driver, a race brief and a strategy simulator." />
+<meta name="description" content="Open-source Formula 1 race forecasts: win and podium probabilities for every driver, a race brief and race replays." />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="PITWALL · F1 race forecasts" />
 <meta property="og:description" content="Win and podium probabilities for every driver, updated through the race weekend." />
@@ -25,7 +25,6 @@
       <a href="#forecast">Forecast</a>
       <a href="#brief">Race brief</a>
       <a href="#replay">Replay</a>
-      <a href="#simulator">Simulator</a>
       <a href="#method">How it works</a>
     </nav>
     <button class="icon-btn" id="theme" type="button" aria-label="Dark theme" aria-pressed="false">
@@ -117,27 +116,6 @@
       <canvas id="rp-odds" role="img" aria-label="Lines of each leading driver's win chance by lap"></canvas>
     </div>
     <p class="muted small" id="rp-credit"></p>
-  </div>
-</section>
-
-<section class="wrap section" id="simulator" aria-labelledby="h-sim">
-  <div class="section-head"><h2 id="h-sim">Strategy simulator</h2>
-  <p class="muted">Pick a race length, stops and tyres. Thousands of simulated races show how much time each strategy loses against a flat 90 s lap.</p></div>
-  <div class="sim-grid">
-    <form class="controls" id="sim-form" aria-label="Strategy inputs">
-      <div class="stint-bar" id="stint-bar" aria-hidden="true"></div>
-      <label>Race distance<select id="sim-laps"><option value="58">58 laps (Abu Dhabi)</option><option value="57">57 laps</option><option value="70">70 laps</option><option value="78">78 laps (Monaco)</option></select></label>
-      <label>Pit stops<select id="sim-stops"><option>0</option><option selected>1</option><option>2</option><option>3</option></select></label>
-      <div id="stints"></div>
-      <label>Simulations<select id="sim-runs"><option>1000</option><option selected>3000</option><option>6000</option></select></label>
-      <button class="btn primary" type="submit" id="sim-run">Run simulation</button>
-      <p class="muted small" id="sim-hint" aria-live="polite">A pit stop costs 22 s; a safety car happens in about 35% of runs.</p>
-    </form>
-    <div class="plot">
-      <div class="card-head"><span class="small muted">Time lost vs a flat 90 s lap (higher is slower)</span></div>
-      <canvas id="sim-canvas" role="img" aria-label="Simulated race traces: shaded band from the 10th to the 90th percentile, line for the median"></canvas>
-      <p class="readout" id="sim-readout" aria-live="polite"></p>
-    </div>
   </div>
 </section>
 

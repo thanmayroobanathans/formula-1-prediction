@@ -136,24 +136,7 @@ p { margin: 0 0 12px; }
 .facts dt { font-size: 14px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
 .facts dd { margin: 0; font-size: 18px; line-height: 1.45; }
 
-/* simulator */
-.sim-grid { display: grid; grid-template-columns: 340px 1fr; gap: 40px; }
-@media (max-width: 900px) { .sim-grid { grid-template-columns: 1fr; } }
-.controls { display: grid; gap: 16px; align-content: start; }
-.controls label { display: grid; gap: 6px; font-size: 15px; font-weight: 600; }
-.controls select, .controls input { min-height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--field-line);
-  background: var(--surface); color: var(--text); font: 16px var(--font); width: 100%; }
-.stint { border: 0; border-left: 3px solid var(--line); padding: 2px 0 2px 12px; margin: 0 0 12px; display: grid; grid-template-columns: 1fr 96px; gap: 8px; }
-.stint legend { font-size: 14px; font-weight: 600; color: var(--muted); padding: 0 0 6px; }
-.stint-bar { display: flex; height: 30px; border-radius: 15px; overflow: hidden; border: 1px solid var(--line); background: var(--surface); }
-.stint-bar .seg { display: grid; place-items: center; min-width: 26px; font-stretch: 125%; font-weight: 800; font-size: 13px; color: #111418;
-  border-right: 2px solid var(--bg); }
-.stint-bar .seg:last-child { border-right: 0; }
-.seg.c-S { background: var(--soft); color: #FFFFFF; } .seg.c-M { background: var(--medium); } .seg.c-H { background: var(--hard); }
-.seg.c-W { background: var(--wet); color: #FFFFFF; }
 .plot { border-top: 2px solid var(--text); padding-top: 12px; min-width: 0; }
-#sim-canvas { display: block; width: 100%; height: clamp(300px, 34vw, 440px); }
-.readout { margin: 12px 0 0; font-size: 15px; font-variant-numeric: tabular-nums; }
 .card-head { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
 
 /* how it works: three columns, rules not cards */
