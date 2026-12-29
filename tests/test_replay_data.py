@@ -78,6 +78,7 @@ def test_meta_and_drivers(replay):
     assert [d["code"] for d in replay["drivers"]] == ["D1", "D2", "D3"]
     assert replay["drivers"][0]["colour"] == "#3671C6"
     assert "OpenF1" in m["credit"] and "f1-race-replay" in m["credit"]
+    assert 0 <= m["oddsLogLoss"] < 0.1   # the leader led all the way
 
 
 def test_car_positions_round_trip(replay):
@@ -107,7 +108,8 @@ def test_laps_tyres_pits(replay):
 
 
 def test_safety_car_period_and_messages(replay):
-    assert replay["periods"] == [[130.0, 200.0, "SC"]]
+    # all laps of the made-up race are at full speed, so the period ends at the next lap start
+    assert replay["periods"] == [[130.0, 180.0, "SC"]]
     texts = [m[2] for m in replay["messages"]]
     assert "SAFETY CAR DEPLOYED" in texts and "CHEQUERED FLAG" in texts
     assert not any("GREEN LIGHT" in t for t in texts)
@@ -183,3 +185,64 @@ def test_interval_record_lapped():
     assert _interval_record({"date": "x", "driver_number": 4, "gap_to_leader": "+1 LAP"}) == {
         "Time": "x", "Number": 4, "Gap": None, "LapsDown": 1}
     assert _interval_record({"date": "x", "driver_number": 4, "gap_to_leader": 3.2})["Gap"] == 3.2
+
+
+def test_control_periods_follow_the_laps():
+    from pitwall.replay_data import _control
+    # leader laps: 90 s, then three slow safety-car laps of 130 s, then 90 s again
+    starts = [0, 90, 220, 350, 480, 570, 660]
+    per = {1: [(i + 1, float(t), None) for i, t in enumerate(starts)]}
+    data = fake_race()
+
+    def msg(t, text, flag=None):
+        return {"Time": iso(t), "Lap": 0, "Message": text, "Flag": flag}
+
+    data.control = [msg(100, "SAFETY CAR DEPLOYED"),
+                    msg(200, "INCIDENT INVOLVING CAR 6 NOTED - SAFETY CAR INFRINGEMENT"),
+                    msg(600, "RED FLAG - RACE SUSPENDED", "RED"),
+                    msg(700, "CAR 4 (NOR) - RED FLAG INFRINGEMENT"),
+                    msg(900, "SAFETY CAR LIGHTS ON"),
+                    msg(990, "GREEN LIGHT - PIT EXIT OPEN", "GREEN"),
+                    msg(1000, "CHEQUERED FLAG", "CHEQUERED")]
+    periods, messages = _control(data, T0.timestamp(), 1100.0, per)
+    # no "in this lap" message: the SC ends when the leader laps at speed again (t = 480)
+    assert periods[0] == [100.0, 480.0, "SC"]
+    assert [600.0, 900.0, "RED"] in periods
+    assert not any(p[2] == "RED" and p[0] == 1000.0 for p in periods)   # chequered is not red
+    assert all("INFRINGEMENT" not in m[2] for m in messages)
+
+
+def test_locations_are_fetched_in_parts():
+    from pitwall.sources.openf1 import OpenF1Client
+
+    calls = []
+    rows = [{"date": f"2025-05-04T13:{m:02d}:{s:02d}+00:00", "x": m, "y": s}
+            for m in range(40) for s in range(60)]                 # 2400 rows
+
+    class Client(OpenF1Client):
+        def _session_rows(self, endpoint, session, **extra):
+            calls.append(extra)
+            after = extra.get("date>")
+            rest = [r for r in rows if after is None or r["date"] >= after]
+            return rest[:1000]                                       # the server's cut
+
+    got = Client().get_locations({"SessionKey": 1}, 4)
+    assert len(got) == 2400 and got[-1]["X"] == 39
+    assert calls[0] == {"driver_number": 4} and "date>" in calls[1]
+
+
+def test_lap_tables_and_tuning(tmp_path, monkeypatch):
+    from pitwall.predict import inrace_tune
+    build_replay(fake_race(), {"Round": 7, "EventName": "T"}, n_sims=500, laps_out=tmp_path)
+    table = (tmp_path / "2025-07.csv").read_text().splitlines()
+    assert table[0].split(",")[-3:] == ["Time", "Winner", "TotalLaps"]
+    tables = inrace_tune.load_tables(tmp_path, {2025})
+    assert list(tables) == ["2025-07"] and inrace_tune.load_tables(tmp_path, {2024}) == {}
+    monkeypatch.setattr(inrace_tune, "GRID", {"lap_sd": (0.35, 2.2), "grid_power": (1.0, 3.0)})
+    result = inrace_tune.tune(tables, tables, n_sims=500, passes=1, every=1)
+    assert result["train_loss"]["tuned"] <= result["train_loss"]["default"]
+    assert set(result["params"]) >= {"lap_sd", "grid_power", "pace_horizon"}
+    out = tmp_path / "params.json"
+    inrace_tune.write(result, out)
+    from pitwall.replay_data import load_params
+    assert load_params(out, n_sims=123).n_sims == 123

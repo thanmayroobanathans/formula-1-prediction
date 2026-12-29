@@ -91,6 +91,7 @@ class Player {
   private flag = $<HTMLParagraphElement>("rp-flag");
   private rows = $<HTMLTableSectionElement>("rp-rows");
   private credit = $<HTMLParagraphElement>("rp-credit");
+  private msg = $<HTMLParagraphElement>("rp-msg");
 
   constructor() {
     this.play.addEventListener("click", () => this.setPlaying(!this.playing));
@@ -226,6 +227,7 @@ class Player {
       // cars, back markers first so the leaders are drawn on top
       ctx.font = `700 12px ${col.font}`; ctx.textBaseline = "middle";
       const running = f.rows.filter(r => !r.out);
+      const want = new Set([running[0]?.n, running[1]?.n, running[2]?.n, this.follow]);
       for (let i = running.length - 1; i >= 0; i--) {
         const r = running[i];
         const p = rp.position(r.n, this.t);
@@ -235,10 +237,19 @@ class Player {
         if (followed) { ctx.strokeStyle = col.best; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(sx, sy, 11, 0, Math.PI * 2); ctx.stroke(); }
         ctx.fillStyle = r.colour; ctx.strokeStyle = col.bg; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.arc(sx, sy, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        if (i < 3 || followed) {
-          ctx.fillStyle = col.text; ctx.textAlign = "left";
-          ctx.fillText(r.code, sx + 10, sy - 10);
-        }
+      }
+      // labels last, leaders first; one that would sit on another is left out
+      const placed: [number, number][] = [];
+      ctx.fillStyle = col.text; ctx.textAlign = "left";
+      for (const r of [...running].sort((a, b) => Number(b.n === this.follow) - Number(a.n === this.follow))) {
+        if (!want.has(r.n)) continue;
+        const p = rp.position(r.n, this.t);
+        if (!p) continue;
+        const [sx, sy] = this.toScreen(v, p[0], p[1]);
+        const lx = sx + 10, ly = sy - 10;
+        if (placed.some(([x, y]) => Math.abs(x - lx) < 34 && Math.abs(y - ly) < 14)) continue;
+        placed.push([lx, ly]);
+        ctx.fillText(r.code, lx, ly);
       }
       if (f.period === "SC" && running.length) {
         const sc = rp.safetyCar(running[0].n, this.t);
@@ -249,6 +260,8 @@ class Player {
         }
       }
     }
+    const message = rp.messageAt(this.t);
+    if (this.msg.textContent !== (message ?? "")) this.msg.textContent = message ?? "";
     this.flag.hidden = !f.period;
     if (f.period) { this.flag.textContent = FLAG[f.period]; this.flag.dataset.kind = f.period; }
     const total = rp.file.meta.laps;
@@ -342,6 +355,8 @@ class Player {
     // labels at the right end, pushed apart so they never overlap
     labels.sort((a, b) => a[0] - b[0]);
     for (let i = 1; i < labels.length; i++) labels[i][0] = Math.max(labels[i][0], labels[i - 1][0] + 14);
+    const over = labels.length ? labels[labels.length - 1][0] - (H - pad.b - 4) : 0;
+    if (over > 0) for (const l of labels) l[0] -= over; // keep the lowest label above the axis
     ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.font = `700 12px ${col.font}`; ctx.fillStyle = col.text;
     const lx = Math.min(x(nowLap) + 8, W - pad.r + 6);
     for (const [yy, code] of labels) ctx.fillText(code, lx, yy);

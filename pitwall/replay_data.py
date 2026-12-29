@@ -11,7 +11,8 @@ at the end of every lap, so the replay can show win chances lap by lap. Each lap
 chances use only what was known at that moment: positions, gaps, tyres used so far.
 
 File layout (version 1), times in seconds from the start of lap 1:
-  meta     race id, name, laps, step (seconds between car samples)
+  meta     race id, name, laps, step (seconds between car samples), oddsLogLoss (mean
+           -log P(winner) of the lap-by-lap odds)
   drivers  [{n, code, name, team, colour}]
   track    [x0, y0, x1, y1, ...] one lap of the winner's fastest lap (metres)
   cars     {n: {x: [...], y: [...]}} one sample per `step`; the first value and the one
@@ -30,6 +31,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import math
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -63,8 +65,9 @@ class RaceData:
     locations: dict[int, list[Record]] = field(default_factory=dict)
 
 
-def fetch_race(client: Any, session: Record) -> RaceData:
-    """Download one race session (about 28 requests: 8 tables + one per car's locations)."""
+def fetch_race(client: Any, session: Record, locations: bool = True) -> RaceData:
+    """Download one race session (about 28 requests: 8 tables + one per car's locations;
+    locations=False skips the map, enough for the in-race lap table)."""
     drivers = client.get_drivers(session)
     numbers = sorted({int(d["Number"]) for d in drivers if d.get("Number") is not None})
     return RaceData(
@@ -72,7 +75,7 @@ def fetch_race(client: Any, session: Record) -> RaceData:
         stints=client.get_stints(session), positions=client.get_positions(session),
         intervals=client.get_intervals(session), pits=client.get_pit(session),
         control=client.get_race_control(session),
-        locations={n: client.get_locations(session, n) for n in numbers})
+        locations={n: client.get_locations(session, n) for n in numbers} if locations else {})
 
 
 def race_sessions(client: Any, year: int, now: dt.datetime | None = None) -> list[Record]:
@@ -280,49 +283,97 @@ def _tyres(data: RaceData) -> dict[str, list]:
     return out
 
 
-def _control(data: RaceData, t0: float, race_end: float) -> tuple[list, list]:
-    """Safety car, virtual safety car and red flag periods, plus the messages worth showing."""
+def _leader_laps(per: dict) -> tuple[list[float], float]:
+    """Start time of every lap for the leader (the first car to start it) and a typical
+    green-flag lap time."""
+    starts: dict[int, float] = {}
+    for rows in per.values():
+        for lap, start, _ in rows:
+            starts[lap] = min(starts.get(lap, math.inf), start)
+    times = [starts[k] for k in sorted(starts)]
+    laps = [b - a for a, b in zip(times, times[1:])]
+    # a low quantile, not the median: a long safety car must not make slow laps "normal"
+    return times, float(np.percentile(laps[1:], 30)) if len(laps) > 1 else 90.0
+
+
+def _is_noise(text: str) -> bool:
+    """Stewards' notes that mention the safety car or a red flag without changing it."""
+    return any(w in text for w in ("INFRINGEMENT", "INVESTIGAT", "NOTED", "NO FURTHER",
+                                   "OVERTAKE", "WILL USE", "LAPPED CARS"))
+
+
+def _control(data: RaceData, t0: float, race_end: float,
+             per: dict | None = None) -> tuple[list, list]:
+    """Safety car, virtual safety car and red flag periods, plus the messages worth showing.
+
+    Race control does not always say when a safety car comes in, so a period also ends at
+    the start of the leader's first lap at racing speed (under 1.15 x the median lap)."""
     rows = sorted(((_secs(m.get("Time"), t0), m) for m in data.control if m.get("Time")),
                   key=lambda x: x[0])
+    starts, median = _leader_laps(per or {})
     periods: list[list] = []
     messages: list[list] = []
     open_: dict[str, float] = {}
 
     def close(kind: str, t: float) -> None:
         if kind in open_:
-            periods.append([_r1(max(open_.pop(kind), 0.0)), _r1(max(t, 0.0)), kind])
+            start = open_.pop(kind)
+            if t > start:
+                periods.append([_r1(max(start, 0.0)), _r1(max(t, 0.0)), kind])
+
+    def racing_again(after: float) -> float:
+        """Start of the first fast leader lap that begins after `after`."""
+        for a, b in zip(starts, starts[1:]):
+            if a > after + 1.0 and b - a < 1.15 * median:
+                return a
+        return race_end
 
     for t, m in rows:
         text = str(m.get("Message") or "").upper()
         flag = str(m.get("Flag") or "").upper()
         if t is None:
             continue
-        if "VIRTUAL SAFETY CAR" in text:
+        noise = _is_noise(text)
+        if not noise and "VIRTUAL SAFETY CAR" in text:
             if "DEPLOYED" in text:
                 open_.setdefault("VSC", t)
             elif "ENDING" in text or "END" in text:
                 close("VSC", t + 10.0)
-        elif "SAFETY CAR" in text:
-            if "DEPLOYED" in text:
+        elif not noise and "SAFETY CAR" in text:
+            if "DEPLOYED" in text or "LIGHTS ON" in text:
+                close("RED", t)
                 open_.setdefault("SC", t)
-            elif "IN THIS LAP" in text:
+            elif "IN THIS LAP" in text and "SC" in open_:
                 open_["SC_IN"] = t
-        if flag == "RED":
+        if not noise and (flag == "RED" or re.search(r"\bRED FLAG\b", text)):
+            close("SC", t)
+            close("VSC", t)
+            open_.pop("SC_IN", None)
             open_.setdefault("RED", t)
-        if flag == "GREEN" or "RESUME" in text or "TRACK CLEAR" in text:
+        if flag == "GREEN" or "RESUME" in text or "RESTART" in text or "TRACK CLEAR" in text:
             if "SC_IN" in open_:
                 open_.pop("SC_IN")
                 close("SC", t)
-            if flag == "GREEN":
+            if flag == "GREEN" and "RED" in open_ and t - open_["RED"] > 60:
                 close("RED", t)
-        if t >= -60 and any(w in text for w in MESSAGE_WORDS):
+        keep = any(w in text for w in MESSAGE_WORDS) and not noise and "LAPPED" not in text
+        if keep and "PENALTY" in text and "SERVED" in text:
+            keep = False
+        if t >= -60 and keep:
             messages.append([_r1(max(t, 0.0)), m.get("Lap"), str(m.get("Message"))[:120]])
-    if "SC_IN" in open_:
-        close("SC", open_.pop("SC_IN") + 90.0)
+    open_.pop("SC_IN", None)
+    for kind in ("SC", "VSC"):
+        if kind in open_:
+            close(kind, racing_again(open_[kind]))
     for kind in list(open_):
         close(kind, race_end)
-    periods.sort()
-    return periods, messages
+    # a safety car that lasts past the next fast lap was really over by then
+    fixed = []
+    for a, b, kind in sorted(periods):
+        if kind == "SC":
+            b = min(b, _r1(racing_again(a)))
+        fixed.append([a, b, kind])
+    return fixed, messages
 
 
 # ---------- in-race model ----------
@@ -344,6 +395,9 @@ def lap_table(data: RaceData, per: dict, order_events: list[list],
     clean = [secs for rows in per.values() for lap, _, secs in rows if secs and lap > 1]
     lap_s = float(np.median(clean)) if clean else 90.0
     pos_ev = [(float(t), int(n), int(p)) for t, n, p in order_events]
+    grid = _state_at(pos_ev, 0.0)
+    final = _state_at(pos_ev, math.inf)
+    winner = min(final, key=final.get) if final else None
     stints = sorted(data.stints, key=lambda s: (s.get("LapStart") or 0))
     out = []
     for lap in range(1, total_laps + 1):
@@ -367,17 +421,35 @@ def lap_table(data: RaceData, per: dict, order_events: list[list],
             out.append({"Lap": lap, "DriverId": str(n), "Position": pos[n],
                         "GapToLeader": 0.0 if pos[n] == 1 else seconds,
                         "Running": int(t <= ends.get(n, 0.0) + 10.0), "StopsLeft": owes,
-                        "Time": t})
+                        "Grid": grid.get(n), "Time": t,
+                        "Winner": int(n == winner)})  # label for tuning; the model never reads it
     return pd.DataFrame(out)
 
 
-def win_odds(table: pd.DataFrame, total_laps: int, n_sims: int = 8000) -> list[list]:
-    """[[lap, t, {car: P(win)}], ...] from the Phase 32 model (chances under 0.1% dropped)."""
+PARAMS_PATH = Path("reports/inrace_params.json")
+
+
+def load_params(path: Path = PARAMS_PATH, n_sims: int = 8000) -> Any:
+    """In-race model settings tuned on earlier seasons (pitwall.predict.inrace_tune), else
+    the Phase 32 defaults."""
+    from .predict.inrace import InRaceParams
+    tuned = json.loads(path.read_text())["params"] if path.exists() else {}
+    return InRaceParams(**{**tuned, "n_sims": n_sims})
+
+
+def win_odds(table: pd.DataFrame, total_laps: int, n_sims: int = 8000,
+             params: Any = None) -> list[list]:
+    """[[lap, t, {car: P(win)}], ...] from the Phase 32 model (chances under 0.1% dropped).
+
+    The pre-race prior is the starting grid (P ~ slot^-grid_power), known before the start."""
     if table.empty:
         return []
-    from .predict.inrace import InRaceParams, race_timeline
-    timeline = race_timeline(table.drop(columns=["Time"]), total_laps,
-                             params=InRaceParams(n_sims=n_sims))
+    from .predict.inrace import grid_prior, race_timeline
+    params = params or load_params(n_sims=n_sims)
+    first = table[table["Lap"] == table["Lap"].min()].set_index("DriverId")
+    prior = grid_prior(first["Grid"], params.grid_power) if "Grid" in first else None
+    timeline = race_timeline(table.drop(columns=["Time", "Grid", "Winner"], errors="ignore"),
+                             total_laps, prior, params)
     when = table.groupby("Lap")["Time"].first()
     out = []
     for lap, row in timeline.iterrows():
@@ -386,10 +458,20 @@ def win_odds(table: pd.DataFrame, total_laps: int, n_sims: int = 8000) -> list[l
     return out
 
 
+def odds_log_loss(odds: list[list], winner: int | None) -> float | None:
+    """How well the lap-by-lap odds named the winner: mean of -log P(winner) over laps."""
+    if not odds or winner is None:
+        return None
+    losses = [-math.log(max(p.get(str(winner), 0.0), 1e-3)) for _, _, p in odds]
+    return round(float(np.mean(losses)), 4)
+
+
 # ---------- the whole file ----------
 def build_replay(data: RaceData, race: Record | None = None, step: float = 1.0,
-                 gap_step: float = 5.0, n_sims: int = 8000) -> dict[str, Any]:
-    """The replay JSON for one race (see the module docstring for the layout)."""
+                 gap_step: float = 5.0, n_sims: int = 8000, params: Any = None,
+                 laps_out: Path | None = None) -> dict[str, Any]:
+    """The replay JSON for one race (see the module docstring for the layout). With
+    laps_out, the in-race model's lap table is also saved there as <id>.csv."""
     t0, per = _lap_times(data)
     if not per:
         raise ValueError("OpenF1 has no laps for this session.")
@@ -406,8 +488,9 @@ def build_replay(data: RaceData, race: Record | None = None, step: float = 1.0,
         xs, ys = _sample_car(data.locations.get(n) or [], t0, grid)
         cars[str(n)] = {"x": xs, "y": ys}
     gap_ev = _interval_events(data, t0)
-    periods, messages = _control(data, t0, end)
+    periods, messages = _control(data, t0, end, per)
     table = lap_table(data, per, order, gap_ev, total_laps)
+    odds = win_odds(table, total_laps, n_sims, params)
     year = int(data.session.get("Year") or parse_utc(data.session["DateStart"]).year)
     rnd = int(race["Round"]) if race else 0
     name = (race or {}).get("EventName") or f"{data.session.get('Location') or ''} {year}".strip()
@@ -420,6 +503,10 @@ def build_replay(data: RaceData, race: Record | None = None, step: float = 1.0,
                         "name": d.get("FullName") or "", "team": d.get("Team") or "",
                         "colour": f"#{colour[:6]}"})
     laps = {str(n): [_r1(s) for _, s, _ in rows] + [_r1(ends[n])] for n, rows in per.items()}
+    if laps_out is not None:
+        laps_out.mkdir(parents=True, exist_ok=True)
+        table.assign(TotalLaps=total_laps).to_csv(laps_out / f"{year}-{rnd:02d}.csv",
+                                                  index=False)
     return {
         "version": VERSION,
         "meta": {"id": f"{year}-{rnd:02d}", "year": year, "round": rnd, "name": name,
@@ -427,7 +514,8 @@ def build_replay(data: RaceData, race: Record | None = None, step: float = 1.0,
                  str(data.session.get("DateStart"))[:10], "laps": total_laps,
                  "start": dt.datetime.fromtimestamp(t0, dt.timezone.utc).isoformat(),
                  "duration": _r1(end), "step": step, "gapStep": gap_step,
-                 "winner": winner, "credit": CREDIT},
+                 "winner": winner, "oddsLogLoss": odds_log_loss(odds, winner),
+                 "credit": CREDIT},
         "drivers": drivers,
         "track": _track(data, t0, per, winner),
         "cars": cars,
@@ -440,7 +528,7 @@ def build_replay(data: RaceData, race: Record | None = None, step: float = 1.0,
                  for p in data.pits if p.get("Number") is not None and p.get("Lap") is not None],
         "periods": periods,
         "messages": messages,
-        "odds": win_odds(table, total_laps, n_sims),
+        "odds": odds,
     }
 
 

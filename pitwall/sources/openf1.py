@@ -90,10 +90,26 @@ class OpenF1Client:
         """
         return [_interval_record(r) for r in self._session_rows("intervals", session)]
 
-    def get_locations(self, session: Record, number: int) -> list[Record]:
-        """One car's X/Y/Z on the track map (about 3.7 per second) for the whole session."""
-        return [{"Time": r.get("date"), "X": r.get("x"), "Y": r.get("y")}
-                for r in self._session_rows("location", session, driver_number=number)]
+    def get_locations(self, session: Record, number: int, max_parts: int = 12) -> list[Record]:
+        """One car's X/Y on the track map (about 3.7 per second) for the whole session.
+
+        A long session can come back cut short, so after a long answer the rest is asked
+        for from its last row on (the query date>=last), until nothing new comes back.
+        """
+        part = self._session_rows("location", session, driver_number=number)
+        rows = list(part)
+        for _ in range(max_parts - 1):
+            # a short answer is complete; a long one may have been cut, so ask for the rest
+            if len(part) < 1000 or not rows[-1].get("date"):
+                break
+            last = rows[-1]["date"]
+            part = self._session_rows("location", session, driver_number=number,
+                                      **{"date>": last})
+            new = [r for r in part if r.get("date") and r["date"] > last]
+            if not new:
+                break
+            rows += new
+        return [{"Time": r.get("date"), "X": r.get("x"), "Y": r.get("y")} for r in rows]
 
     def _session_rows(self, endpoint: str, session: Record,
                       **extra: Any) -> list[dict[str, Any]]:

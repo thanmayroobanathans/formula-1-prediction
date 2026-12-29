@@ -3,17 +3,24 @@
 # with car positions, the running order, tyres, safety cars and lap-by-lap win chances from
 # the Phase 32 in-race model, and commits them to the branch. Design after Tom Shaw's
 # f1-race-replay (MIT). About 28 requests per race at OpenF1's 30-per-minute limit.
+# Earlier seasons are fetched as lap tables only (8 requests a race, no site file): the
+# in-race model is tuned on them (pitwall-f1 inrace-tune) and checked on the site season,
+# then every site replay's odds are recomputed with the tuned settings.
 name: race-replay-data
 
 on:
   push:                    # a new workflow cannot be dispatched until it is on main
     branches: ["claude/**"]
-    paths: [".github/workflows/race-replay-data.yml", "pitwall/replay_data.py"]
+    paths: [".github/workflows/race-replay-data.yml", "pitwall/replay_data.py",
+            "pitwall/predict/inrace.py", "pitwall/predict/inrace_tune.py"]
   workflow_dispatch:
     inputs:
       races:
         description: "year:rounds, comma-separated (rounds = all, lastN or 1+5+22)"
         default: "2026:all"
+      tables:
+        description: "seasons for lap tables only (tuning), e.g. 2023:all,2024:all,2025:all"
+        default: "2023:all,2024:all,2025:all"
 
 permissions:
   contents: read
@@ -24,13 +31,14 @@ concurrency:
 
 env:
   RACES: ${{ inputs.races || '2026:all' }}
+  TABLES: ${{ inputs.tables || '2023:all,2024:all,2025:all' }}
 
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 180
     permissions:
-      contents: write      # commits site/public/data/replays only
+      contents: write      # commits site/public/data/replays and reports/inrace_* only
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -43,23 +51,41 @@ jobs:
           key: replay-${{ github.run_id }}
           restore-keys: replay-
       - run: pip install -e .
+      - name: Build the lap tables of earlier seasons (for tuning)
+        run: |
+          IFS=',' read -ra ITEMS <<< "$TABLES"
+          for item in "${ITEMS[@]}"; do
+            [ -z "$item" ] && continue
+            year="${item%%:*}"; rounds="${item#*:}"
+            [ "$rounds" = "$item" ] && rounds=all
+            pitwall-f1 replay-data "$year" --rounds "${rounds//+/,}" --tables-only | tee -a built.txt
+          done
       - name: Build the replays
         run: |
           IFS=',' read -ra ITEMS <<< "$RACES"
           for item in "${ITEMS[@]}"; do
             year="${item%%:*}"; rounds="${item#*:}"
             [ "$rounds" = "$item" ] && rounds=all
-            pitwall-f1 -v replay-data "$year" --rounds "${rounds//+/,}" 2>&1 | grep -v "^Downloading" | tee -a built.txt
+            pitwall-f1 replay-data "$year" --rounds "${rounds//+/,}" | tee -a built.txt
           done
-          { echo "### Replays built"; echo '```'; cat built.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           du -sh site/public/data/replays
+      - name: Tune the in-race model on earlier seasons, recompute the odds
+        run: |
+          test_years=$(echo "$RACES" | tr ',' '\n' | cut -d: -f1 | sort -u | paste -sd,)
+          train_years=$(echo "$TABLES" | tr ',' '\n' | cut -d: -f1 | grep . | sort -u | paste -sd,)
+          if [ -n "$train_years" ]; then
+            pitwall-f1 inrace-tune --train "$train_years" --test "$test_years" | tee tune.txt
+            pitwall-f1 replay-odds | tee -a built.txt
+          fi
+          { echo "### Replays built"; echo '```'; cat built.txt; echo '```';
+            echo "### In-race model"; cat tune.txt 2>/dev/null; } >> "$GITHUB_STEP_SUMMARY"
       - name: Commit the replays
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add site/public/data/replays
+          git add site/public/data/replays reports/inrace_laps reports/inrace_params.json
           if git diff --cached --quiet; then echo "Nothing new to commit."; exit 0; fi
-          git commit -m "Race replay data ($RACES)"
+          git commit -m "Race replay data ($RACES; tuning tables $TABLES)"
           for attempt in 1 2 3; do
             git pull --rebase && git push && exit 0
             sleep 15

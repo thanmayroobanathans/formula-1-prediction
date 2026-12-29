@@ -174,6 +174,7 @@ p { margin: 0 0 12px; }
 .rp-flag { position: absolute; top: 12px; left: 0; margin: 0; padding: 6px 12px; border-radius: 6px; font-weight: 800;
   font-stretch: 112%; background: var(--medium); color: #111418; }
 .rp-flag[data-kind="RED"] { background: var(--soft); }
+.rp-msg { min-height: 1.6em; margin: 6px 0 0; color: var(--muted); font-variant-numeric: tabular-nums; }
 .rp-table th, .rp-table td { padding: 5px 8px; font-size: 15px; }
 .rp-table td:first-child { width: 40px; }
 .rp-table .num { width: auto; font-size: 15px; }
@@ -208,6 +209,7 @@ p { margin: 0 0 12px; }
 @media (max-width: 980px) {
   .rp-grid { grid-template-columns: 1fr; }
   .rp-board { max-height: 420px; overflow-y: auto; }
+  #rp-map { height: clamp(240px, 64vw, 520px); }
 }
 
 footer { margin-top: 112px; border-top: 1px solid var(--line); padding: 32px 0 48px; }

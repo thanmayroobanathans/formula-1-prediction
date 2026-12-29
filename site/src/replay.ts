@@ -8,7 +8,7 @@ export const ReplaySchema = z.object({
   meta: z.object({
     id: z.string(), year: z.number(), round: z.number(), name: z.string(), circuit: z.string(),
     date: z.string(), laps: z.number(), duration: z.number(), step: z.number(), gapStep: z.number(),
-    winner: z.number().nullable(), credit: z.string(),
+    winner: z.number().nullable(), oddsLogLoss: z.number().nullable().optional(), credit: z.string(),
   }),
   drivers: z.array(z.object({ n: z.number(), code: z.string(), name: z.string(), team: z.string(), colour: z.string() })),
   track: z.array(z.number()),
@@ -165,6 +165,16 @@ export class Replay {
     let j = lastAtOrBefore(this.trackDist, goal);
     j = Math.max(0, Math.min(j, this.track.length - 1));
     return this.track[j];
+  }
+
+  /** The race-control message shown at time t: the latest one from the last `keep` seconds. */
+  messageAt(t: number, keep = 40): string | null {
+    let out: string | null = null;
+    for (const [when, , text] of this.file.messages) {
+      if (when > t) break;
+      if (t - when <= keep) out = text;
+    }
+    return out;
   }
 
   /** Time of the start of lap `lap` for the leader (for the lap scrubber). */
