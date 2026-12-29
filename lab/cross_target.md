@@ -86,7 +86,7 @@ gate_v2 (run locally from the logged per-race losses, same dataset hash):
   CPCV 7 of 7. K1 quali: win passes, podium fails.
 No promotion: the podium interval is the bottleneck.
 
-## Round 7 (queued)
+## Round 7 (run 52499778106)
 Two directions, one at a time on top of what works:
 - Race pace (feature level 3 = level 1 + four features, F1DB CC BY 4.0, every season):
   driver_race_pace_5 (gap to the winner, % of race time; laps down x lap share),
@@ -97,3 +97,26 @@ Two directions, one at a time on top of what works:
   with the podium log likelihood weighted 2x when tuning.
 Models: N1 stack M1ext3+slot, N2 T1 on N1 stack, N3 T1+ext3, N4 L3 fine noise,
 N5 L3 podium tuned; references B0 grid slot, M1 stagewise, K1, L3, F3 (new dataset hash).
+
+Results, walk-forward 2025 win log loss (podium in brackets), CPCV win median:
+
+| model | pre | pre CPCV | practice | quali |
+|---|---|---|---|---|
+| L3 T1 on K1 stack (round 6, rerun) | **0.1201** (0.2336) | 0.1140 | **0.1200** | 0.0829 |
+| N2 T1 on N1 stack (level 3) | 0.1209 (0.2358) | 0.1143 | 0.1209 | 0.0832 |
+| N5 L3 podium tuned | 0.1232 (0.2379) | 0.1140 | 0.1232 | 0.0854 |
+| N4 L3 fine noise | 0.1236 (0.2382) | 0.1145 | 0.1230 | 0.0838 |
+| N3 T1+ext3 | 0.1289 | 0.1159 | 0.1263 | 0.0843 |
+| N1 stack M1ext3+slot | (still running) | | 0.1235 | 0.0866 |
+| F3 T1+ext (quali best) | | | | **0.0822** |
+| champions M1 stagewise / B0 grid slot | 0.1272 (0.2408) | 0.1159 | 0.1266 | 0.0960 |
+
+- Race pace (level 3) did not help: N2 is a little worse than L3 at every moment. The
+  four features are strongly tied to the finish (about 0.6) but say what level 1 already
+  says (recent finishes and grids). Level 1 stays the feature set.
+- A finer noise grid (N4) and podium-weighted tuning (N5) are worse on 2025: with 35
+  settings the tuning on a quarter of the training races overfits.
+- gate_v2 against the champions, same dataset hash: L3 passes the win CI (pre -0.0071
+  [-0.0121, -0.0023], practice -0.0067 [-0.0121, -0.0017]) and CPCV (7/7, 5/7) but fails
+  the podium CI again (pre -0.0071 [-0.0173, +0.0034]). N2 the same pattern. F3, L3 and N4
+  at quali pass win and CPCV, fail podium. No promotion.
