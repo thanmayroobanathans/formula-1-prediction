@@ -200,8 +200,27 @@ F3 is the weakest member before qualifying, and adding it pulls the mixes back: 
 fail the win CI too at pre and practice (S2 pre -0.0051 [-0.0107, +0.0005]). At quali the
 three-way mixes pass win and CPCV, fail podium as before. No promotion.
 
-## Round 12 (queued)
+## Round 12 (run 52620650331)
 Back to two families, which worked best: T1 = 0.8 P1 + 0.2 K1 (lighter K1 share than R2),
 T2 = 0.7 L3 + 0.3 K1 (L3 instead of P1 on the Thurstone side). References P1, R2,
 M1 stagewise, B0 grid slot. If neither clears the podium CI, the remaining ideas are
 small; the next real step would be more evidence (2026 enters the gate once it unlocks).
+
+Results (WF 2025 win, podium in brackets; CPCV win median):
+
+| model | pre | pre CPCV | practice | quali |
+|---|---|---|---|---|
+| T1 mix P1 0.8+K1 | 0.1205 (0.2337) | 0.1135 | 0.1197 | 0.0832 (0.2002) |
+| T2 mix L3 0.7+K1 | 0.1208 (0.2339) | 0.1136 | 0.1206 | 0.0835 (**0.1992**) |
+| R2 mix P1 0.7+K1 | 0.1207 (0.2340) | **0.1134** | 0.1200 | 0.0834 |
+| P1 T1 on L1 stack | **0.1200** (0.2337) | 0.1139 | **0.1191** | **0.0827** |
+
+Same picture: win CI and CPCV pass everywhere, podium CI fails by 0.001-0.002 before the
+weekend (T2 pre -0.0069 [-0.0152, +0.0011]) and by more after quali. No promotion.
+
+## Where the loop stands (after 12 rounds)
+The best models beat the champions by about 0.007 win log loss before the weekend and
+0.013 after quali, steadily, on every check except the podium interval, which a 24-race
+season cannot narrow enough. What is left to try is small (more weights, more mixes) and
+each try raises the number of trials the deflated test has to allow for. Paused here,
+waiting for the owner to decide whether to keep going.
