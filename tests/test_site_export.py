@@ -59,3 +59,33 @@ def test_quali_snapshot_is_labelled_and_not_called_pre_weekend(tmp_path):
     assert json.loads((out / "predictions" / "latest.json").read_text())["session"] == "quali"
     dossier = json.loads((out / "dossiers" / "2026-23.json").read_text())
     assert "pre-weekend" not in dossier["gridToFinish"]
+
+
+def test_site_prefers_u1_and_never_shows_the_grid_baseline(tmp_path):
+    _write(tmp_path)
+    folder = tmp_path / "2026-23"
+    grid = {**SNAP, "model_label": site_export.BASELINE_LABEL}
+    (folder / "quali.paid.json").write_text(json.dumps(grid))
+    snap = site_export.pick_snapshot(tmp_path)
+    assert (snap["_session"], snap["model_label"]) == ("pre", "M1")
+    (folder / "quali-u1.paid.json").write_text(json.dumps({**SNAP, "model_label": "U1"}))
+    snap = site_export.pick_snapshot(tmp_path)
+    assert (snap["_session"], snap["model_label"]) == ("quali", "U1")
+
+
+def test_fan_export_writes_the_u1_record_next_to_the_official_one(tmp_path):
+    from pitwall.predict import fan_export as fe
+    root = Path(__file__).resolve().parents[1] / "predictions"
+    records = tmp_path / "records"
+    records.mkdir()
+    for stem in ("2026-23-pre", "2026-23-quali"):
+        (records / f"{stem}.json").write_text((root / f"{stem}.json").read_text())
+    u1 = json.loads((root / "2026-23-pre.json").read_text())
+    u1.update(moment="quali", tag="u1", pipeline={"moment": {"models": ["U1 tuned"]}})
+    (records / "2026-23-quali-u1.json").write_text(json.dumps(u1))
+    fe.build_all(records, tmp_path / "out")
+    official = json.loads((tmp_path / "out/2026-23/quali.paid.json").read_text())
+    assert official["model_label"] == fe.MODEL_LABELS["B0 grid slot"]
+    snap = site_export.pick_snapshot(tmp_path / "out")
+    assert (snap["_session"], snap["model_label"]) == ("quali", fe.MODEL_LABELS["U1 tuned"])
+    assert snap["integrity"]["record_sha256"] == fe.canonical_sha256(u1)

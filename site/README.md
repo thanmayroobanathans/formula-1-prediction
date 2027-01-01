@@ -30,13 +30,15 @@ GitHub Pages on a *private* repo needs a paid GitHub plan; on a free plan the re
 
 ```json
 { "raceId": "2026-23", "raceName": "Abu Dhabi Grand Prix", "generatedAt": "...", "sims": 12000,
-  "raceDate": "2026-12-06", "session": "quali", "modelLabel": "Grid-slot baseline (B0)",
+  "raceDate": "2026-12-06", "session": "quali", "modelLabel": "Unified pace and grid model (U1)",
   "drivers": [{ "code": "HAD", "name": "Isack Hadjar", "team": "Red Bull", "winProb": 0.48, "podiumProb": 0.73 }],
   "pdfUrl": "https://..." }
 ```
 
 `raceDate` and `session` (`pre`, `practice` or `quali`) drive the status line: once the race date has
-passed the page says "Final forecast · race finished" instead of presenting it as upcoming.
+passed the page says "Race forecast · race finished" instead of presenting it as upcoming.
+The export shows the extra U1 record (`predictions/<race>-quali-u1.json`) after qualifying and never the
+grid baseline; without a U1 record it keeps the last model forecast before qualifying.
 Files are validated with zod (`src/schema.ts`); a missing or malformed file shows an empty state.
 
 ## Layout

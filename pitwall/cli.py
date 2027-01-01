@@ -86,6 +86,9 @@ def build_parser() -> argparse.ArgumentParser:
     predict.add_argument("--tag", default="", type=_tag,
                          help="save an EXTRA labelled record (e.g. phase16) next to the "
                               "moment's official one; nothing is overwritten")
+    predict.add_argument("--model", choices=MODEL_CHOICES + NEW_MODELS + ["U1 tuned"],
+                         metavar="MODEL",
+                         help="use this model instead of the official one (needs --tag)")
     _within(predict)
     _source_flags(predict)
 
@@ -363,6 +366,13 @@ def _predict(args: argparse.Namespace) -> tuple[str, int]:
         format_prediction, predict_race, resolve_event, save_prediction_plots,
     )
 
+    config = None
+    if args.model:
+        if not args.tag:
+            raise PitwallError("--model needs --tag: only the official config makes the "
+                               "official record.")
+        from .predict.pipeline import challenger_config
+        config = challenger_config(args.model, args.moment)
     sources = make_sources(openf1=not args.no_openf1, weather=not args.no_weather,
                            **_clean_kw(args))
     year, event = resolve_event(sources, args.year, args.event, utcnow())
@@ -370,7 +380,7 @@ def _predict(args: argparse.Namespace) -> tuple[str, int]:
     if far:
         return far, EXIT_OK
     try:
-        out = predict_race(year, event, args.moment, sources, save=not args.no_record,
+        out = predict_race(year, event, args.moment, sources, config, save=not args.no_record,
                            now=utcnow, n_seeds=2 if args.fast else None, tag=args.tag)
     except RecordExistsError as exc:
         if args.skip_if_exists:

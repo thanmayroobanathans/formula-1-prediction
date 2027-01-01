@@ -37,6 +37,7 @@ STATUS = {"pre": "PRE-WEEKEND", "practice": "POST-FP2", "quali": "POST-QUALI",
           "race": "FINAL SCORECARD"}
 N_SIMS = 20_000                     # Monte Carlo races behind every forecast (models/base.py)
 MAX_TAKEAWAYS = 4
+WEB_TAG = "u1"                       # extra records the website prefers (predict.yml)
 DISCLAIMER = ("Statistical forecast for information only. Not betting advice. "
               "Not affiliated with Formula 1.")
 UNDER_THE_HOOD_LIMITS = [
@@ -58,6 +59,7 @@ MODEL_LABELS = {
     "M1 strength": "Car and driver strength (M1)",
     "M1 stagewise": "Car and driver strength, sharper at the front (M1)",
     "B1 stagewise": "Linear ranking model, sharper at the front (B1)",
+    "U1 tuned": "Unified pace and grid model (U1)",
 }
 # Sources behind a forecast and whether a PAID product may use them (see app/docs/licensing.md).
 SOURCES = {
@@ -341,12 +343,16 @@ def hood(record: Mapping[str, Any], session: str, validation: Mapping[str, Any] 
 def build_snapshot(records: Sequence[Mapping[str, Any]], session: str,
                    features: Mapping[str, Any] | None = None,
                    validation: Mapping[str, Any] | None = None,
-                   now: str | None = None) -> dict[str, dict[str, Any]]:
-    """The free and the paid payload of one stage ('pre', 'practice' or 'quali')."""
+                   now: str | None = None, tag: str = "") -> dict[str, dict[str, Any]]:
+    """The free and the paid payload of one stage ('pre', 'practice' or 'quali').
+    tag: use that stage's extra record (e.g. 'u1') instead of its official one."""
     if session not in STAGES:
         raise SnapshotError(f"{session!r} is not a forecast stage; use build_scorecard.")
     stamp = now or dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
     recs = official(records)
+    if tag:
+        recs.pop(session, None)
+        recs.update({session: r for r in records if r["moment"] == session and r.get("tag") == tag})
     if session not in recs:
         raise SnapshotError(f"No official '{session}' record.")
     record = recs[session]
@@ -519,6 +525,11 @@ def build_all(records_dir: Path, out: Path, features_dir: Path | None = None,
             write_json(out / gp / f"{m}.free.json", snap["free"])
             write_json(out / gp / f"{m}.paid.json", snap["paid"])
             sessions.append(m)
+            if any(r["moment"] == m and r.get("tag") == WEB_TAG for r in recs):
+                extra = build_snapshot(recs, m, feats, validation, now, tag=WEB_TAG)
+                for kind, payload in extra.items():
+                    write_json(out / gp / f"{m}-{WEB_TAG}.{kind}.json",
+                               commercial_safe(payload) if safe else payload)
         result = None
         rpath = results_dir / f"{gp}.json" if results_dir else None
         if rpath and rpath.exists():

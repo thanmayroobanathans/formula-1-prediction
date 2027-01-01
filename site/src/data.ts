@@ -35,7 +35,7 @@ const day = (iso: string): string | null => {
 // F1DB race start time to switch the moment the race ends.
 const FINISHED_AFTER_MS = 36 * 3600e3;
 
-/** Headline status: an upcoming race is a live forecast; once the race is surely over it is the final one. */
+/** Headline status: an upcoming race is a live forecast; once the race is surely over it says so. */
 export function raceStatus(latest: Latest, now: Date): { label: string; detail: string } {
   const when = latest.session ? SESSION[latest.session] ?? latest.session : "";
   const madeOn = day(latest.forecastAt ?? latest.generatedAt);
@@ -44,6 +44,6 @@ export function raceStatus(latest: Latest, now: Date): { label: string; detail: 
   const raceOn = raceDay ? day(raceDay) : null;
   if (!raceOn) return { label: "Race forecast", detail: made }; // missing or malformed race date
   const sinceRaceDay = now.getTime() - Date.parse(`${raceDay}T00:00:00Z`);
-  if (sinceRaceDay >= FINISHED_AFTER_MS) return { label: "Final forecast · race finished", detail: `Raced on ${raceOn}. This was the last forecast before the start; the next race's forecast replaces it.` };
+  if (sinceRaceDay >= FINISHED_AFTER_MS) return { label: "Race forecast · race finished", detail: `Raced on ${raceOn}. ${made} The next race's forecast replaces it.` };
   return { label: sinceRaceDay >= 0 ? "Race forecast · race day" : "Race forecast", detail: `Race on ${raceOn}. ${made}`.trim() };
 }

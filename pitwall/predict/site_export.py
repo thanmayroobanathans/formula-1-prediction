@@ -12,20 +12,30 @@ import argparse
 import json
 from pathlib import Path
 
+from .fan_export import MODEL_LABELS, WEB_TAG
+
+BASELINE_LABEL = MODEL_LABELS["B0 grid slot"]
+
 
 def _load(p: Path) -> dict:
     return json.loads(p.read_text(encoding="utf-8"))
 
 
 def pick_snapshot(src: Path) -> dict | None:
-    """Newest GP, preferring the full-grid payload of its latest pre-race session."""
+    """Newest GP, latest session, best model: the extra U1 forecast when there is one, else
+    the official one. The plain grid baseline is a benchmark, so it is never shown: after
+    qualifying without a U1 forecast the site keeps the last model forecast before it."""
     index = _load(src / "index.json")
     for gp in sorted(index.get("gps", []), key=lambda g: (g["season"], g["round"]), reverse=True):
-        for name in ("quali.paid.json", "practice.paid.json", "pre.paid.json"):
+        names = [f"{s}{extra}.paid.json" for s in ("quali", "practice", "pre")
+                 for extra in (f"-{WEB_TAG}", "")]
+        for name in names:
             f = src / gp["gp_id"] / name
             if f.exists():
                 snap = _load(f)
-                snap["_session"] = name.split(".")[0]  # quali / practice / pre
+                if snap.get("model_label") == BASELINE_LABEL:
+                    continue
+                snap["_session"] = name.split(".")[0].split("-")[0]  # quali / practice / pre
                 free = src / gp["gp_id"] / name.replace(".paid.", ".free.")
                 if free.exists():  # the free payload of the same session carries the weather
                     snap["_brief"] = _load(free).get("circuit_brief") or {}

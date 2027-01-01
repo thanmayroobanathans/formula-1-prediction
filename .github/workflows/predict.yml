@@ -85,6 +85,18 @@ jobs:
           pitwall-f1 predict "$YEAR" "$EVENT" --moment "$MOMENT" --within-days 4 \
             --skip-if-unavailable --skip-if-exists ${TAG:+--tag "$TAG"} \
             ${CLEAN:+$([ "$CLEAN" = true ] && echo --licence-clean)}
+      - name: After qualifying, also save the U1 forecast the website shows
+        # An extra, labelled record (<race>-quali-u1.json), graded next to the official one.
+        if: ${{ !inputs.tag && steps.what.outputs.moment == 'quali' }}
+        env:
+          YEAR: ${{ steps.what.outputs.year }}
+          EVENT: ${{ steps.what.outputs.event }}
+          DATA_MODE: ${{ vars.DATA_MODE || (vars.LICENCE_CLEAN == 'true' && 'commercial') || 'open' }}
+          CLEAN: ${{ (vars.DATA_MODE == 'commercial' || vars.LICENCE_CLEAN == 'true') && 'true' || '' }}
+        run: |
+          pitwall-f1 predict "$YEAR" "$EVENT" --moment quali --within-days 4 \
+            --model "U1 tuned" --tag u1 --skip-if-unavailable --skip-if-exists \
+            ${CLEAN:+--licence-clean} || echo "::warning::U1 forecast failed; the official one is kept."
       - name: Paper trade (pretend stakes; skips if no market prices were typed in)
         if: ${{ !inputs.tag }}
         env:

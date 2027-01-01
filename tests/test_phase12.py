@@ -406,3 +406,23 @@ def test_gitignore_keeps_secrets_data_and_models_out():
     text = (ROOT / ".gitignore").read_text()
     for pattern in (".env", "*.token", "/data/", "/models/", "*.parquet"):
         assert pattern in text
+
+
+def test_cli_u1_challenger_after_qualifying_is_an_extra_record(tmp_path, capsys):
+    """predict.yml's website step: U1 with the optimiser's best settings, official untouched."""
+    from pitwall.predict.pipeline import challenger_config
+    config = challenger_config("U1 tuned", "quali", ROOT / "reports" / "best_checkpoint.json")
+    best = json.loads((ROOT / "reports" / "best_checkpoint.json").read_text())
+    assert config.extra == {"u1": best["config"]} and best["id"] in config.note
+    out = predict_race(2026, "6", "quali", fw.sources(quali_upto=6), config, records_dir=tmp_path,
+                       first_year=2024, now=clock(fw.at(2026, 6, "Qualifying", 3 * H)),
+                       tag="u1")
+    assert out.path.name == "2026-06-quali-u1.json"
+    record = json.loads(out.path.read_text())
+    assert record["pipeline"]["moment"]["models"] == ["U1 tuned"] and record["tag"] == "u1"
+    assert sum(d["P_win"] for d in record["drivers"]) == pytest.approx(1, abs=1e-3)
+    wins = [[d["P_win"] for d in rows] for rows in (record["drivers"],
+                                                    record["baseline"]["drivers"])]
+    assert wins[0] != wins[1]
+    assert cli.main(["predict", "2026", "6", "--moment", "quali", "--model", "U1 tuned"]) != 0
+    assert "--tag" in capsys.readouterr().out

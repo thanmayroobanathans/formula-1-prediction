@@ -88,6 +88,20 @@ def load_config(path: Path | str = CONFIG_PATH) -> PipelineConfig:
     return PipelineConfig.load(path) if Path(path).exists() else default_config()
 
 
+def challenger_config(model: str, moment: str,
+                      best_path: Path | str = REPORTS_DIR / "best_checkpoint.json"
+                      ) -> PipelineConfig:
+    """One named model at one moment, for an EXTRA (tagged) record. The official config is
+    not read or changed. 'U1 tuned' takes the optimiser's best settings so far."""
+    extra: dict[str, Any] = {}
+    note = f"Challenger {model}: not the official forecast of this moment."
+    if model == "U1 tuned":
+        best = json.loads(Path(best_path).read_text(encoding="utf-8"))
+        extra = {"u1": best["config"]}
+        note += f" Settings {best['id']}: {json.dumps(best['config'], sort_keys=True)}."
+    return PipelineConfig({moment: MomentChoice([model])}, note=note, extra=extra)
+
+
 def _tuned(name: str) -> dict[str, Any]:
     """Optuna settings for a boosted ranker (PITWALL_GBM_PARAMS), without bookkeeping keys."""
     from .tune_gbm import tuned_params
